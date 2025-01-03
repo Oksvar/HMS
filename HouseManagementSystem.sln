@@ -18,6 +18,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Misc", "Misc", "{81450813-3C98-405E-A085-6DEA52CE1DE5}"
 	ProjectSection(SolutionItems) = preProject
 		Misc\HouseManagementSystem_Plan_v0_light.png = Misc\HouseManagementSystem_Plan_v0_light.png
+		Misc\HouseManagementSystem_Plan_v0_light_arrow.png = Misc\HouseManagementSystem_Plan_v0_light_arrow.png
 	EndProjectSection
 EndProject
 Global
