@@ -17,7 +17,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HouseManagementSystem.Clien
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Misc", "Misc", "{81450813-3C98-405E-A085-6DEA52CE1DE5}"
 	ProjectSection(SolutionItems) = preProject
-		..\..\..\Desktop\HMS\HouseManagementSystem_Plan_v0_light.png = ..\..\..\Desktop\HMS\HouseManagementSystem_Plan_v0_light.png
+		Misc\HouseManagementSystem_Plan_v0_light.png = Misc\HouseManagementSystem_Plan_v0_light.png
 	EndProjectSection
 EndProject
 Global
