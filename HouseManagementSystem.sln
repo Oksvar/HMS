@@ -1,0 +1,52 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HouseManagementSystem.Endpoint", "HouseManagementSystem.Endpoint\HouseManagementSystem.Endpoint.csproj", "{6646D004-18F9-4694-BD06-50A59393CA49}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HouseManagementSystem.Data", "HouseManagementSystem.Data\HouseManagementSystem.Data.csproj", "{54B25435-1A52-4D40-A95D-39FDDA887A4B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HouseManagementSystem.Models", "HouseManagementSystem.Models\HouseManagementSystem.Models.csproj", "{0B2B63E7-AE04-404F-BD79-6954096F5E78}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HouseManagementSystem.Repository", "HouseManagementSystem.Repository\HouseManagementSystem.Repository.csproj", "{64C0C04B-1EFF-41F9-A3B1-8DE177EBAA01}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HouseManagementSystem.Logic", "HouseManagementSystem.Logic\HouseManagementSystem.Logic.csproj", "{7299F2CE-F6C7-4504-A9FB-548BBB03E3D2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HouseManagementSystem.Client", "HouseManagementSystem.Client\HouseManagementSystem.Client.csproj", "{CC187C7B-789D-4798-9C64-C76BBA841D8E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6646D004-18F9-4694-BD06-50A59393CA49}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6646D004-18F9-4694-BD06-50A59393CA49}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6646D004-18F9-4694-BD06-50A59393CA49}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6646D004-18F9-4694-BD06-50A59393CA49}.Release|Any CPU.Build.0 = Release|Any CPU
+		{54B25435-1A52-4D40-A95D-39FDDA887A4B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{54B25435-1A52-4D40-A95D-39FDDA887A4B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{54B25435-1A52-4D40-A95D-39FDDA887A4B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{54B25435-1A52-4D40-A95D-39FDDA887A4B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0B2B63E7-AE04-404F-BD79-6954096F5E78}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0B2B63E7-AE04-404F-BD79-6954096F5E78}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0B2B63E7-AE04-404F-BD79-6954096F5E78}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0B2B63E7-AE04-404F-BD79-6954096F5E78}.Release|Any CPU.Build.0 = Release|Any CPU
+		{64C0C04B-1EFF-41F9-A3B1-8DE177EBAA01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{64C0C04B-1EFF-41F9-A3B1-8DE177EBAA01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{64C0C04B-1EFF-41F9-A3B1-8DE177EBAA01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{64C0C04B-1EFF-41F9-A3B1-8DE177EBAA01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7299F2CE-F6C7-4504-A9FB-548BBB03E3D2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7299F2CE-F6C7-4504-A9FB-548BBB03E3D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7299F2CE-F6C7-4504-A9FB-548BBB03E3D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7299F2CE-F6C7-4504-A9FB-548BBB03E3D2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CC187C7B-789D-4798-9C64-C76BBA841D8E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CC187C7B-789D-4798-9C64-C76BBA841D8E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CC187C7B-789D-4798-9C64-C76BBA841D8E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CC187C7B-789D-4798-9C64-C76BBA841D8E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
