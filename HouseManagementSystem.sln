@@ -15,6 +15,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HouseManagementSystem.Logic
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HouseManagementSystem.Client", "HouseManagementSystem.Client\HouseManagementSystem.Client.csproj", "{CC187C7B-789D-4798-9C64-C76BBA841D8E}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Misc", "Misc", "{81450813-3C98-405E-A085-6DEA52CE1DE5}"
+	ProjectSection(SolutionItems) = preProject
+		Misc\HouseManagementSystem_Plan_v0_light.png = Misc\HouseManagementSystem_Plan_v0_light.png
+		Misc\HouseManagementSystem_Plan_v0_light_arrow.png = Misc\HouseManagementSystem_Plan_v0_light_arrow.png
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
