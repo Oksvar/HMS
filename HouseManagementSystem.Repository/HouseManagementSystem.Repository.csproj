@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\HouseManagementSystem.Data\HouseManagementSystem.Data.csproj" />
+    <ProjectReference Include="..\HouseManagementSystem.Models\HouseManagementSystem.Models.csproj" />
+  </ItemGroup>
+
 </Project>
