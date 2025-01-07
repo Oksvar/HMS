@@ -19,7 +19,7 @@ namespace HouseManagementSystem.Models
         [ForeignKey(nameof(Representatives))]
         public int RepresentativeId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual Keeper? Representatives { get; set; }
+        public virtual Representative? Representatives { get; set; }
 
 
         [ForeignKey(nameof(Houses))]
