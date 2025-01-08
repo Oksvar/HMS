@@ -12,7 +12,6 @@ namespace HouseManagementSystem.Models
         public int FlatId { get; set; }
         public int FlatNo { get; set; }
         public string Staircase { get; set; }
-        public int NumberOfFloors { get; set; } 
         public int Size { get; set; }
         public int CommanCost { get; set; }
         public bool IsWaterMetric { get; set; }
@@ -30,12 +29,6 @@ namespace HouseManagementSystem.Models
         public int Floorid { get; set; }
         [JsonIgnore, NotMapped]
         public virtual Floor? Floors { get; set; }
-
-        //[ForeignKey(nameof(Tenant))]
-        //public int ownerId { get; set; }
-        //[JsonIgnore, NotMapped]
-        //public virtual Tenant? Tenant { get; set; }
-
 
         [JsonIgnore, NotMapped]
         public virtual ICollection<FlatTenant>? FlatTenants { get; set; }

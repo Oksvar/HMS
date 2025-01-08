@@ -16,8 +16,4 @@
     </PackageReference>
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\HouseManagementSystem.Data\HouseManagementSystem.Data.csproj" />
-  </ItemGroup>
-
 </Project>
