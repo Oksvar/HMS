@@ -1,0 +1,45 @@
+﻿using HouseManagementSystem.Data;
+using HouseManagementSystem.Models;
+using HouseManagementSystem.Repository.TenantFolder;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace HouseManagementSystem.Repository.MaintananceContactFolder
+{
+    public class MaintenanceContactRepository : Repository<MaintenanceContact>, IMaintanananceContactRepository
+    {
+        public MaintenanceContactRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        {
+        }
+
+        public void addMaintananceCOntact(MaintenanceContact maintananceContact)
+        {
+            dBContextManagement.MaintenanceContacts.Add(maintananceContact);
+            dBContextManagement.SaveChanges();
+        }
+
+        public void deleteMaintananceCOntact(int id)
+        {
+            dBContextManagement.MaintenanceContacts.Remove(GetOne(id));
+            dBContextManagement.SaveChanges();
+        }
+
+        public override MaintenanceContact GetOne(int id)
+        {
+            return GetAll().SingleOrDefault(x => x.ContactId == id);
+        }
+
+        public void updateMaintananceCOntact(int id, string name, string phone, string email, string comment)
+        {
+            var maintananceContact = GetOne(id);
+            maintananceContact.Name = name;
+            maintananceContact.Phone = phone;
+            maintananceContact.Email = email;
+            maintananceContact.Comment = comment;
+            dBContextManagement.SaveChanges();
+        }
+    }
+}
