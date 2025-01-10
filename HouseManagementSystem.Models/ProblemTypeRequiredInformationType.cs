@@ -16,15 +16,15 @@ namespace HouseManagementSystem.Models
         public int ProblemTypeRequiredInformationTypeId { get; set; }
 
 
-        [ForeignKey(nameof(ProblemTypes))]
+        [ForeignKey(nameof(ProblemType))]
         public int ProblemTypeId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual ProblemType? ProblemTypes { get; set; }
+        public virtual ProblemType? ProblemType { get; set; }
 
 
-        [ForeignKey(nameof(RequiredInformationTypes))]
-        public int RequiredInformationId { get; set; }
+        [ForeignKey(nameof(RequiredInformationType))]
+        public int RequiredInformationTypeId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual RequiredInformationType? RequiredInformationTypes { get; set; }
+        public virtual RequiredInformationType? RequiredInformationType { get; set; }
     }
 }

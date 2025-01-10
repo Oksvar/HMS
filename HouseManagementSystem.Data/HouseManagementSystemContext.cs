@@ -135,8 +135,8 @@ namespace HouseManagementSystem.Data
             /*** ProblemType-RequiredInformationType M2M ***/
 
             modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasKey(pt => new { pt.ProblemTypeId, pt.RequiredInformationId });
-            modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasOne(pt => pt.ProblemTypes).WithMany(pt => pt.ProblemTypeRequiredInformationTypes).HasForeignKey(pt => pt.ProblemTypeId);
-            modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasOne(pt => pt.RequiredInformationTypes).WithMany(pt => pt.ProblemTypeRequiredInformationTypes).HasForeignKey(pt => pt.RequiredInformationId);
+            modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasOne(pt => pt.ProblemType).WithMany(pt => pt.ProblemTypeRequiredInformationTypes).HasForeignKey(pt => pt.ProblemTypeId);
+            modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasOne(pt => pt.RequiredInformationType).WithMany(pt => pt.ProblemTypeRequiredInformationTypes).HasForeignKey(pt => pt.RequiredInformationId);
 
             /*** Problem-ProblemType M2M ***/
 
