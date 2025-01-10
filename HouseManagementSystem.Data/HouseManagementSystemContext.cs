@@ -96,7 +96,7 @@ namespace HouseManagementSystem.Data
             {
                 entity.HasOne(flat => flat.House)
                 .WithMany(house => house.Flats)
-                .HasForeignKey(flat => flat.Houseid)
+                .HasForeignKey(flat => flat.HouseId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
             });
 

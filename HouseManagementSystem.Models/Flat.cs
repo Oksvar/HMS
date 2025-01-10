@@ -20,7 +20,7 @@ namespace HouseManagementSystem.Models
 
 
         [ForeignKey(nameof(House))]
-        public int Houseid { get; set; }
+        public int HouseId { get; set; }
         [JsonIgnore, NotMapped]
         public virtual House? House { get; set; }
 
