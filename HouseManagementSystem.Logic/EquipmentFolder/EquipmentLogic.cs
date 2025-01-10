@@ -10,9 +10,9 @@ namespace HouseManagementSystem.Logic.EquipmentFolder
 {
     public class EquipmentLogic : IEquipmentLogic
     {
-        IEqupmentRepository equpmentRepository;
+        IEquipmentRepository equpmentRepository;
 
-        public EquipmentLogic(IEqupmentRepository equpmentRepository)
+        public EquipmentLogic(IEquipmentRepository equpmentRepository)
         {
             this.equpmentRepository = equpmentRepository;
         }

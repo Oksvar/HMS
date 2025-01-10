@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace HouseManagementSystem.Repository.MaintananceContactFolder
 {
-    public interface IMaintenananceContactRepository : IRepository<MaintenanceContact>
+    public interface IMaintenanceContactContactRepository : IRepository<MaintenanceContact>
     {
         void addMaintananceContact(MaintenanceContact maintananceContact);
         void deleteMaintananceContact(int id);

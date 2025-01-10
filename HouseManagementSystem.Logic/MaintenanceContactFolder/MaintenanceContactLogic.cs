@@ -11,8 +11,8 @@ namespace HouseManagementSystem.Logic.MaintananceContactFolder
 {
     public class MaintenanceContactLogic : IMaintenanceContactLogic
     {
-        IMaintenananceContactRepository repository;
-        public MaintenanceContactLogic(IMaintenananceContactRepository repository)
+        IMaintenanceContactContactRepository repository;
+        public MaintenanceContactLogic(IMaintenanceContactContactRepository repository)
         {
             this.repository = repository;
         }

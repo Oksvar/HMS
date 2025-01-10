@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace HouseManagementSystem.Repository.EquipmentFolder
 {
-    public class EquipmentRepository : Repository<Equipment>, IEqupmentRepository
+    public class EquipmentRepository : Repository<Equipment>, IEquipmentRepository
     {
         public EquipmentRepository(DBContextManagement managementDBContext) : base(managementDBContext)
         {

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace HouseManagementSystem.Logic.RequiredInformationTypeFolder
 {
-    internal class RequiredInformationTypeLogic : IRequiredInformationTypeLogic
+    public class RequiredInformationTypeLogic : IRequiredInformationTypeLogic
     {
         IRequiredInformationTypeRepository repository;
         public RequiredInformationTypeLogic(IRequiredInformationTypeRepository repository)

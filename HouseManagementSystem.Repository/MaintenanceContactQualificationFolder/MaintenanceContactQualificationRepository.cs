@@ -19,7 +19,7 @@ namespace HouseManagementSystem.Repository.MaintenanceContactQualificationFolder
         {
         }
 
-        public IMaintenananceContactRepository MaintanananceContact { get { return MaintenanceContactRepo = MaintenanceContactRepo ?? new MaintenanceContactRepository(dBContextManagement); } }
+        public IMaintenanceContactContactRepository MaintanananceContact { get { return MaintenanceContactRepo = MaintenanceContactRepo ?? new MaintenanceContactRepository(dBContextManagement); } }
 
         public IQualificationRepository Qualification { get { return QualificationRepo = QualificationRepo ?? new QualificationRepository(dBContextManagement); } }
 

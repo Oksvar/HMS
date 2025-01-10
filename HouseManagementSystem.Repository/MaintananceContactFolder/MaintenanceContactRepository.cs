@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace HouseManagementSystem.Repository.MaintananceContactFolder
 {
-    public class MaintenanceContactRepository : Repository<MaintenanceContact>, IMaintenananceContactRepository
+    public class MaintenanceContactRepository : Repository<MaintenanceContact>, IMaintenanceContactContactRepository
     {
         public MaintenanceContactRepository(DBContextManagement managementDBContext) : base(managementDBContext)
         {

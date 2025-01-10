@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace HouseManagementSystem.Repository.EquipmentFolder
 {
-    public interface IEqupmentRepository : IRepository<Equipment>
+    public interface IEquipmentRepository : IRepository<Equipment>
     {
         void addEquipment(Equipment equipment);
         void updateEquipment(int id, string name, string description, string serialNumber, int maintenancePeriod, DateOnly lastChecked);
