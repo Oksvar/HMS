@@ -123,8 +123,8 @@ namespace HouseManagementSystem.Data
             /*** MaintenanceContact-Qualification M2M ***/
 
             modelBuilder.Entity<MaintenanceContactQualification>().HasKey(pt => new { pt.MaintenanceContactId, pt.QualificationId });
-            modelBuilder.Entity<MaintenanceContactQualification>().HasOne(pt => pt.MaintenanceContacts).WithMany(pt => pt.MaintenanceContactQualifications).HasForeignKey(pt => pt.MaintenanceContactId);
-            modelBuilder.Entity<MaintenanceContactQualification>().HasOne(pt => pt.Qualifications).WithMany(pt => pt.MaintenanceContactQualifications).HasForeignKey(pt => pt.QualificationId);
+            modelBuilder.Entity<MaintenanceContactQualification>().HasOne(pt => pt.MaintenanceContact).WithMany(pt => pt.MaintenanceContactQualifications).HasForeignKey(pt => pt.MaintenanceContactId);
+            modelBuilder.Entity<MaintenanceContactQualification>().HasOne(pt => pt.Qualification).WithMany(pt => pt.MaintenanceContactQualifications).HasForeignKey(pt => pt.QualificationId);
 
             /*** ProblemType-Qualification M2M ***/
 

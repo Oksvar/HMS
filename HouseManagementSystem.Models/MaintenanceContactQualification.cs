@@ -16,15 +16,15 @@ namespace HouseManagementSystem.Models
         public int MaintananceContactQualificationId { get; set; }
 
 
-        [ForeignKey(nameof(Qualifications))]
+        [ForeignKey(nameof(Qualification))]
         public int QualificationId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual Qualification? Qualifications { get; set; }
+        public virtual Qualification? Qualification { get; set; }
 
 
-        [ForeignKey(nameof(MaintenanceContacts))]
+        [ForeignKey(nameof(MaintenanceContact))]
         public int MaintenanceContactId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual MaintenanceContact? MaintenanceContacts { get; set; }
+        public virtual MaintenanceContact? MaintenanceContact { get; set; }
     }
 }
