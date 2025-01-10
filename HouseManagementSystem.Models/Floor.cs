@@ -19,10 +19,10 @@ namespace HouseManagementSystem.Models
         public int FloorNumber { get; set; }
 
 
-        [ForeignKey(nameof(Houses))]
+        [ForeignKey(nameof(House))]
         public int HouseId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual House? Houses { get; set; }
+        public virtual House? House { get; set; }
 
 
         [JsonIgnore, NotMapped]

@@ -74,7 +74,7 @@ namespace HouseManagementSystem.Data
 
             modelBuilder.Entity<Floor>(entity =>
             {
-                entity.HasOne(floor => floor.Houses)
+                entity.HasOne(floor => floor.House)
                 .WithMany(house => house.Floors)
                 .HasForeignKey(floor => floor.HouseId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
