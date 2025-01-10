@@ -38,7 +38,7 @@ namespace HouseManagementSystem.Repository.FlatFolder
             flat.FlatNo = flatNumber;
             flat.Staircase = staircase;
             flat.Size = size;
-            flat.CommanCost = commonCost;
+            flat.CommonCost = commonCost;
             flat.IsWaterMetric = isWaterMetric;
             flat.IsGasMetric = isGasMetric;
             flat.IsHeatingMetric = isHeatingMetric;

@@ -13,7 +13,7 @@ namespace HouseManagementSystem.Models
         public int FlatNo { get; set; }
         public string Staircase { get; set; }
         public int Size { get; set; }
-        public int CommanCost { get; set; }
+        public int CommonCost { get; set; }
         public bool IsWaterMetric { get; set; }
         public bool IsHeatingMetric { get; set; }
         public bool IsGasMetric { get; set; }
@@ -25,10 +25,10 @@ namespace HouseManagementSystem.Models
         public virtual House? House { get; set; }
 
 
-        [ForeignKey(nameof(Floors))]
-        public int Floorid { get; set; }
+        [ForeignKey(nameof(Floor))]
+        public int FloorId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual Floor? Floors { get; set; }
+        public virtual Floor? Floor { get; set; }
 
         [JsonIgnore, NotMapped]
         public virtual ICollection<FlatTenant>? FlatTenants { get; set; }

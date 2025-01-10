@@ -64,9 +64,9 @@ namespace HouseManagementSystem.Data
 
             modelBuilder.Entity<Flat>(entity =>
             {
-                entity.HasOne(flat => flat.Floors)
+                entity.HasOne(flat => flat.Floor)
                 .WithMany(floor => floor.Flats)
-                .HasForeignKey(flat => flat.Floorid)
+                .HasForeignKey(flat => flat.FloorId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
             });
 
