@@ -47,8 +47,8 @@ namespace HouseManagementSystem.Data
 
             /*** Tenant-Flat M2M ***/
             modelBuilder.Entity<FlatTenant>().HasKey(pt => new { pt.FlatId, pt.TenantId });
-            modelBuilder.Entity<FlatTenant>().HasOne(pt => pt.Flats).WithMany(pt => pt.FlatTenants).HasForeignKey(pt => pt.FlatId);
-            modelBuilder.Entity<FlatTenant>().HasOne(pt => pt.Tenants).WithMany(pt => pt.FlatTenants).HasForeignKey(pt => pt.TenantId);
+            modelBuilder.Entity<FlatTenant>().HasOne(pt => pt.Flat).WithMany(pt => pt.FlatTenants).HasForeignKey(pt => pt.FlatId);
+            modelBuilder.Entity<FlatTenant>().HasOne(pt => pt.Tenant).WithMany(pt => pt.FlatTenants).HasForeignKey(pt => pt.TenantId);
 
             /*** House-Keeper M2M ***/
             modelBuilder.Entity<HouseKeeper>().HasKey(pt => new { pt.HouseId, pt.KeeperId });

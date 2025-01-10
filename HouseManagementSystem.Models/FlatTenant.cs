@@ -17,16 +17,16 @@ namespace HouseManagementSystem.Models
         public int FlatTenantId { get; set; }
 
 
-        [ForeignKey(nameof(Tenants))]
+        [ForeignKey(nameof(Tenant))]
         public int TenantId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual Tenant? Tenants { get; set; }
+        public virtual Tenant? Tenant { get; set; }
 
 
-        [ForeignKey(nameof(Flats))]
+        [ForeignKey(nameof(Flat))]
         public int FlatId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual Flat? Flats { get; set; }
+        public virtual Flat? Flat { get; set; }
 
         
     }
