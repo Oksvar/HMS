@@ -90,6 +90,16 @@ namespace HouseManagementSystem.Data
                 .OnDelete(DeleteBehavior.ClientSetNull);
             });
 
+            /*** Equipment-House M2O ***/
+
+            modelBuilder.Entity<Equipment>(entity =>
+            {
+                entity.HasOne(equipment => equipment.House)
+                .WithMany(house => house.Equipments)
+                .HasForeignKey(equipment => equipment.EquipmentId)
+                .OnDelete(DeleteBehavior.ClientSetNull);
+            });
+
             /*** Flat-House M2O ***/
 
             modelBuilder.Entity<Flat>(entity =>
@@ -134,9 +144,9 @@ namespace HouseManagementSystem.Data
 
             /*** ProblemType-RequiredInformationType M2M ***/
 
-            modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasKey(pt => new { pt.ProblemTypeId, pt.RequiredInformationId });
+            modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasKey(pt => new { pt.ProblemTypeId, pt.RequiredInformationTypeId });
             modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasOne(pt => pt.ProblemType).WithMany(pt => pt.ProblemTypeRequiredInformationTypes).HasForeignKey(pt => pt.ProblemTypeId);
-            modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasOne(pt => pt.RequiredInformationType).WithMany(pt => pt.ProblemTypeRequiredInformationTypes).HasForeignKey(pt => pt.RequiredInformationId);
+            modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasOne(pt => pt.RequiredInformationType).WithMany(pt => pt.ProblemTypeRequiredInformationTypes).HasForeignKey(pt => pt.RequiredInformationTypeId);
 
             /*** Problem-ProblemType M2M ***/
 
@@ -155,6 +165,46 @@ namespace HouseManagementSystem.Data
                 entity.HasOne(problem => problem.House)
                 .WithMany(house => house.Problems)
                 .HasForeignKey(problem => problem.HouseId)
+                .OnDelete(DeleteBehavior.ClientSetNull);
+            });
+
+            /*** MaintenanceWork-Equipment M2O ***/
+
+            modelBuilder.Entity<MaintenanceWork>(entity =>
+            {
+                entity.HasOne(maintenanceWork => maintenanceWork.Equipments)
+                .WithMany(equipment => equipment.MaintenanceWorks)
+                .HasForeignKey(maintenanceWork => maintenanceWork.EquipmentId)
+                .OnDelete(DeleteBehavior.ClientSetNull);
+            });
+
+            /*** MaintenanceWork-Problem M2O ***/
+
+            modelBuilder.Entity<MaintenanceWork>(entity =>
+            {
+                entity.HasOne(maintenanceWork => maintenanceWork.Problems)
+                .WithMany(problem => problem.MaintenanceWorks)
+                .HasForeignKey(maintenanceWork => maintenanceWork.ProblemId)
+                .OnDelete(DeleteBehavior.ClientSetNull);
+            });
+
+            /*** MaintenanceWork-RenovationNeed M2O ***/
+
+            modelBuilder.Entity<MaintenanceWork>(entity =>
+            {
+                entity.HasOne(maintenanceWork => maintenanceWork.RenovationNeeds)
+                .WithMany(renovationNeed => renovationNeed.MaintenanceWorks)
+                .HasForeignKey(maintenanceWork => maintenanceWork.RenovationNeedId)
+                .OnDelete(DeleteBehavior.ClientSetNull);
+            });
+
+            /*** MaintenanceWork-MaintenanceContact M2O ***/
+
+            modelBuilder.Entity<MaintenanceWork>(entity =>
+            {
+                entity.HasOne(maintenanceWork => maintenanceWork.MaintenanceContacts)
+                .WithMany(maintenanceContact => maintenanceContact.MaintenanceWorks)
+                .HasForeignKey(maintenanceWork => maintenanceWork.MaintenanceContactId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
             });
 
