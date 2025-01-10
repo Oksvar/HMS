@@ -9,19 +9,19 @@ using System.Threading.Tasks;
 
 namespace HouseManagementSystem.Repository.MaintananceContactFolder
 {
-    public class MaintenanceContactRepository : Repository<MaintenanceContact>, IMaintanananceContactRepository
+    public class MaintenanceContactRepository : Repository<MaintenanceContact>, IMaintenananceContactRepository
     {
         public MaintenanceContactRepository(DBContextManagement managementDBContext) : base(managementDBContext)
         {
         }
 
-        public void addMaintananceCOntact(MaintenanceContact maintananceContact)
+        public void addMaintananceContact(MaintenanceContact maintananceContact)
         {
             dBContextManagement.MaintenanceContacts.Add(maintananceContact);
             dBContextManagement.SaveChanges();
         }
 
-        public void deleteMaintananceCOntact(int id)
+        public void deleteMaintananceContact(int id)
         {
             dBContextManagement.MaintenanceContacts.Remove(GetOne(id));
             dBContextManagement.SaveChanges();
@@ -32,7 +32,7 @@ namespace HouseManagementSystem.Repository.MaintananceContactFolder
             return GetAll().SingleOrDefault(x => x.ContactId == id);
         }
 
-        public void updateMaintananceCOntact(int id, string name, string phone, string email, string comment)
+        public void updateMaintananceContact(int id, string name, string phone, string email, string comment)
         {
             var maintananceContact = GetOne(id);
             maintananceContact.Name = name;

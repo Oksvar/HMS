@@ -16,7 +16,7 @@ namespace HouseManagementSystem.Repository.MaintenanceContactQualificationFolder
         void addMaintenanceContactQualification(MaintenanceContactQualification maintenanceContactQualification);
         void deleteMaintenanceContactQualification(int id);
 
-        IMaintanananceContactRepository MaintanananceContact { get; }
+        IMaintenananceContactRepository MaintanananceContact { get; }
         IQualificationRepository Qualification { get; }
 
         void save();
