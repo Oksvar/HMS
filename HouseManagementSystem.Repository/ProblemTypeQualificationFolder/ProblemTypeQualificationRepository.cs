@@ -16,7 +16,7 @@ namespace HouseManagementSystem.Repository.ProblemTypeQualificationFolder
     {
         private QualificationRepository _qualificationRepository;
         private ProblemTypeRepository _problemTypeRepository;
-        public ProblemTypeQualificationRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public ProblemTypeQualificationRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

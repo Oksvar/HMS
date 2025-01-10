@@ -11,7 +11,7 @@ namespace HouseManagementSystem.Repository.ProblemTypeFolder
 {
     public class ProblemTypeRepository : Repository<ProblemType>, IProblemTypeRepository
     {
-        public ProblemTypeRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public ProblemTypeRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

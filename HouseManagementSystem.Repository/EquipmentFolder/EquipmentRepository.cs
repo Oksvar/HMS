@@ -10,7 +10,7 @@ namespace HouseManagementSystem.Repository.EquipmentFolder
 {
     public class EquipmentRepository : Repository<Equipment>, IEquipmentRepository
     {
-        public EquipmentRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public EquipmentRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

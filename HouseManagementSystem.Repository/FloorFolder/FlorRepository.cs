@@ -10,7 +10,7 @@ namespace HouseManagementSystem.Repository.FloorFolder
 {
     public class FlorRepository : Repository<Floor>, IFloorRepository
     {
-        public FlorRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public FlorRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

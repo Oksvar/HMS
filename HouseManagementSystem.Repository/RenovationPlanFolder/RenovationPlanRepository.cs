@@ -11,7 +11,7 @@ namespace HouseManagementSystem.Repository.RenovationPlanFolder
 {
     public class RenovationPlanRepository : Repository<RenovationPlan>, IRenovationPlanRepository
     {
-        public RenovationPlanRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public RenovationPlanRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

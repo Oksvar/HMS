@@ -15,7 +15,7 @@ namespace HouseManagementSystem.Repository.HouseKeeperFolder
     {
         private HouseRepository _houseRepository;
         private KeeperRepository _keeperRepository;
-        public HouseKeeperRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public HouseKeeperRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

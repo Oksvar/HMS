@@ -14,7 +14,7 @@ namespace HouseManagementSystem.Repository.HouseRepresentativeFolder
     {
         private IHouseRepository _houseRepository;
         private IRepresentativeRepository _representativeRepository;
-        public HouseRepresentativeRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public HouseRepresentativeRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

@@ -5,9 +5,9 @@ namespace HouseManagementSystem.Repository
 {
     public abstract class Repository<T> : IRepository<T> where T : class
     {
-        protected DBContextManagement dBContextManagement;
+        protected HouseManagementSystemContext dBContextManagement;
 
-        public Repository(DBContextManagement managementDBContext)
+        public Repository(HouseManagementSystemContext managementDBContext)
         {
             this.dBContextManagement = managementDBContext;
         }

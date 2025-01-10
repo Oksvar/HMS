@@ -10,7 +10,7 @@ namespace HouseManagementSystem.Repository.RenovationNeedFolder
 {
     public class RenovationNeedRepository : Repository<RenovationNeed>, IRenovationNeedRepository
     {
-        public RenovationNeedRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public RenovationNeedRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

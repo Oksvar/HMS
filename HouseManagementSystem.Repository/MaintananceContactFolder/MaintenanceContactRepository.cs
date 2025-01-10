@@ -11,7 +11,7 @@ namespace HouseManagementSystem.Repository.MaintananceContactFolder
 {
     public class MaintenanceContactRepository : Repository<MaintenanceContact>, IMaintenanceContactContactRepository
     {
-        public MaintenanceContactRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public MaintenanceContactRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

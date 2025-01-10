@@ -11,7 +11,7 @@ namespace HouseManagementSystem.Repository.FlatFolder
 {
     public class FlatRepository : Repository<Flat>, IFlatRepository
     {
-        public FlatRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public FlatRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

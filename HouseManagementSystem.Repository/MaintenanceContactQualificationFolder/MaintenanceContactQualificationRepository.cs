@@ -15,7 +15,7 @@ namespace HouseManagementSystem.Repository.MaintenanceContactQualificationFolder
     {
         private MaintenanceContactRepository MaintenanceContactRepo;
         private  QualificationRepository QualificationRepo;
-        public MaintenanceContactQualificationRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public MaintenanceContactQualificationRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

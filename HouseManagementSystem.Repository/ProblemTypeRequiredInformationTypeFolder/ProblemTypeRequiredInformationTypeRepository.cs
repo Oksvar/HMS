@@ -16,7 +16,7 @@ namespace HouseManagementSystem.Repository.ProblemTypeRequiredInformationTypeFol
     {
         private ProblemTypeRepository problemTypeRepository;
         private RequiredInformationTypeRepository requiredInformationTypeRepository;
-        public ProblemTypeRequiredInformationTypeRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public ProblemTypeRequiredInformationTypeRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

@@ -53,7 +53,7 @@ namespace HouseManagementSystem.Endpoint
         public void ConfigureServices(IServiceCollection services)
         {
             #region Tables 
-            services.AddTransient<DBContextManagement, DBContextManagement>();
+            services.AddTransient<HouseManagementSystemContext, HouseManagementSystemContext>();
 
             services.AddTransient<IFlatLogic, FlatLogic>();
             services.AddTransient<IFlatRepository, FlatRepository>();

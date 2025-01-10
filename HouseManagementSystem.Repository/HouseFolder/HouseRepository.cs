@@ -10,7 +10,7 @@ namespace HouseManagementSystem.Repository.HouseFolder
 {
     public class HouseRepository : Repository<House>, IHouseRepository
     {
-        public HouseRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public HouseRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

@@ -14,7 +14,7 @@ namespace HouseManagementSystem.Repository.FlatTenantFolder
     {
         private FlatRepository _flatRepository;
         private TenantRepository _tenantRepository;
-        public FlatTenantRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public FlatTenantRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HouseManagementSystem.Data
 {
-    public class DBContextManagement : DbContext
+    public class HouseManagementSystemContext : DbContext
     {
         public DbSet<House> Houses { get; set; }
         public DbSet<Flat> Flats { get; set; }
@@ -26,7 +26,7 @@ namespace HouseManagementSystem.Data
         public DbSet<RenovationPlan> RenovationPlans { get; set; }
         public DbSet<RequiredInformationType> RequiredInformationTypes { get; set; }
         public DbSet<Tenant> Tenants { get; set; }
-        public DBContextManagement()
+        public HouseManagementSystemContext()
         {
             Database?.EnsureCreated();
         }

@@ -11,7 +11,7 @@ namespace HouseManagementSystem.Repository.QualificationFolder
 {
     public class QualificationRepository : Repository<Qualification>, IQualificationRepository
     {
-        public QualificationRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public QualificationRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

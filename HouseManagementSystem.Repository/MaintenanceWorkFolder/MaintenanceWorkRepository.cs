@@ -11,7 +11,7 @@ namespace HouseManagementSystem.Repository.MaintenanceWorkFolder
 {
     public class MaintenanceWorkRepository : Repository<MaintenanceWork>, IMaintenanceWorkRepository
     {
-        public MaintenanceWorkRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public MaintenanceWorkRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

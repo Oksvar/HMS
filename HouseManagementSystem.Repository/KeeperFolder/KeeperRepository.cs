@@ -10,7 +10,7 @@ namespace HouseManagementSystem.Repository.KeeperFolder
 {
     public class KeeperRepository : Repository<Keeper>, IKeeperRepository
     {
-        public KeeperRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public KeeperRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

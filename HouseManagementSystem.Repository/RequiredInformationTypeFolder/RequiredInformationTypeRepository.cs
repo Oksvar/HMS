@@ -11,7 +11,7 @@ namespace HouseManagementSystem.Repository.RequiredInformationTypeFolder
 {
     public class RequiredInformationTypeRepository : Repository<RequiredInformationType>, IRequiredInformationTypeRepository
     {
-        public RequiredInformationTypeRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public RequiredInformationTypeRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 

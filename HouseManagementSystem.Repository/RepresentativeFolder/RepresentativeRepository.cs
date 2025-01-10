@@ -10,7 +10,7 @@ namespace HouseManagementSystem.Repository.RepresentativeFolder
 {
     public class RepresentativeRepository : Repository<Representative>, IRepresentativeRepository
     {
-        public RepresentativeRepository(DBContextManagement managementDBContext) : base(managementDBContext)
+        public RepresentativeRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 
