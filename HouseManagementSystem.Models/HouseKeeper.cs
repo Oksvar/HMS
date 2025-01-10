@@ -16,15 +16,15 @@ namespace HouseManagementSystem.Models
         public int HouseKeeperId { get; set; }
 
 
-        [ForeignKey(nameof(Keepers))]
+        [ForeignKey(nameof(Keeper))]
         public int KeeperId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual Keeper? Keepers { get; set; }
+        public virtual Keeper? Keeper { get; set; }
 
 
-        [ForeignKey(nameof(Houses))]
+        [ForeignKey(nameof(House))]
         public int HouseId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual House? Houses { get; set; }
+        public virtual House? House { get; set; }
     }
 }

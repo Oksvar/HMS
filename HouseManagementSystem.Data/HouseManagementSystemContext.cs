@@ -52,8 +52,8 @@ namespace HouseManagementSystem.Data
 
             /*** House-Keeper M2M ***/
             modelBuilder.Entity<HouseKeeper>().HasKey(pt => new { pt.HouseId, pt.KeeperId });
-            modelBuilder.Entity<HouseKeeper>().HasOne(pt => pt.Houses).WithMany(pt => pt.HouseKeepers).HasForeignKey(pt => pt.HouseId);
-            modelBuilder.Entity<HouseKeeper>().HasOne(pt => pt.Keepers).WithMany(pt => pt.HouseKeepers).HasForeignKey(pt => pt.KeeperId);
+            modelBuilder.Entity<HouseKeeper>().HasOne(pt => pt.House).WithMany(pt => pt.HouseKeepers).HasForeignKey(pt => pt.HouseId);
+            modelBuilder.Entity<HouseKeeper>().HasOne(pt => pt.Keeper).WithMany(pt => pt.HouseKeepers).HasForeignKey(pt => pt.KeeperId);
 
             /*** House-Representative M2M ***/
             modelBuilder.Entity<HouseRepresentative>().HasKey(pt => new { pt.HouseId, pt.RepresentativeId });
