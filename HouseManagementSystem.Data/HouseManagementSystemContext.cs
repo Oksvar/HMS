@@ -142,7 +142,7 @@ namespace HouseManagementSystem.Data
 
             modelBuilder.Entity<Problem>(entity =>
             {
-                entity.HasOne(problem => problem.ProblemTypes)
+                entity.HasOne(problem => problem.ProblemType)
                 .WithMany(problemType => problemType.Problems)
                 .HasForeignKey(problem => problem.ProblemTypeId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
@@ -152,7 +152,7 @@ namespace HouseManagementSystem.Data
 
             modelBuilder.Entity<Problem>(entity =>
             {
-                entity.HasOne(problem => problem.Houses)
+                entity.HasOne(problem => problem.House)
                 .WithMany(house => house.Problems)
                 .HasForeignKey(problem => problem.HouseId)
                 .OnDelete(DeleteBehavior.ClientSetNull);

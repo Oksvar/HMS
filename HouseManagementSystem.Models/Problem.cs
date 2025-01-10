@@ -20,25 +20,25 @@ namespace HouseManagementSystem.Models
         public string Description { get; set; }
 
 
-        [ForeignKey(nameof(Houses))]
+        [ForeignKey(nameof(House))]
         public int HouseId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual House? Houses { get; set; }
+        public virtual House? House { get; set; }
 
 
-        [ForeignKey(nameof(ProblemTypes))]
+        [ForeignKey(nameof(ProblemType))]
         public int ProblemTypeId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual ProblemType? ProblemTypes { get; set; }
+        public virtual ProblemType? ProblemType { get; set; }
 
 
-        [ForeignKey(nameof(Tenants))]
+        [ForeignKey(nameof(Tenant))]
         public int CreatorId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual Tenant? Tenants { get; set; }
+        public virtual Tenant? Tenant { get; set; }
 
 
         [JsonIgnore, NotMapped]
-        public virtual ICollection<MaintenanceWork>? Maintenance_Works { get; set; }
+        public virtual ICollection<MaintenanceWork>? MaintenanceWorks { get; set; }
     }
 }
