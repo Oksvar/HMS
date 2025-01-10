@@ -114,9 +114,9 @@ namespace HouseManagementSystem.Data
 
             modelBuilder.Entity<RenovationPlan>(entity =>
             {
-                entity.HasOne(renovationPlan => renovationPlan.RenovationNeeds)
+                entity.HasOne(renovationPlan => renovationPlan.RenovationNeed)
                 .WithMany(renovationNeed => renovationNeed.RenovationPlans)
-                .HasForeignKey(renovationPlan => renovationPlan.RenovationNeednId)
+                .HasForeignKey(renovationPlan => renovationPlan.RenovationNeedId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
             });
 

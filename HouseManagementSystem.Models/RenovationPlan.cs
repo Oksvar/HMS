@@ -18,10 +18,10 @@ namespace HouseManagementSystem.Models
         public string Name { get; set; }
         public string Description { get; set; }
 
-        [ForeignKey(nameof(RenovationNeeds))]
-        public int RenovationNeednId { get; set; }
+        [ForeignKey(nameof(RenovationNeed))]
+        public int RenovationNeedId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual RenovationNeed? RenovationNeeds { get; set; }
+        public virtual RenovationNeed? RenovationNeed { get; set; }
 
 
     }
