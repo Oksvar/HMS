@@ -57,8 +57,8 @@ namespace HouseManagementSystem.Data
 
             /*** House-Representative M2M ***/
             modelBuilder.Entity<HouseRepresentative>().HasKey(pt => new { pt.HouseId, pt.RepresentativeId });
-            modelBuilder.Entity<HouseRepresentative>().HasOne(pt => pt.Houses).WithMany(pt => pt.HouseRepresentatives).HasForeignKey(pt => pt.HouseId);
-            modelBuilder.Entity<HouseRepresentative>().HasOne(pt => pt.Representatives).WithMany(pt => pt.HouseRepresentatives).HasForeignKey(pt => pt.RepresentativeId);
+            modelBuilder.Entity<HouseRepresentative>().HasOne(pt => pt.House).WithMany(pt => pt.HouseRepresentatives).HasForeignKey(pt => pt.HouseId);
+            modelBuilder.Entity<HouseRepresentative>().HasOne(pt => pt.Representative).WithMany(pt => pt.HouseRepresentatives).HasForeignKey(pt => pt.RepresentativeId);
 
             /*** Flat-Floor M2O ***/
 
