@@ -22,10 +22,10 @@ namespace HouseManagementSystem.Models
         public DateOnly DeadLine { get; set; }
 
 
-        [ForeignKey(nameof(Houses))]
-        public int Houseid { get; set; }
+        [ForeignKey(nameof(House))]
+        public int HouseId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual House? Houses { get; set; }
+        public virtual House? House { get; set; }
 
 
         [JsonIgnore, NotMapped]
