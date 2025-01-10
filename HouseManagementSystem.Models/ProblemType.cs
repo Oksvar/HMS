@@ -22,5 +22,8 @@ namespace HouseManagementSystem.Models
 
         [JsonIgnore, NotMapped]
         public virtual ICollection<ProblemTypeRequiredInformationType>? ProblemTypeRequiredInformationTypes { get; set; }
+
+        [JsonIgnore, NotMapped]
+        public virtual ICollection<Problem>? Problems { get; set; }
     }
 }
