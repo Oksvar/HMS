@@ -1,0 +1,19 @@
+﻿using HouseManagementSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace HouseManagementSystem.Logic.MaintananceContactFolder
+{
+    public interface IMaintenanceContactLogic
+    {
+        void addMaintananceContact(MaintenanceContact maintananceContact);
+
+        void deleteMaintananceContact(int id);
+        void updateMaintananceContact(int id, string name, string phone, string email, string comment);
+        MaintenanceContact getMaintananceContactById(int id);
+        IList<MaintenanceContact> getMaintananceContacts();
+    }
+}
