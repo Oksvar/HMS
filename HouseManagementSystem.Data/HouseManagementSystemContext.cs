@@ -129,8 +129,8 @@ namespace HouseManagementSystem.Data
             /*** ProblemType-Qualification M2M ***/
 
             modelBuilder.Entity<ProblemTypeQualification>().HasKey(pt => new { pt.ProblemTypeId, pt.QualificationId });
-            modelBuilder.Entity<ProblemTypeQualification>().HasOne(pt => pt.ProblemTypes).WithMany(pt => pt.ProblemTypeQualifications).HasForeignKey(pt => pt.ProblemTypeId);
-            modelBuilder.Entity<ProblemTypeQualification>().HasOne(pt => pt.Qualifications).WithMany(pt => pt.ProblemTypeQualifications).HasForeignKey(pt => pt.QualificationId);
+            modelBuilder.Entity<ProblemTypeQualification>().HasOne(pt => pt.ProblemType).WithMany(pt => pt.ProblemTypeQualifications).HasForeignKey(pt => pt.ProblemTypeId);
+            modelBuilder.Entity<ProblemTypeQualification>().HasOne(pt => pt.Qualification).WithMany(pt => pt.ProblemTypeQualifications).HasForeignKey(pt => pt.QualificationId);
 
             /*** ProblemType-RequiredInformationType M2M ***/
 

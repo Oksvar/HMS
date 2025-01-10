@@ -16,15 +16,15 @@ namespace HouseManagementSystem.Models
         public int ProblemTypeQualificationId { get; set; }
 
 
-        [ForeignKey(nameof(Qualifications))]
+        [ForeignKey(nameof(Qualification))]
         public int QualificationId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual Qualification? Qualifications { get; set; }
+        public virtual Qualification? Qualification { get; set; }
         
         
-        [ForeignKey(nameof(ProblemTypes))]
+        [ForeignKey(nameof(ProblemType))]
         public int ProblemTypeId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual ProblemType? ProblemTypes { get; set; }
+        public virtual ProblemType? ProblemType { get; set; }
     }
 }
