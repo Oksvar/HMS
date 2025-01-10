@@ -172,7 +172,7 @@ namespace HouseManagementSystem.Data
 
             modelBuilder.Entity<MaintenanceWork>(entity =>
             {
-                entity.HasOne(maintenanceWork => maintenanceWork.Equipments)
+                entity.HasOne(maintenanceWork => maintenanceWork.Equipment)
                 .WithMany(equipment => equipment.MaintenanceWorks)
                 .HasForeignKey(maintenanceWork => maintenanceWork.EquipmentId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
@@ -182,7 +182,7 @@ namespace HouseManagementSystem.Data
 
             modelBuilder.Entity<MaintenanceWork>(entity =>
             {
-                entity.HasOne(maintenanceWork => maintenanceWork.Problems)
+                entity.HasOne(maintenanceWork => maintenanceWork.Problem)
                 .WithMany(problem => problem.MaintenanceWorks)
                 .HasForeignKey(maintenanceWork => maintenanceWork.ProblemId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
@@ -192,7 +192,7 @@ namespace HouseManagementSystem.Data
 
             modelBuilder.Entity<MaintenanceWork>(entity =>
             {
-                entity.HasOne(maintenanceWork => maintenanceWork.RenovationNeeds)
+                entity.HasOne(maintenanceWork => maintenanceWork.RenovationNeed)
                 .WithMany(renovationNeed => renovationNeed.MaintenanceWorks)
                 .HasForeignKey(maintenanceWork => maintenanceWork.RenovationNeedId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
@@ -202,7 +202,7 @@ namespace HouseManagementSystem.Data
 
             modelBuilder.Entity<MaintenanceWork>(entity =>
             {
-                entity.HasOne(maintenanceWork => maintenanceWork.MaintenanceContacts)
+                entity.HasOne(maintenanceWork => maintenanceWork.MaintenanceContact)
                 .WithMany(maintenanceContact => maintenanceContact.MaintenanceWorks)
                 .HasForeignKey(maintenanceWork => maintenanceWork.MaintenanceContactId)
                 .OnDelete(DeleteBehavior.ClientSetNull);

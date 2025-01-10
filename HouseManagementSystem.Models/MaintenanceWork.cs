@@ -19,27 +19,27 @@ namespace HouseManagementSystem.Models
         public DateTime EndDate { get; set; }
 
 
-        [ForeignKey(nameof(Equipments))]
+        [ForeignKey(nameof(Equipment))]
         public int EquipmentId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual Equipment? Equipments { get; set; }
+        public virtual Equipment? Equipment { get; set; }
 
 
-        [ForeignKey(nameof(Problems))]
+        [ForeignKey(nameof(Problem))]
         public int ProblemId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual Problem? Problems { get; set; }
+        public virtual Problem? Problem { get; set; }
 
 
-        [ForeignKey(nameof(MaintenanceContacts))]
+        [ForeignKey(nameof(MaintenanceContact))]
         public int MaintenanceContactId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual MaintenanceContact? MaintenanceContacts { get; set; }
+        public virtual MaintenanceContact? MaintenanceContact { get; set; }
 
 
-        [ForeignKey(nameof(RenovationNeeds))]
+        [ForeignKey(nameof(RenovationNeed))]
         public int RenovationNeedId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual RenovationNeed? RenovationNeeds { get; set; }
+        public virtual RenovationNeed? RenovationNeed { get; set; }
     }
 }
