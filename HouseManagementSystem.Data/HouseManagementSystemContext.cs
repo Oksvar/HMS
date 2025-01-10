@@ -84,7 +84,7 @@ namespace HouseManagementSystem.Data
 
             modelBuilder.Entity<Equipment>(entity =>
             {
-                entity.HasOne(equipment => equipment.Floors)
+                entity.HasOne(equipment => equipment.Floor)
                 .WithMany(floor => floor.Equipments)
                 .HasForeignKey(equipment => equipment.EquipmentId)
                 .OnDelete(DeleteBehavior.ClientSetNull);

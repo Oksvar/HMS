@@ -22,18 +22,18 @@ namespace HouseManagementSystem.Models
         public DateOnly LastChecked { get; set; }
 
 
-        [ForeignKey(nameof(Houses))]
+        [ForeignKey(nameof(House))]
         public int HouseId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual House? Houses { get; set; }
+        public virtual House? House { get; set; }
 
 
-        [ForeignKey(nameof(Floors))]
+        [ForeignKey(nameof(Floor))]
         public int? FloorId { get; set; }
         [JsonIgnore, NotMapped]
-        public virtual Floor? Floors { get; set; }
+        public virtual Floor? Floor { get; set; }
 
         [JsonIgnore, NotMapped]
-        public virtual ICollection<MaintenanceWork>? Maintenance_Works { get; set; }
+        public virtual ICollection<MaintenanceWork>? MaintenanceWorks { get; set; }
     }
 }
