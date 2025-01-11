@@ -36,4 +36,4 @@
 
 ## Database structure
 
-![HMS database structure](https://github.com/hagendaniel/HouseManagementSystem/blob/master/Misc/HouseManagementSystem_Plan_v0_light_arrow.png?raw=true)
+![HMS database structure](https://github.com/hagendaniel/HouseManagementSystem/blob/master/Misc/HouseManagementSystem_Plan_light_v1.png?raw=true)
