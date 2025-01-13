@@ -20,6 +20,7 @@ using HouseManagementSystem.Models;
 using HouseManagementSystem.Repository.EquipmentFolder;
 using HouseManagementSystem.Repository.FlatFolder;
 using HouseManagementSystem.Repository.FlatTenantFolder;
+using HouseManagementSystem.Repository.FloorFolder;
 using HouseManagementSystem.Repository.HouseFolder;
 using HouseManagementSystem.Repository.HouseKeeperFolder;
 using HouseManagementSystem.Repository.HouseRepresentativeFolder;
@@ -62,7 +63,7 @@ namespace HouseManagementSystem.Endpoint
             services.AddTransient<IEquipmentRepository, EquipmentRepository>();
 
             services.AddTransient<IFloorLogic, FloorLogic>();
-            services.AddTransient<IFlatRepository, FlatRepository>();
+            services.AddTransient<IFloorRepository, FloorRepository>();
 
             services.AddTransient<IHouseLogic, HouseLogic>();
             services.AddTransient<IHouseRepository, HouseRepository>();
