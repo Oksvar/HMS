@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 
 namespace HouseManagementSystem.Repository.FloorFolder
 {
-    public class FlorRepository : Repository<Floor>, IFloorRepository
+    public class FloorRepository : Repository<Floor>, IFloorRepository
     {
-        public FlorRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
+        public FloorRepository(HouseManagementSystemContext managementDBContext) : base(managementDBContext)
         {
         }
 
