@@ -1,0 +1,45 @@
+﻿using HouseManagementSystem.Endpoint.Services;
+using HouseManagementSystem.Logic.ProblemLogic;
+using HouseManagementSystem.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+
+namespace HouseManagementSystem.Endpoint.Controllers
+{
+    [Route("[controller]")]
+    [ApiController]
+    public class ProblemController : Controller
+    {
+        IProblemLogic problemLogic;
+        IHubContext<SignalRHub> hubContext;
+
+        public ProblemController(IProblemLogic problemLogic, IHubContext<SignalRHub> hubContext)
+        {
+            this.problemLogic = problemLogic;
+            this.hubContext = hubContext;
+        }
+        [HttpGet]
+        public IEnumerable<Problem> GetProblems()
+        {
+            return problemLogic.getProblems();
+        }
+
+        [HttpGet("{id}")]
+        public Problem GetById(int id)
+        {
+            return problemLogic.getProblemById(id);
+        }
+        [HttpPost]
+        public void addProblem([FromBody] Problem problem)
+        {
+            problemLogic.addProblem(problem);
+            hubContext.Clients.All.SendAsync("ProblemAdded", problem);
+        }
+        [HttpDelete("{id}")]
+        public void deleteProblem(int id)
+        {
+            problemLogic.deleteProblem(id);
+            hubContext.Clients.All.SendAsync("ProblemDeleted", id);
+        }
+    }
+}
