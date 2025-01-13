@@ -11,7 +11,7 @@ namespace HouseManagementSystem.Logic.RenovationNeedFolder
     {
         void addRenovationNeed(RenovationNeed renovationNeed);
         void deleteRenovationNeed(int id);
-        void updateRenovationNeed(int id, string name, string description, int cost, int priority, DateOnly deadline);
+        void updateRenovationNeed(int id, string name, string description, int cost, int priority, DateTime deadline);
         RenovationNeed getRenovationNeedById(int id);
         IList<RenovationNeed> getRenovationNeeds();
         IList<RenovationPlan> GetRenovationPlansOfNeed(int renovationNeedId);

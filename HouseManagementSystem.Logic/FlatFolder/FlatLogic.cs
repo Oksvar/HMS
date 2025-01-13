@@ -58,9 +58,9 @@ namespace HouseManagementSystem.Logic.FlatFolder
            _FlatTenantRepository.deleteFlatTenant(flatTenant.FlatTenantId);
         }
 
-        public void updateFlat(int id, int flatNumber, string staircase, int size, int commonCost, bool isWaterMetric, bool isHeatingMetric, bool isGasMetric)
+        public void updateFlat(int id, int flatNumber, int ownerId, int size, int commonCost, bool isWaterMetric, bool isHeatingMetric, bool isGasMetric)
         {
-            repository.updateFlat(id, flatNumber, staircase, size, commonCost, isWaterMetric, isHeatingMetric, isGasMetric);
+            repository.updateFlat(id, flatNumber, ownerId, size, commonCost, isWaterMetric, isHeatingMetric, isGasMetric);
         }
     }
 }

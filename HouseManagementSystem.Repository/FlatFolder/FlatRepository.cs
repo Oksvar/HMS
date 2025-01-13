@@ -32,11 +32,11 @@ namespace HouseManagementSystem.Repository.FlatFolder
             return GetAll().SingleOrDefault(x => x.FlatId == id);
         }
 
-        public void updateFlat(int id, int flatNumber, string staircase, int size, int commonCost, bool isWaterMetric, bool isHeatingMetric, bool isGasMetric)
+        public void updateFlat(int id, int flatNumber, int ownerId, int size, int commonCost, bool isWaterMetric, bool isHeatingMetric, bool isGasMetric)
         {
             var flat = GetOne(id);
             flat.FlatNo = flatNumber;
-            flat.Staircase = staircase;
+            flat.OwnerId = ownerId;
             flat.Size = size;
             flat.CommonCost = commonCost;
             flat.IsWaterMetric = isWaterMetric;

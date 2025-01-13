@@ -11,6 +11,6 @@ namespace HouseManagementSystem.Repository.FlatFolder
     {
         void addFlat(Flat flat);
         void deleteFlat(int id);
-        void updateFlat(int id, int flatNumber, string staircase, int size, int commonCost, bool isWaterMetric, bool isHeatingMetric, bool isGasMetric);
+        void updateFlat(int id, int flatNumber, int ownerId, int size, int commonCost, bool isWaterMetric, bool isHeatingMetric, bool isGasMetric);
     }
 }

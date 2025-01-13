@@ -35,7 +35,7 @@ namespace HouseManagementSystem.Logic.TenantFolder
             return repository.GetAll().ToList();
         }
 
-        public void updateTenant(int id, string name, DateOnly dateofbirth, int phone, string email, string Comment)
+        public void updateTenant(int id, string name, DateTime dateofbirth, int phone, string email, string Comment)
         {
             repository.updateTenant(id, name, dateofbirth, phone, email, Comment);
         }
