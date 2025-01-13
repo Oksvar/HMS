@@ -19,7 +19,7 @@ namespace HouseManagementSystem.Models
         public string Description { get; set; }
         public int Cost { get; set; }
         public int Priority { get; set; }
-        public DateOnly DeadLine { get; set; }
+        public DateTime DeadLine { get; set; }
 
 
         [ForeignKey(nameof(House))]

@@ -11,6 +11,6 @@ namespace HouseManagementSystem.Repository.TenantFolder
     {
         void addTenant(Tenant tenant);
         void removeTenant(int id);
-        void updateTenant(int id, string name, DateOnly dateofbirth, int phone, string email, string Comment);
+        void updateTenant(int id, string name, DateTime dateofbirth, int phone, string email, string Comment);
     }
 }

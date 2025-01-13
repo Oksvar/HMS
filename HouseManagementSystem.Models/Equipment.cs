@@ -19,7 +19,7 @@ namespace HouseManagementSystem.Models
         public string Description { get; set; }
         public string SerialNumber { get; set; }
         public int MaintenancePeriodInDays { get; set; }
-        public DateOnly LastChecked { get; set; }
+        public DateTime LastChecked { get; set; }
 
 
         [ForeignKey(nameof(House))]

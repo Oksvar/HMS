@@ -31,7 +31,7 @@ namespace HouseManagementSystem.Repository.EquipmentFolder
             return GetAll().SingleOrDefault(x => x.EquipmentId == id);
         }
 
-        public void updateEquipment(int id, string name, string description, string serialNumber, int maintenancePeriod, DateOnly lastChecked)
+        public void updateEquipment(int id, string name, string description, string serialNumber, int maintenancePeriod, DateTime lastChecked)
         {
             var equipment = GetOne(id);
             equipment.Name = name;

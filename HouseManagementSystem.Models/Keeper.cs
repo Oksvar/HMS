@@ -16,7 +16,7 @@ namespace HouseManagementSystem.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int KeeeperId { get; set; }
         public string Name { get; set; }
-        public DateOnly DateOfBirth { get; set; }
+        public DateTime DateOfBirth { get; set; }
         public string Email { get; set; }
         public int Phone { get; set; }
         public string Comment { get; set; }

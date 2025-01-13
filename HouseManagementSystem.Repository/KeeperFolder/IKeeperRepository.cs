@@ -12,6 +12,6 @@ namespace HouseManagementSystem.Repository.KeeperFolder
     {
         void addKeeper(Keeper keeper);
         void deleteKeeper(int id);
-        void updateKeeper(int id, string name, DateOnly dateofBirth, string email, int phone, string comment);
+        void updateKeeper(int id, string name, DateTime dateofBirth, string email, int phone, string comment);
     }
 }

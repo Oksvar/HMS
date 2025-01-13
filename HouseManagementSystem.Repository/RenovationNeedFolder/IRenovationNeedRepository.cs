@@ -11,6 +11,6 @@ namespace HouseManagementSystem.Repository.RenovationNeedFolder
     {
         void addRenovationNeed(RenovationNeed renovationNeed);
         void deleteRenovationNeed(int id);
-        void updateRenovationNeed(int id, string name, string description, int cost, int priority, DateOnly deadline);
+        void updateRenovationNeed(int id, string name, string description, int cost, int priority, DateTime deadline);
     }
 }

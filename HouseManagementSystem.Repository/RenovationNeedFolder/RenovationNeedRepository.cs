@@ -31,7 +31,7 @@ namespace HouseManagementSystem.Repository.RenovationNeedFolder
             return GetAll().SingleOrDefault(x => x.RenovationNeedId == id);
         }
 
-        public void updateRenovationNeed(int id, string name, string description, int cost, int priority, DateOnly deadline)
+        public void updateRenovationNeed(int id, string name, string description, int cost, int priority, DateTime deadline)
         {
             var renovationNeed = GetOne(id);
 

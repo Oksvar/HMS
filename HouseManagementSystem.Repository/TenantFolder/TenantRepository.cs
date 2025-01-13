@@ -31,7 +31,7 @@ namespace HouseManagementSystem.Repository.TenantFolder
             dBContextManagement.SaveChanges();
         }
 
-        public void updateTenant(int id, string name, DateOnly dateofbirth, int phone, string email, string Comment)
+        public void updateTenant(int id, string name, DateTime dateofbirth, int phone, string email, string Comment)
         {
             var tenant = GetOne(id);
             tenant.Name = name;
