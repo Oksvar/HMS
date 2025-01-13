@@ -15,5 +15,7 @@ namespace HouseManagementSystem.Logic.MaintananceContactFolder
         void updateMaintananceContact(int id, string name, string phone, string email, string comment);
         MaintenanceContact getMaintananceContactById(int id);
         IList<MaintenanceContact> getMaintananceContacts();
+        IList<Qualification> MaintananceContactQulificcation(int MCid);
+        void assignQualificationToMaintenanceContact(int MCid, int Qid);
     }
 }

@@ -12,10 +12,12 @@ namespace HouseManagementSystem.Logic.FloorFolder
     public class FloorLogic : IFloorLogic
     {
         IFloorRepository repository;
+        IFlatRepository flatRepository;
 
-        public FloorLogic(IFloorRepository repository)
+        public FloorLogic(IFloorRepository repository, IFlatRepository flatRepository)
         {
             this.repository = repository;
+            this.flatRepository = flatRepository;
         }
         public void addFloor(Floor floor)
         {
@@ -40,6 +42,11 @@ namespace HouseManagementSystem.Logic.FloorFolder
         public void updateFloor(int id, string staircase, int floorNumber)
         {
             repository.updateFloor(id, staircase, floorNumber);
+        }
+
+        IList<Flat> IFloorLogic.getFlatsOfFloor(int floorid)
+        {
+            return flatRepository.GetAll().Where(flat => flat.FloorId == floorid).ToList();
         }
     }
 }

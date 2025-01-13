@@ -10,10 +10,10 @@ namespace HouseManagementSystem.Logic.FloorFolder
     public interface IFloorLogic
     {
         void addFloor(Floor floor);
-
         void deleteFloor(int id);
         void updateFloor(int id, string staircase, int floorNumber);
         Floor getFloorById(int id);
         IList<Floor> getFloors();
+        IList<Flat> getFlatsOfFloor(int floorid);
     }
 }

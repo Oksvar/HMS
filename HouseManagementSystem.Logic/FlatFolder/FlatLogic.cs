@@ -1,5 +1,7 @@
 ﻿using HouseManagementSystem.Models;
 using HouseManagementSystem.Repository.FlatFolder;
+using HouseManagementSystem.Repository.FlatTenantFolder;
+using HouseManagementSystem.Repository.TenantFolder;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,15 +13,23 @@ namespace HouseManagementSystem.Logic.FlatFolder
 {
     public class FlatLogic : IFlatLogic
     {
+        IFlatTenantRepository _FlatTenantRepository;
         IFlatRepository repository;
 
-        public FlatLogic(IFlatRepository repository)
+        public FlatLogic(IFlatRepository repository, IFlatTenantRepository _FlatTenantRepository)
         {
             this.repository = repository;
+            this._FlatTenantRepository = _FlatTenantRepository;
         }
         public void addFlat(Flat flat)
         {
             repository.addFlat(flat);
+        }
+
+        public void addTenantToFlat(int flatId, int tenantId)
+        {
+            FlatTenant flatTenant = new FlatTenant() { FlatId = flatId, TenantId = tenantId };
+            _FlatTenantRepository.addFlatTenant(flatTenant);
         }
 
         public void deleteFlat(int id)
@@ -35,6 +45,17 @@ namespace HouseManagementSystem.Logic.FlatFolder
         public IList<Flat> getFlats()
         {
             return repository.GetAll().ToList();
+        }
+
+        public IList<Tenant> GetTenantsofFlat(int flatId)
+        {
+            return _FlatTenantRepository.GetAll().Where(ft => ft.FlatId == flatId).Select(ft => ft.Tenant).ToList();
+        }
+
+        public void removeTenantFromFlat(int flatId, int tenantId)
+        {
+           FlatTenant? flatTenant = _FlatTenantRepository.GetAll().Where(ft => ft.FlatId == flatId && ft.TenantId == tenantId).FirstOrDefault();
+           _FlatTenantRepository.deleteFlatTenant(flatTenant.FlatTenantId);
         }
 
         public void updateFlat(int id, int flatNumber, string staircase, int size, int commonCost, bool isWaterMetric, bool isHeatingMetric, bool isGasMetric)

@@ -1,6 +1,8 @@
 ﻿using HouseManagementSystem.Models;
 using HouseManagementSystem.Repository.FlatFolder;
 using HouseManagementSystem.Repository.MaintananceContactFolder;
+using HouseManagementSystem.Repository.MaintenanceContactQualificationFolder;
+using HouseManagementSystem.Repository.QualificationFolder;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,14 +14,24 @@ namespace HouseManagementSystem.Logic.MaintananceContactFolder
     public class MaintenanceContactLogic : IMaintenanceContactLogic
     {
         IMaintenanceContactContactRepository repository;
-        public MaintenanceContactLogic(IMaintenanceContactContactRepository repository)
+        IQualificationRepository qualificationRepository;
+        IMaintenanceContactQualificationRepository maintenancecontactQualification;
+        public MaintenanceContactLogic(IMaintenanceContactContactRepository repository, IQualificationRepository qualificationRepository, IMaintenanceContactQualificationRepository MaintenanceContactQualification)
         {
             this.repository = repository;
+            this.qualificationRepository = qualificationRepository;
+            this.maintenancecontactQualification = MaintenanceContactQualification;
         }
 
         public void addMaintananceContact(MaintenanceContact maintananceContact)
         {
             repository.addMaintananceContact(maintananceContact);
+        }
+
+        public void assignQualificationToMaintenanceContact(int MCid, int Qid)
+        {
+            MaintenanceContactQualification maintenanceContactQualification = new MaintenanceContactQualification() { MaintenanceContactId = MCid, QualificationId = Qid };
+            maintenancecontactQualification.addMaintenanceContactQualification(maintenanceContactQualification);
         }
 
         public void deleteMaintananceContact(int id)
@@ -35,6 +47,11 @@ namespace HouseManagementSystem.Logic.MaintananceContactFolder
         public IList<MaintenanceContact> getMaintananceContacts()
         {
             return repository.GetAll().ToList();
+        }
+
+        public IList<Qualification> MaintananceContactQulificcation(int MCid)
+        {
+            return maintenancecontactQualification.GetAll().Where(x => x.MaintenanceContactId == MCid).Select(ql => ql.Qualification).ToList();
         }
 
         public void updateMaintananceContact(int id, string name, string phone, string email, string comment)
