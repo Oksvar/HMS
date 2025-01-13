@@ -11,7 +11,7 @@ namespace HouseManagementSystem.Logic.TenantFolder
     {
         void addTenant(Tenant tenant);
         void deleteTenant(int id);
-        void updateTenant(int id, string name, DateOnly dateofbirth, int phone, string email, string Comment);
+        void updateTenant(int id, string name, DateTime dateofbirth, int phone, string email, string Comment);
         Tenant getTenantById(int id);
         IList<Tenant> getTenants();
     }

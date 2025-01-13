@@ -44,7 +44,7 @@ namespace HouseManagementSystem.Logic.RenovationNeedFolder
             return planRepository.GetAll().Where(plan => plan.RenovationNeedId == renovationNeedId).ToList();
         }
 
-        public void updateRenovationNeed(int id, string name, string description, int cost, int priority, DateOnly deadline)
+        public void updateRenovationNeed(int id, string name, string description, int cost, int priority, DateTime deadline)
         {
             repository.updateRenovationNeed(id, name, description, cost, priority, deadline);
         }

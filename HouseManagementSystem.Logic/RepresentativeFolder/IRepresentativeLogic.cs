@@ -11,7 +11,7 @@ namespace HouseManagementSystem.Logic.RepresentativeFolder
     {
         void addRepresentative(Representative representative);
         void deleteRepresentative(int id);
-        void updateRepresentative(int id, string name, DateOnly dateofbirth, int phone, string email, string Comment);
+        void updateRepresentative(int id, string name, DateTime dateofbirth, int phone, string email, string Comment);
         Representative getRepresentativeById(int id);
         IList<Representative> getRepresentatives();
 
