@@ -12,9 +12,11 @@ namespace HouseManagementSystem.Logic.HouseFolder
     public class HouseLogic : IHouseLogic
     {
         IHouseRepository repository;
-        public HouseLogic(IHouseRepository repository)
+        IFlatRepository flatRepository;
+        public HouseLogic(IHouseRepository repository, IFlatRepository flatRepository)
         {
            this.repository = repository;
+           this.flatRepository = flatRepository;
         }
         public void addHouse(House house)
         {
@@ -24,6 +26,11 @@ namespace HouseManagementSystem.Logic.HouseFolder
         public void deleteHouse(int id)
         {
             repository.deleteHouse(id);
+        }
+
+        public IList<Flat> getFlatsByHouseId(int id)
+        {
+            return flatRepository.GetAll().Where(f => f.HouseId == id).ToList();
         }
 
         public House getHouseById(int id)

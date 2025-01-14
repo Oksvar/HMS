@@ -14,5 +14,6 @@ namespace HouseManagementSystem.Logic.HouseFolder
         void updateHouse(int id, string address, string HRSZ);
         House getHouseById(int id);
         IList<House> getHouses();
+        IList<Flat> getFlatsByHouseId(int id);
     }
 }
