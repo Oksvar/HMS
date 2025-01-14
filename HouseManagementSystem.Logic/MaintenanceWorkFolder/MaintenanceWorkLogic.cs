@@ -35,7 +35,7 @@ namespace HouseManagementSystem.Logic.MaintenanceWorkFolder
             return repository.GetAll().ToList();
         }
 
-        public void updateMaintenanceWork(int id, DateTime start, DateTime end)
+        public void updateMaintenanceWork(int id, DateTime? start, DateTime end)
         {
             repository.updateMaintenanceWork(id, start, end);
         }
