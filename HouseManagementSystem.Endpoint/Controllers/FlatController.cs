@@ -58,5 +58,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
             flatLogic.removeTenantFromFlat(flatid, tenantid);
             hubContext.Clients.All.SendAsync("TenantRemovedFromFlat");
         }
+        [HttpPut]
+        public void putFlat([FromBody] Flat Flat)
+        {
+            flatLogic.updateFlat(Flat.FlatId,Flat.FlatNo, Flat.Size, Flat.CommonCost, Flat.IsWaterMetric, Flat.IsHeatingMetric, Flat.IsGasMetric);
+            hubContext.Clients.All.SendAsync("FlatUpdated");
+        }
     }
 }

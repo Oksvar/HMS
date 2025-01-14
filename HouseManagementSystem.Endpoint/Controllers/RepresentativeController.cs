@@ -40,5 +40,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
             representativeLogic.deleteRepresentative(id);
             hubContext.Clients.All.SendAsync("RepresentativeDeleted", id);
         }
+        [HttpPut]
+        public void updateRepresentative([FromBody] Representative representative)
+        {
+            representativeLogic.updateRepresentative(representative.RepresentativeId, representative.Name,representative.DateOfBirth, representative.Phone, representative.Email, representative.Comment);
+            hubContext.Clients.All.SendAsync("RepresentativeUpdated");
+        }
     }
 }

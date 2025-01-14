@@ -41,5 +41,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
             problemLogic.deleteProblem(id);
             hubContext.Clients.All.SendAsync("ProblemDeleted", id);
         }
+        [HttpPut]
+        public void updateProblem([FromBody] Problem problem)
+        {
+            problemLogic.updateProblem(problem.ProblemId,problem.Priority, problem.Title, problem.Description);
+            hubContext.Clients.All.SendAsync("ProblemUpdated");
+        }
     }
 }

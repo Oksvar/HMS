@@ -40,5 +40,12 @@ namespace HouseManagementSystem.Endpoint.Controllers
             maintenanceWorkLogic.deleteMaintenanceWork(id);
             hubContext.Clients.All.SendAsync("MaintenanceWorkDeleted", id);
         }
+        [HttpPut]
+        public void updateMaintenanceWork([FromBody] MaintenanceWork maintenanceWork)
+        {
+            maintenanceWork.StartDate = null;
+            maintenanceWorkLogic.updateMaintenanceWork(maintenanceWork.WorkId, maintenanceWork.StartDate, maintenanceWork.EndDate);
+            hubContext.Clients.All.SendAsync("MaintenanceWorkUpdated");
+        }
     }
 }

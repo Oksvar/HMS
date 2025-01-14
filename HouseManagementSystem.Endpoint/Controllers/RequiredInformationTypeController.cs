@@ -40,5 +40,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
             requiredInformationTypeLogic.deleteRequiredInformationType(id);
             hubContext.Clients.All.SendAsync("RequiredInformationTypeDeleted", id);
         }
+        [HttpPut]
+        public void updateRequiredInformationType([FromBody] RequiredInformationType requiredInformationType)
+        {
+            requiredInformationTypeLogic.updateRequiredInformationType(requiredInformationType.RequiredInformationTypeId, requiredInformationType.Name, requiredInformationType.Value);
+            hubContext.Clients.All.SendAsync("RequiredInformationTypeUpdated");
+        }
     }
 }

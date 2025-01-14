@@ -42,5 +42,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
             renovationPlanLogic.deleteRenovationPlan(id);
             hubContext.Clients.All.SendAsync("RenovationPlanDeleted", id);
         }
+        [HttpPut]
+        public void updateRenovationPlan([FromBody] RenovationPlan renovationPlan)
+        {
+            renovationPlanLogic.updateRenovationPlan(renovationPlan.RenovationPlanId, renovationPlan.Name, renovationPlan.Description);
+            hubContext.Clients.All.SendAsync("RenovationPlanUpdated");
+        }
     }
 }

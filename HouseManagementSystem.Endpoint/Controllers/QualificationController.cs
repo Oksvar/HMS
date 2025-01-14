@@ -41,5 +41,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
             qualificationLogic.deleteQualification(id);
             hubContext.Clients.All.SendAsync("QualificationDeleted", id);
         }
+        [HttpPut]
+        public void updateQualification([FromBody] Qualification qualification)
+        {
+            qualificationLogic.updateQualification(qualification.QualificationId, qualification.Name, qualification.Description);
+            hubContext.Clients.All.SendAsync("QualificationUpdated");
+        }
     }
 }

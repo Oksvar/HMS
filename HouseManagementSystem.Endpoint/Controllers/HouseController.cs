@@ -1,4 +1,5 @@
 ﻿using HouseManagementSystem.Endpoint.Services;
+using HouseManagementSystem.Logic.FlatFolder;
 using HouseManagementSystem.Logic.HouseFolder;
 using HouseManagementSystem.Logic.HouseFolder;
 using HouseManagementSystem.Models;
@@ -12,9 +13,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
     public class HouseController : Controller
     {
         IHouseLogic houseLogic;
+        IFlatLogic flatLogic;
         IHubContext<SignalRHub> hubContext;
-        public HouseController(IHouseLogic houseLogic, IHubContext<SignalRHub> hubContext)
+        public HouseController(IHouseLogic houseLogic, IHubContext<SignalRHub> hubContext, IFlatLogic flatLogic)
         {
+            this.flatLogic = flatLogic;
             this.houseLogic = houseLogic;
             this.hubContext = hubContext;
         }
@@ -41,5 +44,17 @@ namespace HouseManagementSystem.Endpoint.Controllers
             houseLogic.deleteHouse(id);
             hubContext.Clients.All.SendAsync("HouseDeleted", id);
         }
+        [HttpPut]
+        public void updateHouse([FromBody] House House)
+        {
+            houseLogic.updateHouse(House.HouseId, House.Address,House.HRSZ);
+            hubContext.Clients.All.SendAsync("HouseUpdated");
+        }
+        [HttpGet("{houseId}/flats")]
+        public IList<Flat> getFlatInHouseId(int houseId)
+        {
+            return houseLogic.getFlatsByHouseId(houseId);
+        }
+
     }
 }

@@ -40,5 +40,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
             keeperLogic.deleteKeeper(id);
             hubContext.Clients.All.SendAsync("KeeperDeleted", id);
         }
+        [HttpPut]
+        public void updateKeeper([FromBody] Keeper keeper)
+        {
+            keeperLogic.updateKeeper(keeper.KeeeperId, keeper.Name, keeper.DateOfBirth, keeper.Email, keeper.Phone, keeper.Comment);
+            hubContext.Clients.All.SendAsync("KeeperUpdated");
+        }
     }
 }

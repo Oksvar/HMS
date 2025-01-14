@@ -45,5 +45,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
         {
             return floorLogic.getFlatsOfFloor(floorId);
         }
+        [HttpPut]
+        public void updateFloor([FromBody] Floor Floor)
+        {
+            floorLogic.updateFloor(Floor.FloorId,Floor.Staircase, Floor.FloorNumber);
+            hubContext.Clients.All.SendAsync("FloorUpdated");
+        }
     }
 }

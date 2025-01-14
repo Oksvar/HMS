@@ -1,6 +1,5 @@
 ﻿using HouseManagementSystem.Endpoint.Services;
 using HouseManagementSystem.Logic.EquipmentFolder;
-using HouseManagementSystem.Logic.EquipmentFolder;
 using HouseManagementSystem.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
@@ -33,13 +32,19 @@ namespace HouseManagementSystem.Endpoint.Controllers
         public void addEquipment([FromBody] Equipment equipment)
         {
             equipmentLogic.addEquipment(equipment);
-            hubContext.Clients.All.SendAsync("EquipmentAdded", equipment);
+            hubContext.Clients.All.SendAsync("EquipmentAdded");
         }
         [HttpDelete("{id}")]
         public void deleteEquipment(int id)
         {
             equipmentLogic.removeEquipment(id);
             hubContext.Clients.All.SendAsync("EquipmentDeleted", id);
+        }
+        [HttpPut]
+        public void updateEquipment([FromBody] Equipment equipment)
+        {
+            equipmentLogic.updateEquipment(equipment.EquipmentId, equipment.Name, equipment.Description, equipment.SerialNumber, equipment.MaintenancePeriodInDays,equipment.LastChecked);
+            hubContext.Clients.All.SendAsync("EquipmentUpdated");
         }
     }
 }

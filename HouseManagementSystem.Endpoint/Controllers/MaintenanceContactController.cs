@@ -52,6 +52,24 @@ namespace HouseManagementSystem.Endpoint.Controllers
             maintenanceContactLogic.assignQualificationToMaintenanceContact(maintenanceContactId, qualificationId);
             hubContext.Clients.All.SendAsync("QualificationAddedToMaintenanceContact");
         }
+        [HttpPut]
+        public void updateMaintenanceContact([FromBody] MaintenanceContact MaintenanceContact)
+        {
+            maintenanceContactLogic.updateMaintananceContact(MaintenanceContact.ContactId, MaintenanceContact.Name, MaintenanceContact.Phone, MaintenanceContact.Email, MaintenanceContact.Comment);
+            hubContext.Clients.All.SendAsync("MaintenanceContactUpdated");
+        }
 
+        [HttpDelete("{maintananceContactQualificationId}/qualifications")]
+        public void RemoveQualificationFromMaintenanceContact(int maintananceContactQualificationId)
+        {
+            maintenanceContactLogic.removeQualificationFromMaintenanceContact(maintananceContactQualificationId);
+            hubContext.Clients.All.SendAsync("QualificationRemovedFromMaintenanceContact");
+        }
+
+        [HttpGet("{maintenanceContactId}/maintananceContactWork")]
+        public IList<MaintenanceWork> GetMaintananceContactWork(int maintenanceContactId)
+        {
+            return maintenanceContactLogic.GetMaintenanceWorks(maintenanceContactId);
+        }
     }
 }

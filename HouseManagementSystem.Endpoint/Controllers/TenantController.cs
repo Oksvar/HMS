@@ -41,5 +41,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
             tenantLogic.deleteTenant(id);
             hubContext.Clients.All.SendAsync("TenantDeleted", id);
         }
+        [HttpPut]
+        public void updateTenant([FromBody] Tenant tenant)
+        {
+            tenantLogic.updateTenant(tenant.tenantId, tenant.Name, tenant.DateOfBirth, tenant.Phone, tenant.Email, tenant.Comment);
+            hubContext.Clients.All.SendAsync("TenantUpdated");
+        }
     }
 }

@@ -46,5 +46,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
         {
             return renovationNeedLogic.GetRenovationPlansOfNeed(renovationNeedId);
         }
+        [HttpPut]
+        public void updateRenovationNeed([FromBody] RenovationNeed renovationNeed)
+        {
+            renovationNeedLogic.updateRenovationNeed(renovationNeed.RenovationNeedId,renovationNeed.Name, renovationNeed.Description, renovationNeed.Cost, renovationNeed.Priority, renovationNeed.DeadLine);
+            hubContext.Clients.All.SendAsync("RenovationNeedUpdated");
+        }
     }
 }
