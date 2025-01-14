@@ -86,7 +86,7 @@ namespace HouseManagementSystem.Data
             {
                 entity.HasOne(equipment => equipment.Floor)
                 .WithMany(floor => floor.Equipments)
-                .HasForeignKey(equipment => equipment.EquipmentId)
+                .HasForeignKey(equipment => equipment.FloorId) //Why equipment has fk of itsself
                 .OnDelete(DeleteBehavior.ClientSetNull);
             });
 
@@ -96,7 +96,7 @@ namespace HouseManagementSystem.Data
             {
                 entity.HasOne(equipment => equipment.House)
                 .WithMany(house => house.Equipments)
-                .HasForeignKey(equipment => equipment.EquipmentId)
+                .HasForeignKey(equipment => equipment.HouseId) //same as here why does the equipment contain FK of its self
                 .OnDelete(DeleteBehavior.ClientSetNull);
             });
 
