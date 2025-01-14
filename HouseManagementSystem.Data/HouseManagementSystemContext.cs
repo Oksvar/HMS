@@ -68,11 +68,11 @@ namespace HouseManagementSystem.Data
             /*Tenant ownerTenant20 =*/ new Tenant() { tenantId = 20, Name = "Ava Scott", DateOfBirth = Convert.ToDateTime("1996.09.19."), Email = "ava.scott@example.com", Phone = 361020, Comment = "Bakes amazing pies" }};
 
             Keeper keeper = new Keeper() { KeeeperId = 1, Name = "Csaba Magyar", DateOfBirth = Convert.ToDateTime("1965.06.25."), Email = "dsa.dsa@asd.com", Phone = 361111, Comment = "Bad keeper" };
-            Keeper keeper3 = new Keeper() { KeeeperId = 1, Name = "Koty Kalaloty", DateOfBirth = Convert.ToDateTime("1962.06.25."), Email = "dsa.dsa@asd.com", Phone = 363333, Comment = "Just keeper" };
+            Keeper keeper3 = new Keeper() { KeeeperId = 3, Name = "Koty Kalaloty", DateOfBirth = Convert.ToDateTime("1962.06.25."), Email = "dsa.dsa@asd.com", Phone = 363333, Comment = "Just keeper" };
             Keeper keeper2 = new Keeper() { KeeeperId = 2, Name = "Janos Kiss", DateOfBirth = Convert.ToDateTime("1975.07.05."), Email = "dsafdsdsa@dsaafds.com", Phone = 362222, Comment = "Good keeper" };
 
             Representative representative = new Representative() { RepresentativeId = 1, Name = "Képviselő János", DateOfBirth = Convert.ToDateTime("2006.07.25."), Email = "good.rep@asd.com", Phone = 361111, Comment = "Good representative" };
-            Representative representative2 = new Representative() { RepresentativeId = 1, Name = "Képviselő János", DateOfBirth = Convert.ToDateTime("2006.07.25."), Email = "bad.rep@asd.com", Phone = 361111, Comment = "Bad representative" };
+            Representative representative2 = new Representative() { RepresentativeId = 2, Name = "Képviselő János", DateOfBirth = Convert.ToDateTime("2006.07.25."), Email = "bad.rep@asd.com", Phone = 361111, Comment = "Bad representative" };
 
             House house = new House() { HouseId = 1, Address = "1076 Budapest, Thököly út 17.", HRSZ = "32855" };
             House house2 = new House() { HouseId = 2, Address = "1061 Budapest, Káldy Gyula utca 1.", HRSZ = "29279" };
@@ -173,7 +173,7 @@ namespace HouseManagementSystem.Data
             Equipment floorEquipment2 = new Equipment() { EquipmentId = 4, FloorId=1, Name = "Fire Extungisher", Description = "Extungish fire", SerialNumber = "FireExtungisher1", MaintenancePeriodInDays = 30, LastChecked = Convert.ToDateTime("2024.04.10.") };
 
             RenovationNeed renovationNeed = new RenovationNeed() { RenovationNeedId = 1, HouseId=1, Cost = 500000, DeadLine = Convert.ToDateTime("2026.10.07."), Description="Door is broken", Name="Door renovation", Priority=3 };
-            RenovationNeed renovationNeed2 = new RenovationNeed() { RenovationNeedId = 2, HouseId = 2, Cost = 9000000, DeadLine = Convert.ToDateTime("2025.04.31."), Description = "Stair is collapsing", Name = "Stair renovation", Priority = 1 };
+            RenovationNeed renovationNeed2 = new RenovationNeed() { RenovationNeedId = 2, HouseId = 2, Cost = 9000000, DeadLine = Convert.ToDateTime("2025.04.30."), Description = "Stair is collapsing", Name = "Stair renovation", Priority = 1 };
 
             //Need to create Connections here
 
@@ -217,10 +217,11 @@ namespace HouseManagementSystem.Data
             modelBuilder.Entity<Equipment>(entity =>
             {
                 entity.HasOne(equipment => equipment.Floor)
-                .WithMany(floor => floor.Equipments)
-                .HasForeignKey(equipment => equipment.EquipmentId)
-                .OnDelete(DeleteBehavior.ClientSetNull);
+                      .WithMany(floor => floor.Equipments)
+                      .HasForeignKey(equipment => equipment.FloorId) //Why equipment has fk of itsself
+                      .OnDelete(DeleteBehavior.ClientSetNull);
             });
+
 
             /*** Equipment-House M2O ***/
 
@@ -228,7 +229,7 @@ namespace HouseManagementSystem.Data
             {
                 entity.HasOne(equipment => equipment.House)
                 .WithMany(house => house.Equipments)
-                .HasForeignKey(equipment => equipment.EquipmentId)
+                .HasForeignKey(equipment => equipment.HouseId) //same as here why does the equipment contain FK of its self
                 .OnDelete(DeleteBehavior.ClientSetNull);
             });
 
@@ -340,7 +341,7 @@ namespace HouseManagementSystem.Data
                 .OnDelete(DeleteBehavior.ClientSetNull);
             });
 
-            modelBuilder.Entity<Tenant>().HasData(ownerTenants, tenantTenants);
+            modelBuilder.Entity<Tenant>().HasData(/*ownerTenants, */tenantTenants);
             modelBuilder.Entity<Keeper>().HasData(keeper, keeper2, keeper3);
             modelBuilder.Entity<Representative>().HasData(representative, representative2);
             modelBuilder.Entity<House>().HasData(house, house2);
@@ -349,7 +350,7 @@ namespace HouseManagementSystem.Data
             modelBuilder.Entity<FlatTenant>().HasData(flatTenants);
             modelBuilder.Entity<HouseKeeper>().HasData(houseKeeper, houseKeeper2, houseKeeper3);
             modelBuilder.Entity<HouseRepresentative>().HasData(houseRepresentative, houseRepresentative2);
-            modelBuilder.Entity<Equipment>().HasData(houseEquipment, houseEquipment2, floorEquipment, floorEquipment2);
+            //modelBuilder.Entity<Equipment>().HasData(houseEquipment, houseEquipment2, floorEquipment, floorEquipment2);
             modelBuilder.Entity<RenovationNeed>().HasData(renovationNeed, renovationNeed2);
 
             base.OnModelCreating(modelBuilder);
