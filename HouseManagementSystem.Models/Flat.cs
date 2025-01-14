@@ -27,7 +27,7 @@ namespace HouseManagementSystem.Models
         [ForeignKey(nameof(Floor))]
         public int FloorId { get; set; }
 
-        [ForeignKey(nameof(Owner))]
+        //[ForeignKey(nameof(Owner))]
         public int OwnerId { get; set; }
 
         [JsonIgnore, NotMapped]
@@ -36,7 +36,7 @@ namespace HouseManagementSystem.Models
         [JsonIgnore, NotMapped]
         public virtual ICollection<FlatTenant>? FlatTenants { get; set; }
 
-        [JsonIgnore, NotMapped]
-        public virtual Tenant Owner { get; set; }
+        //[JsonIgnore, NotMapped]
+        //public virtual Tenant Owner { get; set; }
     }
 }
