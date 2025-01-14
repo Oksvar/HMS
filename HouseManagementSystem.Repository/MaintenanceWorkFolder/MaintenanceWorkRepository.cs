@@ -32,7 +32,7 @@ namespace HouseManagementSystem.Repository.MaintenanceWorkFolder
             return GetAll().SingleOrDefault(x => x.WorkId == id);
         }
 
-        public void updateMaintenanceWork(int id, DateTime start, DateTime end)
+        public void updateMaintenanceWork(int id, DateTime? start, DateTime end)
         {
             var maintenanceWork = GetOne(id);
             maintenanceWork.StartDate = start;
