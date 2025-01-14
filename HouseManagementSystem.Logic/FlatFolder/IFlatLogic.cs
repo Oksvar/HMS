@@ -12,7 +12,7 @@ namespace HouseManagementSystem.Logic.FlatFolder
         void addFlat(Flat flat);
         void deleteFlat(int id);
         IList<Tenant> GetTenantsofFlat(int flatid);
-        void updateFlat(int id, int flatNumber, int ownerId, int size, int commonCost, bool isWaterMetric, bool isHeatingMetric, bool isGasMetric);
+        void updateFlat(int id, int flatNumber, int size, int commonCost, bool isWaterMetric, bool isHeatingMetric, bool isGasMetric);
         Flat getFlatById(int id);
         IList<Flat> getFlats();
         void addTenantToFlat(int flatId, int tenantId);
