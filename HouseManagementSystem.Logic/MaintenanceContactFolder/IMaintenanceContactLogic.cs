@@ -17,5 +17,7 @@ namespace HouseManagementSystem.Logic.MaintananceContactFolder
         IList<MaintenanceContact> getMaintananceContacts();
         IList<Qualification> MaintananceContactQulificcation(int MCid);
         void assignQualificationToMaintenanceContact(int MCid, int Qid);
+        void removeQualificationFromMaintenanceContact(int MCQid);
+        IList<MaintenanceWork> GetMaintenanceWorks(int MCid);
     }
 }
