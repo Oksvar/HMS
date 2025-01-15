@@ -15,5 +15,13 @@ namespace HouseManagementSystem.Logic.HouseFolder
         House getHouseById(int id);
         IList<House> getHouses();
         IList<Flat> getFlatsByHouseId(int id);
+        IList<Floor> getFloorByHouseId(int id);
+        IList<Equipment> getEquipmentOfTheHouse(int id);
+        IList<Problem> getProblemsOftheHouse(int id);
+        IList<RenovationNeed> GetRenovationNeedsOfTheHouse(int id);
+        void addKeeperToHouse(int houseId, int keeperId);
+        void removeKeeperFromHouse( int houseId, int keeperId);
+        void addRepresentativeToHouse(int houseId, int representativeId);
+        void removeRepresentativeFromHouse(int houseId, int representativeId);
     }
 }

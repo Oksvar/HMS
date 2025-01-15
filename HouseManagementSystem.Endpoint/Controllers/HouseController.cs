@@ -1,6 +1,7 @@
 ﻿using HouseManagementSystem.Endpoint.Services;
+using HouseManagementSystem.Logic.EquipmentFolder;
 using HouseManagementSystem.Logic.FlatFolder;
-using HouseManagementSystem.Logic.HouseFolder;
+using HouseManagementSystem.Logic.FloorFolder;
 using HouseManagementSystem.Logic.HouseFolder;
 using HouseManagementSystem.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -15,11 +16,15 @@ namespace HouseManagementSystem.Endpoint.Controllers
         IHouseLogic houseLogic;
         IFlatLogic flatLogic;
         IHubContext<SignalRHub> hubContext;
-        public HouseController(IHouseLogic houseLogic, IHubContext<SignalRHub> hubContext, IFlatLogic flatLogic)
+        IFloorLogic floorLogic;
+        IEquipmentLogic equipmentLogic;
+        public HouseController(IHouseLogic houseLogic, IHubContext<SignalRHub> hubContext, IFlatLogic flatLogic, IFloorLogic floorLogic, IEquipmentLogic equipmentLogic)
         {
             this.flatLogic = flatLogic;
             this.houseLogic = houseLogic;
             this.hubContext = hubContext;
+            this.floorLogic = floorLogic;
+            this.equipmentLogic = equipmentLogic;
         }
         [HttpGet]
         public IEnumerable<House> GetHouses()
@@ -55,6 +60,51 @@ namespace HouseManagementSystem.Endpoint.Controllers
         {
             return houseLogic.getFlatsByHouseId(houseId);
         }
+        [HttpGet("{houseId}/floors")]
+        public IList<Floor> getFloorByHouseid(int houseId)
+        {
+            return houseLogic.getFloorByHouseId(houseId);
+        }
+        [HttpGet("{houseId}/equipments")]
+        public IList<Equipment> getEquipmentsByHouseId(int houseId)
+        {
+            return houseLogic.getEquipmentOfTheHouse(houseId);
+        }
+        [HttpGet("{houseId}/problems")]
+        public IList<Problem> getProblemsByHouseId(int houseId)
+        {
+            return houseLogic.getProblemsOftheHouse(houseId);
+        }
+        [HttpGet("{houseId}/renovationNeed")]
+        public IList<RenovationNeed> getRenovationNeedByHouseId(int houseId)
+        {
+            return houseLogic.GetRenovationNeedsOfTheHouse(houseId);
+        }
+        [HttpPost("{houseId}/house/{keeperid}")]
+        public void addKeeperToHouse(int houseId, int keeperid)
+        {
+            houseLogic.addKeeperToHouse(houseId, keeperid);
+            hubContext.Clients.All.SendAsync("HouseKeeperAdded");
+        }
+        [HttpDelete("{houseId}/house/{keeperid}")]
+        public void deleteKeeperFromHouse(int houseId, int keeperid)
+        {
+            houseLogic.removeKeeperFromHouse(houseId, keeperid);
+            hubContext.Clients.All.SendAsync("HouseKeeperDeleted");
+        }
+        [HttpPost("{houseId}/representative/{representativeid}")]
+        public void addRepresentativeToHouse(int houseId, int representativeid)
+        {
+            houseLogic.addRepresentativeToHouse(houseId, representativeid);
+            hubContext.Clients.All.SendAsync("HouseRepresentativeAdded");
+        }
 
+        [HttpDelete("{houseId}/representative/{representativeid}")]
+        public void deleteRepresentativeFromHouse(int houseId, int representativeid)
+        {
+            houseLogic.removeRepresentativeFromHouse(houseId, representativeid);
+            hubContext.Clients.All.SendAsync("HouseRepresentativeDeleted");
+        }
+    
     }
 }

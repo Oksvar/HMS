@@ -1,6 +1,14 @@
 ﻿using HouseManagementSystem.Models;
+using HouseManagementSystem.Repository.EquipmentFolder;
 using HouseManagementSystem.Repository.FlatFolder;
+using HouseManagementSystem.Repository.FloorFolder;
 using HouseManagementSystem.Repository.HouseFolder;
+using HouseManagementSystem.Repository.HouseKeeperFolder;
+using HouseManagementSystem.Repository.HouseRepresentativeFolder;
+using HouseManagementSystem.Repository.KeeperFolder;
+using HouseManagementSystem.Repository.ProblemFolder;
+using HouseManagementSystem.Repository.RenovationNeedFolder;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,14 +21,41 @@ namespace HouseManagementSystem.Logic.HouseFolder
     {
         IHouseRepository repository;
         IFlatRepository flatRepository;
-        public HouseLogic(IHouseRepository repository, IFlatRepository flatRepository)
+        IFloorRepository floorRepository;
+        IEquipmentRepository equipmentRepository;
+        IProblemRepository problemRepository;
+        IRenovationNeedRepository renovationNeedRepository;
+        IHouseKeeperRepository housekeeperRepository;
+        IHouseRepresentativeRepository representativeRepository;
+        public HouseLogic(IHouseRepository repository, IFlatRepository flatRepository,
+                        IFloorRepository floorRepository, IEquipmentRepository equipmentRepository,
+                        IProblemRepository problemRepository, IRenovationNeedRepository renovationNeedRepository,
+                        IHouseKeeperRepository housekeeperRepository, IHouseRepresentativeRepository representativeRepository)
         {
            this.repository = repository;
            this.flatRepository = flatRepository;
+           this.floorRepository = floorRepository;
+            this.equipmentRepository = equipmentRepository;
+            this.problemRepository = problemRepository;
+            this.renovationNeedRepository = renovationNeedRepository;
+            this.housekeeperRepository = housekeeperRepository;
+            this.representativeRepository = representativeRepository;
         }
         public void addHouse(House house)
         {
             repository.addHouse(house);
+        }
+
+        public void addKeeperToHouse(int houseId, int keeperId)
+        {
+            HouseKeeper houseKeeper = new HouseKeeper() { HouseId = houseId, KeeperId = keeperId };
+            housekeeperRepository.addHouseKeeper(houseKeeper);
+        }
+
+        public void addRepresentativeToHouse(int houseId, int representativeId)
+        {
+            HouseRepresentative houseRepresentative = new HouseRepresentative() { HouseId = houseId, RepresentativeId = representativeId };
+            representativeRepository.addHouseRepresentative(houseRepresentative);
         }
 
         public void deleteHouse(int id)
@@ -28,9 +63,22 @@ namespace HouseManagementSystem.Logic.HouseFolder
             repository.deleteHouse(id);
         }
 
+        public IList<Equipment> getEquipmentOfTheHouse(int id)
+        {
+            return equipmentRepository.GetAll()
+        .Include(e => e.Floor)
+        .Where(e => e.HouseId == id || (e.Floor != null && e.Floor.HouseId == id))
+        .ToList();
+        }
+
         public IList<Flat> getFlatsByHouseId(int id)
         {
             return flatRepository.GetAll().Where(f => f.HouseId == id).ToList();
+        }
+
+        public IList<Floor> getFloorByHouseId(int id)
+        {
+            return floorRepository.GetAll().Where(f => f.HouseId == id).ToList();
         }
 
         public House getHouseById(int id)
@@ -41,6 +89,28 @@ namespace HouseManagementSystem.Logic.HouseFolder
         public IList<House> getHouses()
         {
            return repository.GetAll().ToList();
+        }
+
+        public IList<Problem> getProblemsOftheHouse(int id)
+        {
+            return problemRepository.GetAll().Where(p => p.HouseId == id).ToList();
+        }
+
+        public IList<RenovationNeed> GetRenovationNeedsOfTheHouse(int id)
+        {
+            return renovationNeedRepository.GetAll().Where(r => r.HouseId == id).ToList();
+        }
+
+        public void removeKeeperFromHouse(int houseId, int keeperId)
+        {
+            HouseKeeper? houseKeeper = housekeeperRepository.GetAll().Where(hk => hk.HouseId == houseId && hk.KeeperId == keeperId).FirstOrDefault();
+            housekeeperRepository.deleteHouseKeeper(houseKeeper.HouseKeeperId);
+        }
+
+        public void removeRepresentativeFromHouse(int houseId, int representativeId)
+        {
+            HouseRepresentative? houseRepresentative = representativeRepository.GetAll().Where(hr => hr.HouseId == houseId && hr.RepresentativeId == representativeId).FirstOrDefault();
+            representativeRepository.deleteHouseRepresentative(houseRepresentative.HouseRepId);
         }
 
         public void updateHouse(int id, string address, string HRSZ)
