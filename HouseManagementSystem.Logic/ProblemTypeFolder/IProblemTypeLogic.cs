@@ -15,5 +15,6 @@ namespace HouseManagementSystem.Logic.ProblemTypeFolder
         void updateProblemType(int id, int defaultPriority);
         ProblemType getProblemTypeById(int id);
         IList<ProblemType> getProblemTypes();
+        IList<Qualification> getQualificationByproblemTypeId(int id);
     }
 }

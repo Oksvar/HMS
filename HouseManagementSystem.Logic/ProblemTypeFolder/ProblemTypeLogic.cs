@@ -1,5 +1,6 @@
 ﻿using HouseManagementSystem.Models;
 using HouseManagementSystem.Repository.ProblemTypeFolder;
+using HouseManagementSystem.Repository.ProblemTypeQualificationFolder;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,9 +12,12 @@ namespace HouseManagementSystem.Logic.ProblemTypeFolder
     public class ProblemTypeLogic : IProblemTypeLogic
     {
         IProblemTypeRepository repository;
-        public ProblemTypeLogic(IProblemTypeRepository repository)
+        IProblemTypeQualificationRepository problemTypeQualificationRepository;
+        public ProblemTypeLogic(IProblemTypeRepository repository, 
+            IProblemTypeQualificationRepository problemTypeQualificationRepository)
         {
-              this.repository = repository;  
+              this.repository = repository;
+            this.problemTypeQualificationRepository = problemTypeQualificationRepository;
         }
         public void addProblemType(ProblemType problemType)
         {
@@ -33,6 +37,11 @@ namespace HouseManagementSystem.Logic.ProblemTypeFolder
         public IList<ProblemType> getProblemTypes()
         {
             return repository.GetAll().ToList();
+        }
+
+        public IList<Qualification> getQualificationByproblemTypeId(int id)
+        {
+            return problemTypeQualificationRepository.GetAll().Where(pr => pr.ProblemTypeId == id).Select(pq => pq.Qualification).ToList();
         }
 
         public void updateProblemType(int id, int defaultPriority)

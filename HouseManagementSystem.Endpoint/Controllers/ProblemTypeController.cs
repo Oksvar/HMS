@@ -46,5 +46,10 @@ namespace HouseManagementSystem.Endpoint.Controllers
             ProblemTypeTypeLogic.updateProblemType(ProblemType.ProblemTypeId, ProblemType.DefaultPriority);
             hubContext.Clients.All.SendAsync("ProblemTypeUpdated");
         }
+        [HttpGet("{problemTypeId}/qualification/")]
+        public IList<Qualification> GetProblemTypeQualifications(int problemTypeId)
+        {
+            return ProblemTypeTypeLogic.getQualificationByproblemTypeId(problemTypeId);
+        }
     }
 }
