@@ -16,5 +16,12 @@ namespace HouseManagementSystem.Logic.ProblemTypeFolder
         ProblemType getProblemTypeById(int id);
         IList<ProblemType> getProblemTypes();
         IList<Qualification> getQualificationByproblemTypeId(int id);
+        IList<Problem> GetProblemsOfproblemType(int id);
+        IList<RequiredInformationType> RItOfProblemType(int id);
+        void addQualificationToProblemType(int problemTypeId, int qualificationId);
+        void deleteQualificationToProblemType(int problemTypeId, int qualificationId);
+        void addRequerdInformationTypeToProblemType(int problemTypeId, int requiredInformationTypeId);
+        void deleteRequerdInformationTypeToProblemType(int problemTypeId, int requiredInformationTypeId);
+
     }
 }
