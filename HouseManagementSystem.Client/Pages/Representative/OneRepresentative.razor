@@ -1,0 +1,115 @@
+﻿@page "/representative"
+@page "/representative/{id:int}"
+@using BlazorBootstrap
+@using HouseManagementSystem.Client.Services.RepresentativeService
+@using HouseManagementSystem.Client.Services.SharedService
+@using HouseManagementSystem.Models;
+@inject IRepresentativeService RepresentativeService;
+@* @inject IToastActionService ToastActionService; *@
+@inject NavigationManager NavigationManager;
+
+@if (Id == null)
+{
+    <PageTitle>Create Representative</PageTitle>
+    <h3>Create Representative</h3>
+}
+else
+{
+    <PageTitle>Representative - @representative.Name</PageTitle>
+    <h3>Representative - @representative.Name</h3>
+}
+
+<EditForm Model="representative" OnSubmit="HandleSubmit" Context="EditContext">
+    <div>
+        <label for="representativeName">Name</label>
+        <InputText id="representativeName" @bind-Value="representative.Name" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="representativePhone">Phone</label>
+        <InputNumber id="representativePhone" @bind-Value="representative.Phone" class="form-control"></InputNumber>
+    </div>
+    <div>
+        <label for="representativeEmail">Email</label>
+        <InputText id="representativeEmail" @bind-Value="representative.Email" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="representativeComment">Comment</label>
+        <InputText id="representativeComment" @bind-Value="representative.Comment" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="representativeBirthday">Birthday</label>
+        <InputDate id="representativeBirthday" @bind-Value="representative.DateOfBirth" class="form-control"></InputDate>
+    </div>
+    <button type="submit" class="btn btn-primary">@btnText</button>
+    <button type="button" class="btn btn-danger" @onclick="DeleteRepresentative">Delete representative</button>
+</EditForm>
+
+
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    string btnText = string.Empty;
+
+    public Representative representative { get; set; } = new Representative();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            btnText = Id == null ? "Create Representative" : "Update Representative";
+            await RepresentativeService.GetRepresentatives();
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            representative = await RepresentativeService.GetOneRepresentative((int)Id);
+        }
+        else
+        {
+            representative = new Representative();
+        }
+    }
+
+    async Task HandleSubmit()
+    {
+        bool success = true;
+        if (Id == null)
+        {
+            success = await RepresentativeService.CreateRepresentative(representative);
+        }
+        else
+        {
+            await RepresentativeService.UpdateRepresentative(representative);
+        }
+
+        if (!success)
+        {
+            // ToastTitle = "Error";
+            // ToastMessage = "Something went wrong.";
+            // ShowMessage(ToastType.Danger);
+            // ToastActionService.ShowToast(ToastType.Danger, "Error", "Something went wrong.");
+        }
+        else
+        {
+            // ToastTitle = "Success";
+            // ToastMessage = "Representative added.";
+            // ShowMessage(ToastType.Success);
+            // ToastActionService.ShowToast(ToastType.Success, "Success", "Representative added.");
+            NavigationManager.NavigateTo("representatives");
+        }
+    }
+
+    async Task DeleteRepresentative()
+    {
+        await RepresentativeService.DeleteRepresentative(representative.RepresentativeId);
+    }
+}

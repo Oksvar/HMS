@@ -1,0 +1,62 @@
+﻿@page "/representatives"
+@using HouseManagementSystem.Client.Services.RepresentativeService
+@using HouseManagementSystem.Models;
+@inject IRepresentativeService RepresentativeService;
+@inject NavigationManager NavigationManager;
+
+<h3>Representatives</h3>
+
+<button class="btn btn-primary" @onclick=CreateNewRepresentative>New presenter</button>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var representative in representatives)
+    {
+        <tr>
+            <td>
+                @representative.Name
+            </td>
+            <td>
+                @representative.Phone
+            </td>
+            <td>
+                <button class="btn btn-info" @onclick="(() => ShowRepresentative(representative.RepresentativeId))"><i class="oi oi-pencil"></i> Open</button>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@code {
+
+    List<Representative> representatives = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await RepresentativeService.GetRepresentatives();
+            representatives = RepresentativeService.Representatives;
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+    }
+
+    void CreateNewRepresentative()
+    {
+        NavigationManager.NavigateTo("/representative");
+    }
+    void ShowRepresentative(int id)
+    {
+        NavigationManager.NavigateTo($"representative/{id}");
+    }
+}

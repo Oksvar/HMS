@@ -142,7 +142,7 @@ namespace HouseManagementSystem.Endpoint
            .AllowCredentials()
            .AllowAnyMethod()
            .AllowAnyHeader()
-           .WithOrigins("http://localhost:1234"));
+           .WithOrigins("https://localhost:7039"));
 
             app.UseRouting();
 

@@ -11,4 +11,12 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.11" PrivateAssets="all" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Pages\House\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HouseManagementSystem.Models\HouseManagementSystem.Models.csproj" />
+  </ItemGroup>
+
 </Project>
