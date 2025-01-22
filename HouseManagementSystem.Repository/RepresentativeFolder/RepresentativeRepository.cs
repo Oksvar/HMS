@@ -31,7 +31,7 @@ namespace HouseManagementSystem.Repository.RepresentativeFolder
             return GetAll().SingleOrDefault(x => x.RepresentativeId == id);
         }
 
-        public void updateRepresentative(int id, string name, DateTime dateofbirth, int phone, string email, string Comment)
+        public void updateRepresentative(int id, string name, DateTime dateofbirth, string phone, string email, string Comment)
         {
             var representative = GetOne(id);
             representative.Name = name;

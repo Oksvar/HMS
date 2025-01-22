@@ -31,7 +31,7 @@ namespace HouseManagementSystem.Repository.KeeperFolder
             return GetAll().SingleOrDefault(x => x.KeeeperId == id);
         }
 
-        public void updateKeeper(int id, string name, DateTime dateofBirth, string email, int phone, string comment)
+        public void updateKeeper(int id, string name, DateTime dateofBirth, string email, string phone, string comment)
         {
             var keeper = GetOne(id);
             keeper.Name = name;

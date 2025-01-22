@@ -11,7 +11,7 @@ namespace HouseManagementSystem.Repository.RepresentativeFolder
     {
         void addRepresentative(Representative representative);
         void deleteRepresentative(int id);
-        void updateRepresentative(int id, string name, DateTime dateofbirth, int phone, string email, string Comment);
+        void updateRepresentative(int id, string name, DateTime dateofbirth, string phone, string email, string Comment);
 
     }
 }
