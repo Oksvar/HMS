@@ -1,0 +1,107 @@
+﻿@page "/tenant"
+@page "/tenant/{id:int}"
+@using HouseManagementSystem.Client.Services.TenantService
+@using HouseManagementSystem.Models
+@inject ITenantService tenantService;
+@inject NavigationManager NavigationManager;
+
+@if (Id == null)
+{
+    <PageTitle>Create Tenant</PageTitle>
+    <h3>Create Tenant</h3>
+}
+else
+{
+    <PageTitle>Tenant - @tenant.Name</PageTitle>
+    <h3>Tenant - @tenant.Name</h3>
+}
+
+<EditForm Model="tenant" OnSubmit="HandleSubmit" Context="EditContext">
+    <div>
+        <label for="tenantName">Name</label>
+        <InputText id="tenantName" @bind-Value="tenant.Name" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="tenantphone">Phone</label>
+        <InputText id="tenantPhone" @bind-Value="tenant.Phone" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="tenantEmail">Email</label>
+        <InputText id="tenantEmail" @bind-Value="tenant.Email" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="tenantComment">Comment</label>
+        <InputText id="tenantComment" @bind-Value="tenant.Comment" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="tenantBirthday">Birthday</label>
+        <InputDate id="tenantBirthday" @bind-Value="tenant.DateOfBirth" class="form-control"></InputDate>
+    </div>
+    <button type="submit" class="btn btn-primary">@btnText</button>
+    <button type="button" class="btn btn-danger" @onclick="DeleteTenant">Delete tenant</button>
+</EditForm>
+
+@code {
+	[Parameter]
+	public int? Id { get; set; }
+    string btnText = string.Empty;
+	public Tenant tenant { get; set; } = new Tenant();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            btnText = Id == null ? "Create Tenant" : "Update Tenant";
+            await tenantService.GetTenants();
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            tenant = await tenantService.GetOneTenant((int)Id);
+        }
+        else
+        {
+            tenant = new Tenant();
+        }
+    }
+
+    async Task HandleSubmit()
+    {
+        bool success = true;
+        if (Id == null)
+        {
+            success = await tenantService.CreateTenant(tenant);
+        }
+        else
+        {
+            await tenantService.UpdateTenant(tenant);
+        }
+
+        if (!success)
+        {
+            // ToastTitle = "Error";
+            // ToastMessage = "Something went wrong.";
+            // ShowMessage(ToastType.Danger);
+            // ToastActionService.ShowToast(ToastType.Danger, "Error", "Something went wrong.");
+        }
+        else
+        {
+            // ToastTitle = "Success";
+            // ToastMessage = "Representative added.";
+            // ShowMessage(ToastType.Success);
+            // ToastActionService.ShowToast(ToastType.Success, "Success", "Representative added.");
+            NavigationManager.NavigateTo("tenants");
+        }
+    }
+    async Task DeleteTenant()
+    {
+        await tenantService.DeleteTenant(tenant.tenantId);
+    }
+}

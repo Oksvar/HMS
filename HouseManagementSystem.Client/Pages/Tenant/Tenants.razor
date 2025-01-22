@@ -1,0 +1,70 @@
+﻿@page "/tenants"
+@using HouseManagementSystem.Client.Services.TenantService
+@using HouseManagementSystem.Models
+@inject NavigationManager NavigationManager;
+@inject ITenantService tenantService;
+<h3>Tenant</h3>
+
+<button class="btn btn-primary" @onclick=CreateNewTenant>New Tenant</button>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Date Of Birth</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Comment</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach(var tenant in tenants)
+        {
+            <tr>
+                <td>
+                    @tenant.Name
+                </td>
+                <td>
+                    @tenant.DateOfBirth
+                </td>
+                <td>
+                    @tenant.Email
+                </td>
+                <td>
+                    @tenant.Phone
+                </td>
+                <td>
+                    @tenant.Comment
+                </td>
+            <td>
+                <button class="btn btn-info" @onclick="(() => ShowTeanants(tenant.tenantId))"><i class="oi oi-pencil"></i>Open</button>
+            </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    List<Tenant> tenants = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await tenantService.GetTenants();
+            tenants = tenantService.Tenants;
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+    }
+    void CreateNewTenant()
+    {
+        NavigationManager.NavigateTo("/tenant");
+    }
+    void ShowTeanants(int id)
+    {
+        NavigationManager.NavigateTo($"tenant/{id}");
+    }
+}
