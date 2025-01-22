@@ -1,0 +1,55 @@
+﻿@page "/houses"
+@using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Models;
+@inject IHouseService houseService;
+@inject NavigationManager NavigationManager;
+
+<h3>Houses</h3>
+
+<button class="btn btn-outline-primary" @onclick=CreateNewHouse>New house</button>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Address</th>
+            <th>HRSZ</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var house in houses)
+        {
+            <tr>
+                <td>
+                    @house.Address
+                </td>
+                <td>
+                    @house.HRSZ
+                </td>
+                <td>
+                    <button class="btn btn-info" @onclick="(() => ShowHouses(house.HouseId))"><i class="oi oi-pencil"></i> Open</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    List<House> houses = new();
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await houseService.GetHouses();
+            houses = houseService.Houses;
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+    }
+    void CreateNewHouse(){
+        NavigationManager.NavigateTo("/house");
+    }
+    void ShowHouses(int id){
+        NavigationManager.NavigateTo($"house/{id}");
+    }
+}
