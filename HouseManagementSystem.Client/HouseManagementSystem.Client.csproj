@@ -12,10 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Pages\House\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\HouseManagementSystem.Models\HouseManagementSystem.Models.csproj" />
   </ItemGroup>
 
