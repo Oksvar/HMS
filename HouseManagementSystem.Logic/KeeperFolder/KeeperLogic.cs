@@ -36,7 +36,7 @@ namespace HouseManagementSystem.Logic.KeeperFolder
             return repository.GetAll().ToList();
         }
 
-        public void updateKeeper(int id, string name, DateTime dateofBirth, string email, int phone, string comment)
+        public void updateKeeper(int id, string name, DateTime dateofBirth, string email, string phone, string comment)
         {
             repository.updateKeeper(id, name, dateofBirth, email, phone, comment);
         }
