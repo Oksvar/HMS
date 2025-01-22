@@ -35,7 +35,7 @@ namespace HouseManagementSystem.Logic.RepresentativeFolder
             return repository.GetAll().ToList();
         }
 
-        public void updateRepresentative(int id, string name, DateTime dateofbirth, int phone, string email, string Comment)
+        public void updateRepresentative(int id, string name, DateTime dateofbirth, string phone, string email, string Comment)
         {
             repository.updateRepresentative(id, name, dateofbirth, phone, email, Comment);
         }
