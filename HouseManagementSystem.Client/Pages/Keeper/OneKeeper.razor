@@ -1,0 +1,107 @@
+﻿@page "/keeper"
+@page "/keeper/{id:int}"
+@using HouseManagementSystem.Client.Services.KeeperService
+@using HouseManagementSystem.Models
+@inject IKeeperService keeperService;
+@inject NavigationManager NavigationManager;
+
+
+@if (Id ==null)
+{
+    <PageTitle> Create Keeper</PageTitle>
+    <h3>Create Keeper</h3>
+}
+else
+{
+    <PageTitle>Keeper - @keeper.Name</PageTitle>
+    <h3>Keeper - @keeper.Name</h3>
+}
+<EditForm Model="keeper" OnSubmit="HandleSubmit" Context="EditContext">
+    <div>
+        <label for="keeperName">Name</label>
+        <InputText id="keeperName" @bind-Value="keeper.Name" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="keeperePhone">Phone</label>
+        <InputText id="keeperePhone" @bind-Value="keeper.Phone" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="keeperEmail">Email</label>
+        <InputText id="keeperEmail" @bind-Value="keeper.Email" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="keeperComment">Comment</label>
+        <InputText id="keeperComment" @bind-Value="keeper.Comment" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="keeperBirthday">Birthday</label>
+        <InputDate id="keeperBirthday" @bind-Value="keeper.DateOfBirth" class="form-control"></InputDate>
+    </div>
+    <button type="submit" class="btn btn-primary">@btnText</button>
+    <button type="button" class="btn btn-danger" @onclick="DeleteKeeper">Delete Keeper</button>
+</EditForm>
+
+
+
+@code {
+	[Parameter]
+	public int? Id { get; set; }
+	string btnText = string.Empty;
+	public Keeper keeper { get; set; } = new Keeper();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            btnText = Id == null ? "Create Keeper" : "Update Keeper";
+            await keeperService.GetKeepers();
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+    }
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            keeper = await keeperService.GetOnekeeper((int)Id);
+        }
+        else
+        {
+            keeper = new Keeper();
+        }
+    }
+    async Task HandleSubmit()
+    {
+        bool success = true;
+        if (Id == null)
+        {
+            success = await keeperService.CreateKeeper(keeper);
+        }
+        else
+        {
+            await keeperService.UpdateKeeper(keeper);
+        }
+
+        if (!success)
+        {
+            // ToastTitle = "Error";
+            // ToastMessage = "Something went wrong.";
+            // ShowMessage(ToastType.Danger);
+            // ToastActionService.ShowToast(ToastType.Danger, "Error", "Something went wrong.");
+        }
+        else
+        {
+            // ToastTitle = "Success";
+            // ToastMessage = "Representative added.";
+            // ShowMessage(ToastType.Success);
+            // ToastActionService.ShowToast(ToastType.Success, "Success", "Representative added.");
+            NavigationManager.NavigateTo("keepers");
+        }
+    }
+    async Task DeleteKeeper()
+    {
+        await keeperService.DeleteKeeper(keeper.KeeeperId);
+    }
+}

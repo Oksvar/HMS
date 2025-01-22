@@ -1,0 +1,70 @@
+﻿@page "/keepers"
+@using HouseManagementSystem.Client.Services.KeeperService
+@using HouseManagementSystem.Models;
+@inject IKeeperService keeperService;
+@inject NavigationManager NavigationManager;
+
+<h3>Keepers</h3>
+<button class="btn btn-primary" @onclick=CreateNewKeeper>New keeper</button>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Date Of Birth</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Comment</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var keeper in keepers)
+        {
+            <tr>
+                <td>
+                    @keeper.Name
+                </td>
+                <td>
+                    @keeper.DateOfBirth
+                </td>
+                <td>
+                    @keeper.Email
+                </td>
+                <td>
+                    @keeper.Phone
+                </td>
+                <td>
+                    @keeper.Comment
+                </td>
+                <td>
+                    <button class="btn btn-info" @onclick="(() => ShowKeeper(keeper.KeeeperId))"><i class="oi oi-pencil"></i>Open</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+	List<Keeper> keepers = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await keeperService.GetKeepers();
+            keepers = keeperService.Keepers;
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+    }
+    void CreateNewKeeper()
+    {
+        NavigationManager.NavigateTo("/keeper");
+    }
+    void ShowKeeper(int id)
+    {
+        NavigationManager.NavigateTo($"keeper/{id}");
+    }
+}
