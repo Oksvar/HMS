@@ -1,7 +1,7 @@
 ﻿@page "/representative"
 @page "/representative/{id:int}"
 @using HouseManagementSystem.Client.Services.RepresentativeService
-@using HouseManagementSystem.Models;
+@using HouseManagementSystem.Models
 @inject IRepresentativeService RepresentativeService;
 @* @inject IToastActionService ToastActionService; *@
 @inject NavigationManager NavigationManager;
@@ -24,7 +24,7 @@ else
     </div>
     <div>
         <label for="representativePhone">Phone</label>
-        <InputNumber id="representativePhone" @bind-Value="representative.Phone" class="form-control"></InputNumber>
+        <InputText id="representativePhone" @bind-Value="representative.Phone" class="form-control"></InputText>
     </div>
     <div>
         <label for="representativeEmail">Email</label>
