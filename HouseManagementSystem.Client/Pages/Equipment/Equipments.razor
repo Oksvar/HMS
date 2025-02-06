@@ -1,0 +1,72 @@
+﻿@page "/equipments"
+@using HouseManagementSystem.Client.Services.EquipmentService
+@using HouseManagementSystem.Models;
+@inject NavigationManager NavigationManager;
+@inject IEquipmentService EquipmentService;
+
+<h3>Equipments</h3>
+
+<button class="btn btn-primary" @onclick=CreateNewEquipment>New equipment </button>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Serial Number</th>
+            <th>Maintanance Period in Days</th>
+            <th>Last Checked</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var equipment in equipments)
+        {
+            <tr>
+                <td>
+                    @equipment.Name
+                </td>
+                <td>
+                    @equipment.Description
+                </td>
+                <td>
+                    @equipment.SerialNumber
+                </td>
+                <td>
+                    @equipment.MaintenancePeriodInDays
+                </td>
+                <td>
+                    @equipment.LastChecked
+                </td>
+                <td>
+                    <button class="btn btn-info" @onclick="(()=> ShowEquipment(equipment.EquipmentId))"><i class="oi oi-pencil"></i>Open</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+	List<Equipment> equipments = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await EquipmentService.GetEquipments();
+            equipments = EquipmentService.Equipments;
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+    }
+
+    void CreateNewEquipment()
+    {
+        NavigationManager.NavigateTo("/equipment");
+    }
+    void ShowEquipment(int id)
+    {
+        NavigationManager.NavigateTo($"equipment/{id}");
+    }
+}

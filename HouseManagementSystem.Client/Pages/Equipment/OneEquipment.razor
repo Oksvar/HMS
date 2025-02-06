@@ -1,0 +1,114 @@
+﻿@page "/equipment"
+@page "/equipment/{id:int}"
+@using HouseManagementSystem.Client.Services.EquipmentService
+@using HouseManagementSystem.Models
+@inject NavigationManager NavigationManager;
+@inject IEquipmentService EquipmentService;
+
+@if (Id == null)
+{
+    <PageTitle>Add Equipment</PageTitle>
+    <h3>Add Equipment</h3>
+}
+else
+{
+    <PageTitle>Equipment - @equipments.Name</PageTitle>
+    <h3>Equipment - @equipments.Name</h3>
+}
+<EditForm Model="equipments" OnSubmit="HandleSubmit" Context="EditContext">
+    <div>
+        <label for="equipmentName">Name</label>
+        <InputText id="equipmentName" @bind-value="equipments.Name" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="equipmentDescription">Description</label>
+        <InputText id="equipmentDescription" @bind-value="equipments.Description" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="equipmentSerialNumber">Seria lNumber</label>
+        <InputText id="equipmentSerialNumber" @bind-value="equipments.SerialNumber" class="form-control"></InputText>
+    </div>
+    <div>
+        <label for="equipmentMaintananceInDays">Maintanance Period in Days</label>
+        <InputNumber id="equipmentMaintananceInDays" @bind-value="equipments.MaintenancePeriodInDays" class="form-control"></InputNumber>
+    </div>
+    <div>
+        <label for="equipmentlastCheck">last Checked</label>
+        <InputDate id="equipmentlastCheck" @bind-value="equipments.LastChecked" class="form-control"></InputDate>
+    </div>
+    <div>
+        <label for="equipmentHouse">House ID</label>
+        <InputNumber id="equipmentHouse" @bind-value="equipments.HouseId" class="form-control"></InputNumber>
+    </div>
+    <div>
+        <label for="equipmentFloor">Floor ID</label>
+        <InputNumber id="equipmentFloor" @bind-value="equipments.FloorId" class="form-control"></InputNumber>
+    </div>
+    <button type="submit" class="btn btn-primary">@btnText</button>
+    <button type="button" class="btn btn-danger" @onclick="DeleteEquipment">Delete Equipment</button>
+</EditForm>
+@code {
+	[Parameter]
+	public int? Id { get; set; }
+
+	string btnText = string.Empty;
+
+	public Equipment equipments { get; set; } = new Equipment();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            btnText = Id == null ? "Create Equipment" : "Update Equipment";
+            await EquipmentService.GetEquipments();
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+    }
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            equipments = await EquipmentService.GetOneEquipment((int)Id);
+        }
+        else
+        {
+            equipments = new Equipment();
+        }
+    }
+
+    async Task HandleSubmit()
+    {
+        bool success = true;
+        if (Id == null)
+        {
+            success = await EquipmentService.CreateEquipment(equipments);
+        }
+        else
+        {
+            await EquipmentService.UpdateEquipment(equipments);
+        }
+
+        if (!success)
+        {
+            // ToastTitle = "Error";
+            // ToastMessage = "Something went wrong.";
+            // ShowMessage(ToastType.Danger);
+            // ToastActionService.ShowToast(ToastType.Danger, "Error", "Something went wrong.");
+        }
+        else
+        {
+            // ToastTitle = "Success";
+            // ToastMessage = "Representative added.";
+            // ShowMessage(ToastType.Success);
+            // ToastActionService.ShowToast(ToastType.Success, "Success", "Representative added.");
+            NavigationManager.NavigateTo("equipments");
+        }
+    }
+    async Task DeleteEquipment()
+    {
+        await EquipmentService.DeleteEquipment(equipments.EquipmentId);
+    }
+}
