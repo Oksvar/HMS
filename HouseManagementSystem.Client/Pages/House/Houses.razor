@@ -7,39 +7,79 @@
 <h3>Houses</h3>
 
 <button class="btn btn-outline-primary" @onclick=CreateNewHouse>New house</button>
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Address</th>
-            <th>HRSZ</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var house in houses)
-        {
+@if (houses != null && houseRepresentatives.Count > 0 && houseKeepers.Count >  0)
+{
+    <table class="table table-striped">
+        <thead>
             <tr>
-                <td>
-                    @house.Address
-                </td>
-                <td>
-                    @house.HRSZ
-                </td>
-                <td>
-                    <button class="btn btn-info" @onclick="(() => ShowHouses(house.HouseId))"><i class="oi oi-pencil"></i> Open</button>
-                </td>
+                <th>Address</th>
+                <th>HRSZ</th>
+                <th>House Keeper</th>
+                <th>House Representative</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var house in houses)
+            {
+                <tr>
+                    <td>
+                        @house.Address
+                    </td>
+                    <td>
+                        @house.HRSZ
+                    </td>
+                    <td>
+                        @if (houseKeepers.ContainsKey(house.HouseId))
+                        {
+                            @foreach (var keeprs in houseKeepers[house.HouseId])
+                            {
+                                <p>@keeprs.Name</p>
+                            }
+                        }
+                    </td>
+                    <td>
+                        @if (houseRepresentatives.ContainsKey(house.HouseId))
+                        {
+                            @foreach (var representative in houseRepresentatives[house.HouseId])
+                            {
+                                <p>@representative.Name</p>
+                            }
+                        }
+                    </td>
+                    <td>
+                        <button class="btn btn-info" @onclick="(() => ShowHouses(house.HouseId))"><i class="oi oi-pencil"></i> Open</button>
+                    </td>
+                    <td>
+                        <button class="btn btn-info" @onclick="(() => ShowHouseOptions(house.HouseId))"><i class="oi oi-pencil"></i> Options</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Loading</p>
+}
 
 @code {
     List<House> houses = new();
+    Dictionary<int, IList<Representative>> houseRepresentatives = new Dictionary<int, IList<Representative>>();
+    Dictionary<int, IList<Keeper>> houseKeepers = new Dictionary<int, IList<Keeper>>();
     protected override async Task OnInitializedAsync()
     {
         try
         {
             await houseService.GetHouses();
             houses = houseService.Houses;
+            foreach (var house in houses)
+            {
+                await GetRepresentatives(house.HouseId);
+            }
+            foreach (var house in houses)
+            {
+                await GetKeepers(house.HouseId);
+            }
         }
         catch
         {
@@ -51,5 +91,22 @@
     }
     void ShowHouses(int id){
         NavigationManager.NavigateTo($"house/{id}");
+    }
+
+    void ShowHouseOptions(int id)
+    {
+        NavigationManager.NavigateTo($"houseoptions/{id}");
+    }
+
+    async Task GetRepresentatives(int houseId)
+    {
+        var representatives = await houseService.getRepresentativesByHouseId(houseId);
+        houseRepresentatives.Add(houseId, representatives);
+    }
+
+    async Task GetKeepers(int houseId)
+    {
+        var keepers = await houseService.getKeeperByHouseId(houseId);
+        houseKeepers.Add(houseId, keepers);
     }
 }
