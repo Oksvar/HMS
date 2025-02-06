@@ -72,5 +72,20 @@ namespace HouseManagementSystem.Client.Services.HouseService
             var response = await result.Content.ReadFromJsonAsync<List<House>>();
             Houses = response;
         }
+        public async Task<IList<Representative>> getRepresentativesByHouseId(int houseId)
+        {
+            var result = await httpClient.GetFromJsonAsync<List<Representative>>(configuration["BaseAddress"] + "house/" + houseId + "/representative");
+            if(result != null)
+                return result;
+            throw new Exception("This given house does not exist");
+        }
+
+        public async Task<IList<Keeper>> getKeeperByHouseId(int houseId)
+        {
+            var result = await httpClient.GetFromJsonAsync<List<Keeper>>(configuration["BaseAddress"] + "house/" + houseId + "/keeper");
+            if (result != null)
+                return result;
+            throw new Exception("This given house does not exist");
+        }
     }
 }
