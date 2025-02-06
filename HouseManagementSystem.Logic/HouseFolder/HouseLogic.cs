@@ -1,4 +1,5 @@
-﻿using HouseManagementSystem.Models;
+﻿using HouseManagementSystem.Client.Pages.Flat;
+using HouseManagementSystem.Models;
 using HouseManagementSystem.Repository.EquipmentFolder;
 using HouseManagementSystem.Repository.FlatFolder;
 using HouseManagementSystem.Repository.FloorFolder;
@@ -91,6 +92,11 @@ namespace HouseManagementSystem.Logic.HouseFolder
            return repository.GetAll().ToList();
         }
 
+        public IList<Keeper> getKeepersOfTheHouse(int id)
+        {
+            return housekeeperRepository.GetAll().Where(ft => ft.HouseId == id).Select(ft => ft.Keeper).ToList();
+        }
+
         public IList<Problem> getProblemsOftheHouse(int id)
         {
             return problemRepository.GetAll().Where(p => p.HouseId == id).ToList();
@@ -99,6 +105,11 @@ namespace HouseManagementSystem.Logic.HouseFolder
         public IList<RenovationNeed> GetRenovationNeedsOfTheHouse(int id)
         {
             return renovationNeedRepository.GetAll().Where(r => r.HouseId == id).ToList();
+        }
+
+        public IList<Representative> getRepresentativesOfTheHouse(int id)
+        {
+            return representativeRepository.GetAll().Where(ft => ft.HouseId == id).Select(ft => ft.Representative).ToList();
         }
 
         public void removeKeeperFromHouse(int houseId, int keeperId)
