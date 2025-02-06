@@ -1,0 +1,55 @@
+﻿@page "/management"
+@page "/management/{id:int}"
+@using BlazorBootstrap
+@using HouseManagementSystem.Client.Pages.Controls
+@using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Models;
+@inject IHouseService houseService;
+@inject NavigationManager NavigationManager;
+
+
+<PageTitle> House - @house.Address</PageTitle>
+<h3> House - @house.Address</h3>
+
+
+<Tabs EnableFadeEffect="true" NavStyle="NavStyle.Underline">
+    <Tab Title="Info" Active="true">
+        <Content>
+            <p class="mt-3">This is the placeholder content for the <b>Info</b> tab.</p>
+        </Content>
+    </Tab>
+    <Tab Title="Floors">
+        <Content>
+            <p class="mt-3">This is the placeholder content for the <b>List out floors of the house</b> tab.</p>
+        </Content>
+    </Tab>
+    <Tab Title="Equipments">
+        <Content>
+            <p class="mt-3">This is the placeholder content for the <b>List out equipment of the house</b> tab.</p>
+        </Content>
+    </Tab>
+    <Tab Title="Representatives">
+        <Content>
+            <p class="mt-3">This is the placeholder content for the <b>List out representative of the house</b> tab.</p>
+        </Content>
+    </Tab>
+    <Tab Title="Keepers">
+        <Content>
+            <p class="mt-3">This is the placeholder content for the <b>List out Keepers of the house</b> tab.</p>
+        </Content>
+    </Tab>
+</Tabs>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+    public House house { get; set; } = new House();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            house = await houseService.GetOneHouse((int)Id);
+        }
+    }
+}
