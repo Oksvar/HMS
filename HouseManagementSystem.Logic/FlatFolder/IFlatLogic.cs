@@ -17,5 +17,7 @@ namespace HouseManagementSystem.Logic.FlatFolder
         IList<Flat> getFlats();
         void addTenantToFlat(int flatId, int tenantId);
         void removeTenantFromFlat(int flatId, int tenantId);
+
+        //IList<House> GetAddressOfTheFlat(int flatId);
     }
 }

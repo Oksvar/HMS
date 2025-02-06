@@ -1,6 +1,9 @@
-﻿using HouseManagementSystem.Models;
+﻿using HouseManagementSystem.Client.Pages.Flat;
+using HouseManagementSystem.Models;
 using HouseManagementSystem.Repository.FlatFolder;
 using HouseManagementSystem.Repository.FlatTenantFolder;
+using HouseManagementSystem.Repository.HouseFolder;
+using HouseManagementSystem.Repository.ProblemFolder;
 using HouseManagementSystem.Repository.TenantFolder;
 using System;
 using System.Collections.Generic;
@@ -15,11 +18,13 @@ namespace HouseManagementSystem.Logic.FlatFolder
     {
         IFlatTenantRepository _FlatTenantRepository;
         IFlatRepository repository;
+        IHouseRepository houseRepository;
 
-        public FlatLogic(IFlatRepository repository, IFlatTenantRepository _FlatTenantRepository)
+        public FlatLogic(IFlatRepository repository, IFlatTenantRepository _FlatTenantRepository, IHouseRepository houseRepository)
         {
             this.repository = repository;
             this._FlatTenantRepository = _FlatTenantRepository;
+            this.houseRepository = houseRepository;
         }
         public void addFlat(Flat flat)
         {
@@ -62,5 +67,16 @@ namespace HouseManagementSystem.Logic.FlatFolder
         {
             repository.updateFlat(id, flatNumber, size, commonCost, isWaterMetric, isHeatingMetric, isGasMetric);
         }
+
+        //IList<House> IFlatLogic.GetAddressOfTheFlat(int flatId)
+        //{
+        //    return houseRepository.GetAll().Where(p => p.HouseId == flatId).ToList();
+
+        //    //var house = houseRepository
+        //    //    .GetAll()
+        //    //    .FirstOrDefault(h => h.Flats.Any(f => f.FlatId == flatId));
+
+        //    //return house?.Address ?? "Address not found";
+        //}
     }
 }
