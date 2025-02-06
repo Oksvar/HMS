@@ -1,5 +1,6 @@
 ﻿using HouseManagementSystem.Endpoint.Services;
 using HouseManagementSystem.Logic.FlatFolder;
+using HouseManagementSystem.Logic.HouseFolder;
 using HouseManagementSystem.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
@@ -64,5 +65,16 @@ namespace HouseManagementSystem.Endpoint.Controllers
             flatLogic.updateFlat(Flat.FlatId,Flat.FlatNo, Flat.Size, Flat.CommonCost, Flat.IsWaterMetric, Flat.IsHeatingMetric, Flat.IsGasMetric);
             hubContext.Clients.All.SendAsync("FlatUpdated");
         }
+        //[HttpGet("{flatId}/address")]
+        //public string GetAddressOfTheFlat(int flatId)
+        //{
+        //    var address = flatLogic.GetAddressOfTheFlat(flatId);
+        //    if (address == "Address not found")
+        //    {
+        //        throw new KeyNotFoundException("Flat not found or has no assigned house.");
+        //    }
+        //    return address;
+        //}
+
     }
 }
