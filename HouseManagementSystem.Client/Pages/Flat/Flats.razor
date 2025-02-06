@@ -1,0 +1,107 @@
+﻿@page "/flats"
+@using HouseManagementSystem.Client.Services.FlatService
+@using HouseManagementSystem.Models;
+@inject IFlatService FlatService;
+@inject NavigationManager NavigationManager;
+
+<h3>Flats</h3>
+<button class="btn btn-primary" @onclick=CreateNewFlat>New Flat</button>
+
+@* @if (flats != null && flatHouse.Count > 0)
+{ *@
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Adress</th>
+                <th>Owner</th>
+                <th>Flat Number</th>
+                <th>Size</th>
+                <th>Comman Costs</th>
+                <th>Is Water Metric</th>
+                <th>Is Heating Metric</th>
+                <th>Is Gas Metric</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var flat in flats)
+            {
+                <tr>
+                   @*  <td>
+                        @if (flatHouse.ContainsKey(flat.FlatId))
+                        {
+                            @foreach (var address in flatHouse[flat.FlatId])
+                            {
+                                <p>@address.Address</p>
+                            }
+                        }
+                    </td> *@
+                    <td>
+                        @flat.OwnerId
+                    </td>
+                    <td>
+                        @flat.FlatNo
+                    </td>
+                    <td>
+                        @flat.Size
+                    </td>
+                    <td>
+                        @flat.CommonCost
+                    </td>
+                    <td>
+                        @flat.IsWaterMetric
+                    </td>
+                    <td>
+                        @flat.IsHeatingMetric
+                    </td>
+                    <td>
+                        @flat.IsGasMetric
+                    </td>
+                    <td>
+                        <button class="btn btn-info" @onclick="(() => ShowFlat(flat.FlatId))"><i class="oi oi-pencil"></i> Open</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+@* }
+else
+{
+    <p>Loading...</p>
+} *@
+@code {
+    List<Flat> flats = new();
+    // Dictionary<int, IList<House>> flatHouse = new Dictionary<int, IList<House>>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await FlatService.GetFlats();
+            flats = FlatService.Flats;
+            // foreach (var flat in flats)
+            // {
+            //     await GetAdress(flat.FlatId);
+            // }
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+    }
+    void CreateNewFlat()
+    {
+        NavigationManager.NavigateTo("/flat");
+    }
+    void ShowFlat(int id)
+    {
+        NavigationManager.NavigateTo($"flat/{id}");
+    }
+
+    // async Task GetAdress(int flatId)
+    // {
+    //     var houses = await FlatService.GetAdressOftheFlat(flatId);
+    //     flatHouse[flatId] = houses;
+    //     StateHasChanged();
+    // }
+
+}
