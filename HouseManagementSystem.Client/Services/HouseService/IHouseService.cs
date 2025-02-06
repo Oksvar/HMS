@@ -10,5 +10,7 @@ namespace HouseManagementSystem.Client.Services.HouseService
         Task<bool> CreateHouse(House house);
         Task UpdateHouse(House house);
         Task DeleteHouse(int houseId);
+        Task<IList<Representative>> getRepresentativesByHouseId(int houseId);
+        Task<IList<Keeper>> getKeeperByHouseId(int houseId);
     }
 }
