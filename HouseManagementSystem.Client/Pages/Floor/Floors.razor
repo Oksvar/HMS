@@ -1,0 +1,59 @@
+﻿@page "/floors"
+@using HouseManagementSystem.Client.Services.FloorService
+@using HouseManagementSystem.Models;
+@inject IFloorService FloorService;
+@inject NavigationManager NavigationManager;
+
+<h3>Floors</h3>
+<button class="btn btn-primary" @onclick=CreateNewFloor>New floor</button>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Staircase</th>
+            <th>FloorNumber</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var floor in floors)
+        {
+            <tr>
+                <td>
+                    @floor.Staircase
+                </td>
+                <td>
+                    @floor.FloorNumber
+                </td>
+                <td>
+                    <button class="btn btn-info" @onclick="(()=> ShowFloor(floor.FloorId))"><i class="oi oi-pencel"></i>Open</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    List<Floor> floors = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await FloorService.GetFloors();
+            floors = FloorService.Floors;
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+    }
+
+    void CreateNewFloor()
+    {
+        NavigationManager.NavigateTo("/floor");
+    }
+    void ShowFloor(int id)
+    {
+        NavigationManager.NavigateTo($"floor/{id}");
+    }
+}
