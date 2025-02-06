@@ -1,0 +1,74 @@
+﻿@page "/houseoptions"
+@page "/houseoptions/{id:int}"
+@using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Models;
+@inject IHouseService houseService;
+@inject NavigationManager NavigationManager;
+
+<PageTitle> House - @house.Address</PageTitle>
+<h3> House - @house.Address</h3>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-auto">
+            <table class="table table-borderless">
+                <tbody>
+                    <tr>
+                        <td class="text-center">
+                            <button class="btn btn-primary w-100">Documents</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <button class="btn btn-primary w-100" @onclick="(() => ShowManagement(house.HouseId))">Management</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <button class="btn btn-primary w-100">Equipment</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <button class="btn btn-primary w-100">Planned checks</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <button class="btn btn-primary w-100">Maintenance requirments</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <button class="btn btn-primary w-100">Renovation needs</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">
+                            <button class="btn btn-primary w-100">Decision making</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+    public House house { get; set; } = new House();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            house = await houseService.GetOneHouse((int)Id);
+        }
+    }
+
+    void ShowManagement(int id) 
+    {
+        NavigationManager.NavigateTo($"management/{id}");
+    }
+}
