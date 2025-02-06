@@ -105,6 +105,16 @@ namespace HouseManagementSystem.Endpoint.Controllers
             houseLogic.removeRepresentativeFromHouse(houseId, representativeid);
             hubContext.Clients.All.SendAsync("HouseRepresentativeDeleted");
         }
-    
+        [HttpGet("{houseId}/representative")]
+        public IList<Representative> getrepresentativeByHouseId(int houseId)
+        {
+            return houseLogic.getRepresentativesOfTheHouse(houseId);
+        }
+        [HttpGet("{houseId}/keeper")]
+        public IList<Keeper> getkeeperByHouseId(int houseId)
+        {
+            return houseLogic.getKeepersOfTheHouse(houseId);
+        }
+
     }
 }
