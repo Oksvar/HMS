@@ -42,7 +42,7 @@ namespace HouseManagementSystem.Client.Services.RepresentativeService
         {
             var result = await httpClient.DeleteAsync(configuration["BaseAddress"] + $"representative/{representativeId}");
             SetRepresentatives(result);
-            navigationManager.NavigateTo("representatives");
+            navigationManager.NavigateTo("management");
         }
 
         public async Task<Representative> GetOneRepresentative(int representativeId)
@@ -59,14 +59,13 @@ namespace HouseManagementSystem.Client.Services.RepresentativeService
             var result = await httpClient.GetFromJsonAsync<List<Representative>>(configuration["BaseAddress"] + "representative");
             if (result != null)
                 Representatives = result;
-            Representatives = result;
         }
 
         public async Task UpdateRepresentative(Representative representative)
         {
             var result = await httpClient.PutAsJsonAsync(configuration["BaseAddress"] + "representative", representative);
             SetRepresentatives(result);
-            navigationManager.NavigateTo("representatives");
+            navigationManager.NavigateTo("management");
         }
 
         private async Task SetRepresentatives(HttpResponseMessage result)
