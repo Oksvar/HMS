@@ -2,13 +2,14 @@
 @page "/house/{id:int}"
 @using HouseManagementSystem.Client.Services.HouseService
 @using HouseManagementSystem.Models;
+@using HouseManagementSystem.Models.DTO
 @inject IHouseService houseService;
 @inject NavigationManager NavigationManager;
 @if (Id==null)
 {
     <PageTitle>Create House</PageTitle>
     <h3>Create House</h3>
-    
+
 }
 else
 {
@@ -25,14 +26,22 @@ else
         <label for="houseHRSZ">HRSZ</label>
         <InputText id="houseHRSZ" @bind-Value="house.HRSZ" class="form-control"></InputText>
     </div>
+    @if (Id == null)
+    {
+        <div>
+            <label for="houseNumberOfFloors">Number Of Floors</label>
+            <InputNumber id="houseNumberOfFloors" @bind-Value="numberOfFloors" class="form-control"></InputNumber>
+        </div>
+	}
     <button type="submit" class="btn btn-primary">@btnText</button>
-    <button type="button" class="btn btn-danger" @onclick="DeleteRepresentative">Delete representative</button>
+    <button type="button" class="btn btn-danger" @onclick="DeleteRepresentative">Delete House</button>
 </EditForm>
 @code {
     [Parameter]
     public int? Id { get; set; }
     string btnText = string.Empty;
     public House house { get; set; } = new House();
+    int numberOfFloors = 0;
 
     protected override async Task OnInitializedAsync()
     {
@@ -62,7 +71,8 @@ else
         bool success = true;
         if (Id == null)
         {
-            success = await houseService.CreateHouse(house);
+            var houseAndNumOfFloors = new HouseCreationDTO() { House = house, NumberOfFloors = numberOfFloors };
+            success = await houseService.CreateHouse(houseAndNumOfFloors);
         }
         else
         {
