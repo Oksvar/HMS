@@ -36,9 +36,9 @@ namespace HouseManagementSystem.Logic.EquipmentFolder
             equpmentRepository.deleteEquipment(id);
         }
 
-        public void updateEquipment(int id, string name, string description, string serialNumber, int maintenancePeriod, DateTime lastChecked)
+        public void updateEquipment(int id, string name, string description, string serialNumber, int maintenancePeriod, DateTime lastChecked, int? floorId)
         {
-            equpmentRepository.updateEquipment(id, name, description, serialNumber, maintenancePeriod, lastChecked);
+            equpmentRepository.updateEquipment(id, name, description, serialNumber, maintenancePeriod, lastChecked, floorId);
         }
     }
 }
