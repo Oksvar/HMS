@@ -43,7 +43,7 @@ namespace HouseManagementSystem.Endpoint.Controllers
         [HttpPut]
         public void updateEquipment([FromBody] Equipment equipment)
         {
-            equipmentLogic.updateEquipment(equipment.EquipmentId, equipment.Name, equipment.Description, equipment.SerialNumber, equipment.MaintenancePeriodInDays,equipment.LastChecked);
+            equipmentLogic.updateEquipment(equipment.EquipmentId, equipment.Name, equipment.Description, equipment.SerialNumber, equipment.MaintenancePeriodInDays,equipment.LastChecked, equipment.FloorId);
             hubContext.Clients.All.SendAsync("EquipmentUpdated");
         }
     }
