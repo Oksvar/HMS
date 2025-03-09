@@ -1,4 +1,5 @@
-﻿using HouseManagementSystem.Data;
+﻿using HouseManagementSystem.Client.Pages.Equipment;
+using HouseManagementSystem.Data;
 using HouseManagementSystem.Models;
 using System;
 using System.Collections.Generic;
@@ -31,7 +32,7 @@ namespace HouseManagementSystem.Repository.EquipmentFolder
             return GetAll().SingleOrDefault(x => x.EquipmentId == id);
         }
 
-        public void updateEquipment(int id, string name, string description, string serialNumber, int maintenancePeriod, DateTime lastChecked)
+        public void updateEquipment(int id, string name, string description, string serialNumber, int maintenancePeriod, DateTime lastChecked, int? FloorId)
         {
             var equipment = GetOne(id);
             equipment.Name = name;
@@ -39,6 +40,7 @@ namespace HouseManagementSystem.Repository.EquipmentFolder
             equipment.SerialNumber = serialNumber;
             equipment.MaintenancePeriodInDays = maintenancePeriod;
             equipment.LastChecked = lastChecked;
+            equipment.FloorId = FloorId;
             dBContextManagement.SaveChanges();
         }
     }
