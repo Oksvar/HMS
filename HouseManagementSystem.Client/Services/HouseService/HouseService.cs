@@ -1,5 +1,8 @@
-﻿using HouseManagementSystem.Client.Pages.Representative;
+﻿using HouseManagementSystem.Client.Pages.House;
+using HouseManagementSystem.Client.Pages.Keeper;
+using HouseManagementSystem.Client.Pages.Representative;
 using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Identity.Client;
@@ -20,9 +23,9 @@ namespace HouseManagementSystem.Client.Services.HouseService
         }
         public List<House> Houses { get; set; } = new List<House>();
 
-        public async Task<bool> CreateHouse(House house)
+        public async Task<bool> CreateHouse(HouseCreationDTO houseAndNumOfFloors)
         {
-            var response = await httpClient.PostAsJsonAsync(configuration["BaseAddress"] + "house", house);
+            var response = await httpClient.PostAsJsonAsync(configuration["BaseAddress"] + "house", houseAndNumOfFloors);
             if (response.StatusCode == System.Net.HttpStatusCode.Conflict) 
             {
                 return false;
@@ -83,6 +86,69 @@ namespace HouseManagementSystem.Client.Services.HouseService
         public async Task<IList<Keeper>> getKeeperByHouseId(int houseId)
         {
             var result = await httpClient.GetFromJsonAsync<List<Keeper>>(configuration["BaseAddress"] + "house/" + houseId + "/keeper");
+            if (result != null)
+                return result;
+            throw new Exception("This given house does not exist");
+        }
+
+        public async Task<IList<Floor>> getFloorsByHouseId(int houseId)
+        {
+            var result = await httpClient.GetFromJsonAsync<List<Floor>>(configuration["BaseAddress"] + "house/" + houseId + "/floors");
+            if (result != null)
+                return result;
+            throw new Exception("This given house does not exist");
+        }
+
+        public async Task<IList<Equipment>> getEquipmentByHouseId(int houseId)
+        {
+            var result = await httpClient.GetFromJsonAsync<List<Equipment>>(configuration["BaseAddress"] + "house/" + houseId + "/equipments");
+            if (result != null)
+                return result;
+            throw new Exception("This given house does not exist");
+        }
+
+        public async Task<bool> addRepresentativeToHouse(int houseId, int representativeId)
+        {
+            var response = await httpClient.PostAsync($"{configuration["BaseAddress"]}house/{houseId}/representative/{representativeId}",null);
+
+            return response.IsSuccessStatusCode;
+        }
+        public async Task<bool> addKeeperToHouse(int houseId, int keeperId)
+        {
+            var response = await httpClient.PostAsync($"{configuration["BaseAddress"]}house/{houseId}/keeper/{keeperId}", null);
+
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> DeleteRepHouseConnection(int houseId, int representativeId)
+        {
+            var response = await httpClient.DeleteAsync($"{configuration["BaseAddress"]}house/{houseId}/representative/{representativeId}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                SetHouse(response); 
+                return true;
+            }
+            return false;
+
+        }
+
+        public async Task<bool> DeleteKeeperHouseConnection(int houseId, int keeperId)
+        {
+            var response = await httpClient.DeleteAsync($"{configuration["BaseAddress"]}house/{houseId}/keeper/{keeperId}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                SetHouse(response);
+                return true;
+            }
+
+            return false;
+
+        }
+        public async Task<IList<Flat>> getFlatsByHouseId(int houseId)
+        {
+            var result = await httpClient.GetFromJsonAsync<List<Flat>>(configuration["BaseAddress"] + "house/" + houseId + "/flats");
             if (result != null)
                 return result;
             throw new Exception("This given house does not exist");
