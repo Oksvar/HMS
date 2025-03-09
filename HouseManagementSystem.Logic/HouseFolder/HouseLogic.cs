@@ -42,9 +42,13 @@ namespace HouseManagementSystem.Logic.HouseFolder
             this.housekeeperRepository = housekeeperRepository;
             this.representativeRepository = representativeRepository;
         }
-        public void addHouse(House house)
+        public void addHouse(House house, int floors)
         {
             repository.addHouse(house);
+            for (int i = 0; i <= floors; i++)
+            {
+                floorRepository.Add(new Floor() { HouseId = house.HouseId, Staircase = "A", FloorNumber = i });
+            }
         }
 
         public void addKeeperToHouse(int houseId, int keeperId)
@@ -66,10 +70,7 @@ namespace HouseManagementSystem.Logic.HouseFolder
 
         public IList<Equipment> getEquipmentOfTheHouse(int id)
         {
-            return equipmentRepository.GetAll()
-        .Include(e => e.Floor)
-        .Where(e => e.HouseId == id || (e.Floor != null && e.Floor.HouseId == id))
-        .ToList();
+            return equipmentRepository.GetAll().Where(e => e.HouseId == id).ToList();
         }
 
         public IList<Flat> getFlatsByHouseId(int id)

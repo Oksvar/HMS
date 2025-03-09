@@ -9,7 +9,7 @@ namespace HouseManagementSystem.Logic.HouseFolder
 {
     public interface IHouseLogic
     {
-        void addHouse(House house);
+        void addHouse(House house, int floors);
         void deleteHouse(int id);
         void updateHouse(int id, string address, string HRSZ);
         House getHouseById(int id);
