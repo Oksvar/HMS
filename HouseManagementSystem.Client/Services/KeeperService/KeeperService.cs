@@ -36,11 +36,15 @@ namespace HouseManagementSystem.Client.Services.KeeperService
             return true;
         }
 
+        //Testing update after delete
         public async Task DeleteKeeper(int keeperId)
         {
             var response = await httpClient.DeleteAsync(configuration["BaseAddress"] + $"keeper/{keeperId}");
-            SetKeepers(response);
-            navigationManager.NavigateTo("keepers");
+
+            if (response.IsSuccessStatusCode)
+            {
+                await GetKeepers(); // Ensure the local list is updated
+            }
         }
 
         public async Task GetKeepers()
