@@ -4,6 +4,7 @@ using HouseManagementSystem.Logic.FlatFolder;
 using HouseManagementSystem.Logic.FloorFolder;
 using HouseManagementSystem.Logic.HouseFolder;
 using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 
@@ -38,10 +39,12 @@ namespace HouseManagementSystem.Endpoint.Controllers
             return houseLogic.getHouseById(id);
         }
         [HttpPost]
-        public void addHouse([FromBody] House House)
+        public void addHouse([FromBody] HouseCreationDTO houseCreationDTO)
         {
-            houseLogic.addHouse(House);
-            hubContext.Clients.All.SendAsync("HouseAdded", House);
+            House house = houseCreationDTO.House;
+            int floors = houseCreationDTO.NumberOfFloors;
+            houseLogic.addHouse(house, floors);
+            hubContext.Clients.All.SendAsync("HouseAdded", house);
         }
         [HttpDelete("{id}")]
         public void deleteHouse(int id)
@@ -80,13 +83,13 @@ namespace HouseManagementSystem.Endpoint.Controllers
         {
             return houseLogic.GetRenovationNeedsOfTheHouse(houseId);
         }
-        [HttpPost("{houseId}/house/{keeperid}")]
+        [HttpPost("{houseId}/keeper/{keeperid}")]
         public void addKeeperToHouse(int houseId, int keeperid)
         {
             houseLogic.addKeeperToHouse(houseId, keeperid);
             hubContext.Clients.All.SendAsync("HouseKeeperAdded");
         }
-        [HttpDelete("{houseId}/house/{keeperid}")]
+        [HttpDelete("{houseId}/keeper/{keeperid}")]
         public void deleteKeeperFromHouse(int houseId, int keeperid)
         {
             houseLogic.removeKeeperFromHouse(houseId, keeperid);
