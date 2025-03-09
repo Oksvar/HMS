@@ -1,6 +1,7 @@
 ﻿using HouseManagementSystem.Client.Pages.Representative;
 using HouseManagementSystem.Models;
 using Microsoft.AspNetCore.Components;
+using System.Net;
 using System.Net.Http.Json;
 
 namespace HouseManagementSystem.Client.Services.FloorService
@@ -41,7 +42,7 @@ namespace HouseManagementSystem.Client.Services.FloorService
         {
             var result = await httpClient.DeleteAsync(configuration["BaseAddress"] + $"floor/{floorId}");
             SetFloors(result);
-            navigationManager.NavigateTo("floors");
+            navigationManager.NavigateTo("management");
         }
 
         public async Task GetFloors()
@@ -55,17 +56,45 @@ namespace HouseManagementSystem.Client.Services.FloorService
 
         public async Task<Floor> GetOneFloor(int floorId)
         {
-            var result = await httpClient.GetFromJsonAsync<Floor>(configuration["BaseAddress"] + "floor/" + floorId);
-            if (result != null)
-                return result;
-            throw new Exception("The given floor does not exist!");
+            try
+            {
+                var response = await httpClient.GetAsync(configuration["BaseAddress"] + "floor/" + floorId);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    if (response.Content.Headers.ContentLength > 0)
+                    {
+                        return await response.Content.ReadFromJsonAsync<Floor>();
+                    }
+                    else
+                    {
+                        Console.WriteLine("Server returned 204 No Content, floor not found");
+                        return null;
+                    }
+                }
+                else if (response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    Console.WriteLine("floor not found (404).");
+                    return null;
+                }
+                else
+                {
+                    throw new Exception($"Error fetching floor: {response.ReasonPhrase}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error  GetOneFloor: {ex.Message}");
+                return null;
+            }
+
         }
 
         public async Task UpdateFloor(Floor floor)
         {
             var result = await httpClient.PutAsJsonAsync(configuration["BaseAddress"] + "floor", floor);
             SetFloors(result);
-            navigationManager.NavigateTo("floors");
+            navigationManager.NavigateTo("management");
         }
         private async Task SetFloors(HttpResponseMessage result)
         {
