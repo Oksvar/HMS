@@ -2,54 +2,1064 @@
 @page "/management/{id:int}"
 @using BlazorBootstrap
 @using HouseManagementSystem.Client.Pages.Controls
+@using HouseManagementSystem.Client.Services.EquipmentService
+@using HouseManagementSystem.Client.Services.FlatService
+@using HouseManagementSystem.Client.Services.FloorService
 @using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Client.Services.KeeperService
+@using HouseManagementSystem.Client.Services.RepresentativeService
 @using HouseManagementSystem.Models;
 @inject IHouseService houseService;
+@inject IFloorService floorService;
+@inject IEquipmentService equipmentService;
+@inject IRepresentativeService representativeService;
+@inject IKeeperService keeperService;
+@inject IFlatService flatService;
 @inject NavigationManager NavigationManager;
-
 
 <PageTitle> House - @house.Address</PageTitle>
 <h3> House - @house.Address</h3>
 
 
-<Tabs EnableFadeEffect="true" NavStyle="NavStyle.Underline">
-    <Tab Title="Info" Active="true">
+<Tabs EnableFadeEffect="true" NavStyle="NavStyle.Underline" ActiveTabIndex="@activeTabIndex" ActiveTabIndexChanged="SetActiveTab">
+    <Tab Title="Flats" Active="true">
         <Content>
-            <p class="mt-3">This is the placeholder content for the <b>Info</b> tab.</p>
+            <Grid TItem="Flat"
+                  Class="table table-hover table-bordered"
+                  Data="@flats"
+                  AllowRowClick="true"
+                  AllowFiltering="true"
+                  OnRowDoubleClick="OnRowDoubleClick"
+                  Responsive="true"
+                  Style="width: 100%; height: auto;"> 
+                <GridColumns>
+                    <GridColumn TItem="Flat" HeaderText="Flat Id" PropertyName="FlatId">@context.FlatId</GridColumn>
+                    <GridColumn TItem="Flat" HeaderText="Flat Number" PropertyName="FlatNo">@context.FlatNo</GridColumn>
+                    <GridColumn TItem="Flat" HeaderText="Flat Size" PropertyName="Size">@context.Size</GridColumn>
+                    <GridColumn TItem="Flat" HeaderText="Comman Costs" PropertyName="CommonCost">@context.CommonCost</GridColumn>
+                    <GridColumn TItem="Flat" HeaderText="Water Metric" PropertyName="IsWaterMetric">@context.IsWaterMetric</GridColumn>
+                    <GridColumn TItem="Flat" HeaderText="Heating Metric" PropertyName="IsHeatingMetric">@context.IsHeatingMetric</GridColumn>
+                    <GridColumn TItem="Flat" HeaderText="Gas Metric" PropertyName="IsGasMetric">@context.IsGasMetric</GridColumn>
+                </GridColumns>
+            </Grid>
         </Content>
     </Tab>
     <Tab Title="Floors">
         <Content>
-            <p class="mt-3">This is the placeholder content for the <b>List out floors of the house</b> tab.</p>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Staircase</th>
+                        <th>FloorNumber</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (houseFloors.ContainsKey(house.HouseId) && houseFloors[house.HouseId].Any())
+                    {
+                        @foreach (var floorItem in houseFloors[house.HouseId])
+                        {
+                            <tr>
+                                <td>@floorItem.Staircase</td>
+                                <td>@floorItem.FloorNumber</td>
+                                <td>
+                                    <Button Color="ButtonColor.Primary" @onclick="() => OpenModal(floorItem.FloorId)">Edit</Button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3">No floors found for this house.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </Content>
     </Tab>
     <Tab Title="Equipments">
         <Content>
-            <p class="mt-3">This is the placeholder content for the <b>List out equipment of the house</b> tab.</p>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2">
+                <Button Color="ButtonColor.Primary" @onclick="() => OpenAddEquipmentModal(house.HouseId)"> Add Equipment </Button>
+            </div>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Serial Number</th>
+                        <th>Maintenance Period In Days</th>
+                        <th>Last Checked</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (houseEquipments.ContainsKey(house.HouseId) && houseEquipments[house.HouseId].Any())
+                    {
+                        @foreach (var EquipmentItem in houseEquipments[house.HouseId])
+                        {
+                            <tr>
+                                <td>@EquipmentItem.Name</td>
+                                <td>@EquipmentItem.Description</td>
+                                <td>@EquipmentItem.SerialNumber</td>
+                                <td>@EquipmentItem.MaintenancePeriodInDays</td>
+                                <td>@EquipmentItem.LastChecked</td>
+                                <td>
+                                    <Button Color="ButtonColor.Primary" @onclick="() => OpenEquipmentModal(EquipmentItem.EquipmentId)">Edit</Button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3">No equipment found for this house.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </Content>
     </Tab>
+
     <Tab Title="Representatives">
         <Content>
-            <p class="mt-3">This is the placeholder content for the <b>List out representative of the house</b> tab.</p>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2">
+                <Button Color="ButtonColor.Primary" @onclick="@(() => OpenAssignModal(house.HouseId))"> Assign </Button>
+            </div>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Date Of Birth</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Comment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (houseRepresentative.ContainsKey(house.HouseId) && houseRepresentative[house.HouseId].Any())
+                    {
+                        @foreach (var RepresentativeItem in houseRepresentative[house.HouseId])
+                        {
+                            <tr>
+                                <td>@RepresentativeItem.Name</td>
+                                <td>@RepresentativeItem.DateOfBirth</td>
+                                <td>@RepresentativeItem.Email</td>
+                                <td>@RepresentativeItem.Phone</td>
+                                <td>@RepresentativeItem.Comment</td>
+                                <td>
+                                    <Button Color="ButtonColor.Primary" @onclick="() => OpenRepresentativeModal(RepresentativeItem.RepresentativeId)">Edit</Button>
+                                </td>
+                                <td>
+                                    <Button Color="ButtonColor.Danger" @onclick="() => DeleteRepresentativeConnectionWithHouse()">
+                                        Unassign
+                                    </Button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3">No Representative found for this house.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </Content>
     </Tab>
     <Tab Title="Keepers">
         <Content>
-            <p class="mt-3">This is the placeholder content for the <b>List out Keepers of the house</b> tab.</p>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2">
+                <Button Color="ButtonColor.Primary" @onclick="@(() => OpenAssignModalKeeper(house.HouseId))"> Assign </Button>
+            </div>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Date Of Birth</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Comment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (houseKeeper.ContainsKey(house.HouseId) && houseKeeper[house.HouseId].Any())
+                    {
+                        @foreach (var KeeperItem in houseKeeper[house.HouseId])
+                        {
+                            <tr>
+                                <td>@KeeperItem.Name</td>
+                                <td>@KeeperItem.DateOfBirth</td>
+                                <td>@KeeperItem.Email</td>
+                                <td>@KeeperItem.Phone</td>
+                                <td>@KeeperItem.Comment</td>
+                                <td>
+                                    <Button Color="ButtonColor.Primary" @onclick="() => OpenKeeperModal(KeeperItem.KeeeperId)">Edit</Button>
+                                </td>
+                                <td>
+                                    <Button Color="ButtonColor.Primary" @onclick="() => DeleteKeeperConnectionWithHouse()"> Unassign </Button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3">No Keepers found for this house.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </Content>
     </Tab>
 </Tabs>
 
+
+@*------------------- Modals Section -----------------------------*@
+
+<Modal @ref="lgModal" title="Floor Edit" Size="ModalSize.Large">
+    <BodyTemplate>
+        <EditForm Model="floor" OnSubmit="HandleSubmit">
+            <div>
+                <label for="floorStairCase">StairCase</label>
+                <InputText id="floorStairCase" @bind-Value="floor.Staircase" class="form-control"></InputText>
+            </div>
+            <div>
+                <label for="floorNumber">Floor Number</label>
+                <InputNumber id="floorNumber" @bind-Value="floor.FloorNumber" class="form-control"></InputNumber>
+            </div>
+            <button type="submit" class="btn btn-primary">@btnText</button>
+            <button type="button" class="btn btn-danger" @onclick="DeleteFloor">Delete Floor</button>
+        </EditForm>
+    </BodyTemplate>
+</Modal>
+
+<Modal @ref="lgModalEquipment" title="Equipment Edit" Size="ModalSize.Large">
+    <BodyTemplate>
+        <EditForm Model="equipment" OnSubmit="HandEquipmentleSubmit">
+            <div>
+                <label for="equipmentName">Name</label>
+                <InputText id="equipmentName" @bind-Value="equipment.Name" class="form-control"></InputText>
+            </div>
+            <div>
+                <label for="equipmentDescription">Description</label>
+                <InputText id="equipmentDescription" @bind-Value="equipment.Description" class="form-control"></InputText>
+            </div>
+            <div>
+                <label for="equipmentNumber">Serial Number</label>
+                <InputText id="equipmentNumber" @bind-Value="equipment.SerialNumber" class="form-control"></InputText>
+            </div>
+            <div>
+                <label for="equipmentPeriod">Maintenance Period</label>
+                <InputNumber id="equipmentPeriod" @bind-Value="equipment.MaintenancePeriodInDays" class="form-control"></InputNumber>
+            </div>
+            <div>
+                <label for="equipmentLastChecked">Last Checked</label>
+                <InputDate id="equipmentLastChecked" @bind-Value="equipment.LastChecked" class="form-control"></InputDate>
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+                <label for="equipmentFloor" class="me-2">Floor</label>
+                <Dropdown Color="DropdownColor.Secondary">
+                    <DropdownToggleButton>
+                        @(equipment.FloorId != null ?
+                                houseFloors.ContainsKey(equipment.HouseId) && houseFloors[equipment.HouseId]
+                                .FirstOrDefault(f => f.FloorId == equipment.FloorId) is { } selectedFloor
+                                ? $"{selectedFloor.FloorNumber} - {selectedFloor.Staircase}"
+                                : "Select Floor"
+                                : "Select Floor")
+                    </DropdownToggleButton>
+                    <DropdownMenu>
+                        <DropdownHeader>Choose Floor from the list</DropdownHeader>
+                        @if (houseFloors.ContainsKey(equipment.HouseId) && houseFloors[equipment.HouseId] != null)
+                        {
+                            @foreach (var floor in houseFloors[equipment.HouseId])
+                            {
+                                <DropdownItem @onclick="() => SelectFloor(floor)">
+                                    @($"{floor.FloorNumber} - {floor.Staircase}")
+                                </DropdownItem>
+                            }
+                        }
+                    </DropdownMenu>
+                </Dropdown>
+            </div>
+            <button type="submit" class="btn btn-primary">@btnText</button>
+            <button type="button" class="btn btn-danger" @onclick="DeleteEquipment">Delete Equipment</button>
+        </EditForm>
+    </BodyTemplate>
+</Modal>
+
+
+<Modal @ref="lgModalRepresentative" title="Representative Edit" Size="ModalSize.Large">
+    <BodyTemplate>
+        <EditForm Model="representative" OnSubmit="HandleRepresentativeSubmit">
+            <div>
+                <label for="representativeName">Name</label>
+                <InputText id="representativeName" @bind-Value="representative.Name" class="form-control"></InputText>
+            </div>
+            <div>
+                <label for="representativeBday">Birthday</label>
+                <InputDate id="representativeBday" @bind-Value="representative.DateOfBirth" class="form-control"></InputDate>
+            </div>
+            <div>
+                <label for="representativeEmail">Email</label>
+                <InputText id="representativeEmail" @bind-Value="representative.Email" class="form-control"></InputText>
+            </div>
+            <div>
+                <label for="representativePhone">Phone</label>
+                <InputText id="representativePhone" @bind-Value="representative.Phone" class="form-control"></InputText>
+            </div>
+            <div>
+                <label for="representativeComment">Comment</label>
+                <InputText id="representativeComment" @bind-Value="representative.Comment" class="form-control"></InputText>
+            </div>
+
+            <button type="submit" class="btn btn-primary">@btnText</button>
+            <button type="button" class="btn btn-danger" @onclick="DeleteRepresentative">Delete Representative</button>
+        </EditForm>
+    </BodyTemplate>
+</Modal>
+
+<Modal @ref="lgModalKeeper" title="Keeper Edit" Size="ModalSize.Large">
+    <BodyTemplate>
+        <EditForm Model="keeper" OnSubmit="HandleKeeperSubmit">
+            <div>
+                <label for="keeperName">Name</label>
+                <InputText id="keeperName" @bind-Value="keeper.Name" class="form-control"></InputText>
+            </div>
+            <div>
+                <label for="keeperBday">Birthday</label>
+                <InputDate id="keeperBday" @bind-Value="keeper.DateOfBirth" class="form-control"></InputDate>
+            </div>
+            <div>
+                <label for="keeperEmail">Email</label>
+                <InputText id="keeperEmail" @bind-Value="keeper.Email" class="form-control"></InputText>
+            </div>
+            <div>
+                <label for="keeperPhone">Phone</label>
+                <InputText id="keeperPhone" @bind-Value="keeper.Phone" class="form-control"></InputText>
+            </div>
+            <div>
+                <label for="keeperComment">Comment</label>
+                <InputText id="keeperComment" @bind-Value="keeper.Comment" class="form-control"></InputText>
+            </div>
+
+            <button type="submit" class="btn btn-primary">@btnText</button>
+            <button type="button" class="btn btn-danger" @onclick="DeleteKeeper">Delete Keeper</button>
+        </EditForm>
+    </BodyTemplate>
+</Modal>
+
+<Modal @ref="lgAssignModal" title="Assign representative" Size="ModalSize.ExtraLarge">
+    <BodyTemplate>
+        <div style="max-height: 500px; overflow-y: auto;">
+            <Grid TItem="Representative"
+            Class="table table-hover table-bordered"
+            Data="@representatives"
+            AllowFiltering="true"
+            AllowSelection="true"
+            SelectionMode="GridSelectionMode.Multiple"
+            Responsive="true"
+            Style="width: 100%; height: auto;"
+            SelectedItemsChanged="OnSelectedItemsChanged">
+
+                <GridColumns>
+                    <GridColumn TItem="Representative" HeaderText="ID" PropertyName="RepresentativeId">@context.RepresentativeId</GridColumn>
+                    <GridColumn TItem="Representative" HeaderText="Name" PropertyName="Name">@context.Name</GridColumn>
+                    <GridColumn TItem="Representative" HeaderText="Date Of Birth" PropertyName="DateOfBirth">@context.DateOfBirth</GridColumn>
+                    <GridColumn TItem="Representative" HeaderText="Email" PropertyName="Email">@context.Email</GridColumn>
+                    <GridColumn TItem="Representative" HeaderText="Phone" PropertyName="Phone">@context.Phone</GridColumn>
+                    <GridColumn TItem="Representative" HeaderText="Comment" PropertyName="Comment">@context.Comment</GridColumn>
+                </GridColumns>
+            </Grid>
+        </div>
+        <div class="mt-2">
+            @if (selectedTenants.Any())
+            {
+                <p>
+                    You selected Representative:
+                    @foreach (var emp in selectedTenants)
+                    {
+                        <span><strong>@emp.Name</strong> with ID: <strong>@emp.RepresentativeId</strong>, </span>
+                    }
+                </p>
+            }
+            else
+            {
+                <p>No representatives selected.</p>
+            }
+        </div>
+        <Button Color="ButtonColor.Primary" @onclick="OnHideModalClick"> Back </Button>
+        <Button Color="ButtonColor.Primary" @onclick="HandleAssignRepresentativeSubmit"> Assign Representative </Button>
+    </BodyTemplate>
+</Modal>
+
+<Modal @ref="lgAssignModalKeeper" title="Assign keeper" Size="ModalSize.ExtraLarge">
+    <BodyTemplate>
+        <div style="max-height: 500px; overflow-y: auto;">
+            <Grid TItem="Keeper"
+            Class="table table-hover table-bordered"
+            Data="@keepers"
+            AllowFiltering="true"
+            AllowSelection="true"
+            SelectionMode="GridSelectionMode.Multiple"
+            Responsive="true"
+            Style="width: 100%; height: auto;"
+            SelectedItemsChanged="OnSelectedItemsKeeperChanged">
+
+                <GridColumns>
+                    <GridColumn TItem="Keeper" HeaderText="ID" PropertyName="KeeeperId">@context.KeeeperId</GridColumn>
+                    <GridColumn TItem="Keeper" HeaderText="Name" PropertyName="Name">@context.Name</GridColumn>
+                    <GridColumn TItem="Keeper" HeaderText="Date Of Birth" PropertyName="DateOfBirth">@context.DateOfBirth</GridColumn>
+                    <GridColumn TItem="Keeper" HeaderText="Email" PropertyName="Email">@context.Email</GridColumn>
+                    <GridColumn TItem="Keeper" HeaderText="Phone" PropertyName="Phone">@context.Phone</GridColumn>
+                    <GridColumn TItem="Keeper" HeaderText="Comment" PropertyName="Comment">@context.Comment</GridColumn>
+                </GridColumns>
+            </Grid>
+        </div>
+        <div class="mt-2">
+            @if (selectedKeepers.Any())
+            {
+                <p>
+                    You selected Keeper:
+                    @foreach (var emp in selectedKeepers)
+                    {
+                        <span><strong>@emp.Name</strong> with ID: <strong>@emp.KeeeperId</strong>, </span>
+                    }
+                </p>
+            }
+            else
+            {
+                <p>No keeper selected.</p>
+            }
+        </div>
+        <Button Color="ButtonColor.Primary" @onclick="OnHideKeeperModalClick"> Back </Button>
+        <Button Color="ButtonColor.Primary" @onclick="HandleAssignKeeperSubmit"> Assign Keeper </Button>
+    </BodyTemplate>
+</Modal>
+
+<Modal @ref="lgAddEquipmentModal" title="Add Equipment" Size="ModalSize.Large">
+    <BodyTemplate>
+        <EditForm Model="equipment" OnSubmit="HandleEquipmentSubmit">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="equipmentName">Name</label>
+                        <InputText id="equipmentName" @bind-Value="equipment.Name" class="form-control"></InputText>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="equipmentDescription">Description</label>
+                        <InputText id="equipmentDescription" @bind-Value="equipment.Description" class="form-control"></InputText>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="equipmentNumber">Serial Number</label>
+                        <InputText id="equipmentNumber" @bind-Value="equipment.SerialNumber" class="form-control"></InputText>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="equipmentPeriod">Maintenance Period (Days)</label>
+                        <InputNumber id="equipmentPeriod" @bind-Value="equipment.MaintenancePeriodInDays" class="form-control"></InputNumber>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="equipmentLastChecked">Last Checked</label>
+                        <InputDate id="equipmentLastChecked" @bind-Value="equipment.LastChecked" class="form-control"></InputDate>
+                    </div>
+                    <div class="col-md-6 mb-3 d-flex align-items-center">
+                        <label for="equipmentFloor" class="me-2">Floor</label>
+                        <Dropdown Color="DropdownColor.Secondary">
+                            <DropdownToggleButton>
+                                @(equipment.FloorId != null && houseFloors.ContainsKey(equipment.HouseId) &&
+                                    houseFloors[equipment.HouseId].FirstOrDefault(f => f.FloorId == equipment.FloorId) is { } selectedFloor
+                                    ? $"{selectedFloor.FloorNumber} - {selectedFloor.Staircase}"
+                                    : "Select Floor")
+                            </DropdownToggleButton>
+                            <DropdownMenu>
+                                <DropdownHeader>Choose Floor from the list</DropdownHeader>
+                                @if (houseFloors.ContainsKey(equipment.HouseId) && houseFloors[equipment.HouseId] != null)
+                                {
+                                    @foreach (var floor in houseFloors[equipment.HouseId])
+                                    {
+                                        <DropdownItem @onclick="() => SelectFloor(floor)">
+                                            @($"{floor.FloorNumber} - {floor.Staircase}")
+                                        </DropdownItem>
+                                    }
+                                }
+                            </DropdownMenu>
+                        </Dropdown>
+                    </div>
+                </div>
+                <div class="row mt-4">
+                    <div class="col text-center">
+                        <button type="button" class="btn btn-secondary" @onclick="OnHideAddEquipmentModalClick">Back</button>
+                        <button type="submit" class="btn btn-outline-primary">Add Equipment</button>
+                    </div>
+                </div>
+            </div>
+        </EditForm>
+    </BodyTemplate>
+</Modal>
+
 @code {
+    private List<Representative> selectedTenants = new();
+
+    private void OnSelectedItemsChanged(IEnumerable<Representative> representative)
+    {
+        selectedTenants = representative.ToList();
+        StateHasChanged(); // Refresh UI
+    }
+    private List<Keeper> selectedKeepers = new();
+
+    private void OnSelectedItemsKeeperChanged(IEnumerable<Keeper> keeper)
+    {
+        selectedKeepers = keeper.ToList();
+        StateHasChanged(); // Refresh UI
+    }
+
+    private void SelectFloor(Floor floor)
+    {
+        equipment.FloorId = floor.FloorId;
+        StateHasChanged();
+    }
     [Parameter]
     public int? Id { get; set; }
+    [Parameter]
+    public int? floorId { get; set; }
+    [Parameter]
+    public int? equipmentId { get; set; }
+    [Parameter]
+    public int? representativeId { get; set; }
+    [Parameter]
+    public int? keeperId { get; set; }
+    [Parameter]
+    public int houseId { get; set; }
+
     public House house { get; set; } = new House();
+    public Floor floor { get; set; } = new Floor();
+    public Representative representative { get; set; } = new Representative();
+    public Equipment equipment { get; set; } = new Equipment();
+    public Keeper keeper { get; set; } = new Keeper();
+    public Flat flat { get; set; } = new Flat();
+
+    List<Floor> floors = new();
+    List<Equipment> equipments = new();
+    List<Representative> representatives = new();
+    List<Flat> flats = new();
+    List<Keeper> keepers = new();
+
+    public List<Representative> Representatives { get;  set; } = new();
+
+
+    Dictionary<int, IList<Floor>> houseFloors = new Dictionary<int, IList<Floor>>();
+    Dictionary<int, IList<Flat>> houseFlats = new Dictionary<int, IList<Flat>>();
+    Dictionary<int, IList<Equipment>> houseEquipments = new Dictionary<int, IList<Equipment>>();
+    Dictionary<int, IList<Representative>> houseRepresentative = new Dictionary<int, IList<Representative>>();
+    Dictionary<int, IList<Keeper>> houseKeeper = new Dictionary<int, IList<Keeper>>();
+
+    int activeTabIndex = 1;
+
+    string btnText = string.Empty;
+
+    private Modal lgModal = default!;
+    private Modal lgModalEquipment = default!;
+    private Modal lgModalRepresentative = default!;
+    private Modal lgModalKeeper = default!;
+    private Modal lgAssignModal = default!;
+    private Modal lgAssignModalKeeper = default!;
+    private Modal lgAddEquipmentModal = default!;
 
     protected override async Task OnParametersSetAsync()
     {
         if (Id != null)
         {
             house = await houseService.GetOneHouse((int)Id);
+            await GetFloorsByHouseId(house.HouseId); 
+            await getEquipmentByHouseId(house.HouseId);
+            await getRepresentativeByHouseId(house.HouseId);
+            await getKeeperByHouseId(house.HouseId);
+            await GetFlatsByHouseId(house.HouseId);
+
+        }
+
+        if (floorId != null)
+        {
+            floor = await floorService.GetOneFloor((int)floorId);
+        }
+        else
+        {
+            floor = new Floor();
         }
     }
+
+    private async Task OnHideModalClick()
+    {
+
+        await lgAssignModal.HideAsync();
+
+    }
+    private async Task OnHideKeeperModalClick()
+    {
+        await lgAssignModalKeeper.HideAsync();
+    }
+    private async Task OnHideAddEquipmentModalClick()
+    {
+        await lgAddEquipmentModal.HideAsync();
+    }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await floorService.GetFloors();
+            floors = floorService.Floors;
+
+            await representativeService.GetRepresentatives(); 
+            representatives = representativeService.Representatives ?? new List<Representative>();
+
+            await keeperService.GetKeepers();
+            keepers = keeperService.Keepers ?? new List<Keeper>();
+
+            btnText = floorId == null ? "Create" : "Update";
+        }
+        catch
+        {
+            NavigationManager.NavigateTo("/logout");
+        }
+        StateHasChanged();
+    }
+
+    void CreateNewFloor()
+    {
+        NavigationManager.NavigateTo("/floor");
+    }
+    void ShowFloor(int id)
+    {
+        NavigationManager.NavigateTo($"floor/{id}");
+    }
+    void SetActiveTab(int index)
+    {
+        activeTabIndex = index;
+    }
+
+    #region HandleSubmit
+    async Task HandleSubmit()
+    {
+        bool success = true;
+
+        if (floorId == null)
+        {
+            success = await floorService.CreateFloor(floor);
+        }
+        else
+        {
+            await floorService.UpdateFloor(floor);
+        }
+
+        if (success)
+        {
+
+            await GetFloorsByHouseId(house.HouseId);
+
+            await lgModal.HideAsync();
+
+            StateHasChanged(); 
+        }
+    }
+
+    async Task HandEquipmentleSubmit()
+    {
+        bool success = true;
+
+        if (equipmentId == null)
+        {
+            success = await equipmentService.CreateEquipment(equipment);
+        }
+        else
+        {
+            await equipmentService.UpdateEquipment(equipment);
+        }
+
+        if (success)
+        {
+            await getEquipmentByHouseId(house.HouseId);
+
+            await lgModalEquipment.HideAsync();
+            StateHasChanged(); 
+        }
+    }
+    async Task HandleEquipmentSubmit()
+    {
+        bool success = await equipmentService.CreateEquipment(equipment);
+
+        if (success)
+        {
+            Console.WriteLine("Equipment added successfully!");
+            await lgAddEquipmentModal.HideAsync(); // Close the modal
+
+            await getEquipmentByHouseId(houseId);  // Fetch updated list
+            StateHasChanged();
+        }
+        else
+        {
+            Console.WriteLine("Failed to add equipment. It may already exist.");
+        }
+    }
+
+    async Task HandleRepresentativeSubmit()
+    {
+        bool success = true;
+
+        if (representativeId == null)
+        {
+            success = await representativeService.CreateRepresentative(representative);
+        }
+        else
+        {
+            await representativeService.UpdateRepresentative(representative);
+        }
+
+        if (success)
+        {
+            await getRepresentativeByHouseId(house.HouseId);
+
+            await lgModalRepresentative.HideAsync();
+            StateHasChanged(); 
+        }
+    }
+
+    async Task HandleKeeperSubmit()
+    {
+        bool success = true;
+
+        if (keeperId == null)
+        {
+            success = await keeperService.CreateKeeper(keeper);
+        }
+        else
+        {
+            await keeperService.UpdateKeeper(keeper);
+        }
+
+        if (success)
+        {
+            await getKeeperByHouseId(house.HouseId);
+
+            await lgModalKeeper.HideAsync();
+            StateHasChanged(); 
+        }
+    }
+
+    async Task HandleAssignRepresentativeSubmit()
+    {
+        if (!selectedTenants.Any())
+        {
+            Console.WriteLine("No representative selected.");
+            return;
+        }
+
+        var selectedRepresentative = selectedTenants.First(); // Assuming one selection
+
+        if (houseId == 0)
+        {
+            Console.WriteLine("Error: House ID is missing.");
+            return;
+        }
+
+        bool success = await houseService.addRepresentativeToHouse(houseId, selectedRepresentative.RepresentativeId);
+
+        if (success)
+        {
+            Console.WriteLine($"Representative {selectedRepresentative.RepresentativeId} assigned successfully!");
+
+            if (lgAssignModal != null)
+            {
+                await lgAssignModal.HideAsync(); // Hide modal after successful assignment
+            }
+            getRepresentativeByHouseId(houseId);
+            StateHasChanged();
+        }
+        else
+        {
+            Console.WriteLine("Failed to assign representative. Please try again.");
+        }
+
+    }
+    async Task HandleAssignKeeperSubmit()
+    {
+        if (!selectedKeepers.Any())
+        {
+            Console.WriteLine("No keeper selected.");
+            return;
+        }
+
+        var selectedKeeper = selectedKeepers.First();
+
+        if (houseId == 0)
+        {
+            Console.WriteLine("Error: House ID is missing.");
+            return;
+        }
+
+        bool success = await houseService.addKeeperToHouse(houseId, selectedKeeper.KeeeperId);
+
+        if (success)
+        {
+            Console.WriteLine($"Keeper {selectedKeeper.KeeeperId} assigned successfully!");
+
+            if (lgAssignModal != null)
+            {
+                await lgAssignModalKeeper.HideAsync();
+            }
+            getKeeperByHouseId(houseId);
+            StateHasChanged();
+        }
+        else
+        {
+            Console.WriteLine("Failed to assign keeper. Please try again.");
+        }
+
+    }
+
+    private async Task OnRowDoubleClick(GridRowEventArgs<Flat> args)
+    {
+        if (args.Item is not null)  // Ensure item is not null
+        {
+            NavigationManager.NavigateTo($"/flat/{args.Item.FlatId}");
+        }
+    }
+    #endregion
+
+    #region ModalWindows
+
+    async Task OpenModal(int floorId)
+    {
+        floor = await floorService.GetOneFloor(floorId);
+        this.floorId = floorId; 
+        btnText = "Update Floor";
+        await lgModal.ShowAsync();
+    }
+
+    async Task OpenRepresentativeModal(int representativeId)
+    {
+        representative = await representativeService.GetOneRepresentative(representativeId);
+        this.representativeId = representativeId;
+        btnText = "Update Representative";
+        await lgModalRepresentative.ShowAsync();
+    }
+    async Task OpenEquipmentModal(int equId)
+    {
+        equipment = await equipmentService.GetOneEquipment(equId);
+        this.equipmentId = equId;
+        btnText = "Update Equipment";
+
+        // Ensure only floors related to this equipment's house are loaded
+        if (equipment.HouseId != null && (!houseFloors.ContainsKey(equipment.HouseId) || houseFloors[equipment.HouseId] == null || !houseFloors[equipment.HouseId].Any()))
+        {
+            await GetFloorsByHouseId(equipment.HouseId);
+        }
+
+        await InvokeAsync(StateHasChanged); // Ensure UI updates
+        await lgModalEquipment.ShowAsync();
+    }
+    async Task OpenKeeperModal(int keeperId)
+    {
+        keeper = await keeperService.GetOnekeeper(keeperId);
+        this.keeperId = keeperId;
+        btnText = "Update Keeper";
+        await lgModalKeeper.ShowAsync();
+    }
+
+    async Task OpenAssignModal(int houseId)
+    {
+        this.houseId = houseId; 
+        await lgAssignModal.ShowAsync();
+    }
+    async Task OpenAssignModalKeeper(int houseId)
+    {
+        this.houseId = houseId; 
+        await lgAssignModalKeeper.ShowAsync();
+    }
+    async Task OpenAddEquipmentModal(int houseId)
+    {
+        equipment = new Equipment
+        {
+           HouseId = houseId
+        };
+        if (!houseFloors.ContainsKey(houseId) || houseFloors[houseId] == null || !houseFloors[houseId].Any())
+        {
+            await GetFloorsByHouseId(houseId); 
+        }
+        floors = houseFloors.ContainsKey(houseId) ? houseFloors[houseId].ToList() : new List<Floor>();
+        await InvokeAsync(StateHasChanged);
+        await lgAddEquipmentModal.ShowAsync();
+    }
+
+    #endregion   
+
+    #region GetMethods
+    async Task GetFloorsByHouseId(int houseId)
+    {
+        var floorsList = await houseService.getFloorsByHouseId(houseId);
+        if (floorsList != null)
+        {
+            houseFloors[houseId] = floorsList; 
+            StateHasChanged(); 
+        }
+    }
+
+    async Task getEquipmentByHouseId(int houseId)
+    {
+        var equipmentList = await houseService.getEquipmentByHouseId(houseId);
+        if (equipmentList != null)
+        {
+            houseEquipments[houseId] = equipmentList;
+            StateHasChanged(); 
+        }
+    }
+
+    async Task getRepresentativeByHouseId(int houseId)
+    {
+        var representativeList = await houseService.getRepresentativesByHouseId(houseId);
+        if (representativeList != null)
+        {
+            houseRepresentative[houseId] = representativeList;
+            StateHasChanged();
+        }
+    }
+
+    async Task getKeeperByHouseId(int houseId)
+    {
+        var keeperList = await houseService.getKeeperByHouseId(houseId);
+        if (keeperList != null)
+        {
+            houseKeeper[houseId] = keeperList;
+            StateHasChanged();
+        }
+    }
+
+    async Task GetFlatsByHouseId(int houseId)
+    {
+        var flatList = await houseService.getFlatsByHouseId(houseId);
+        if (flatList != null)
+        {
+            houseFlats[houseId] = flatList;
+            flats = flatList.ToList();
+            StateHasChanged();
+        }
+    }
+
+    #endregion
+
+    #region DeleteMethods
+    async Task DeleteEquipment()
+    {
+        try
+        {
+            await equipmentService.DeleteEquipment(equipment.EquipmentId);
+            await equipmentService.GetEquipments();
+            equipments = equipmentService.Equipments.ToList();
+            equipment = new Equipment();
+            await lgModalEquipment.HideAsync();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error deleting equipment {ex.Message}");
+        }
+    }
+
+    async Task DeleteRepresentative()
+    {
+        try
+        {
+            await representativeService.DeleteRepresentative(representative.RepresentativeId);
+            await representativeService.GetRepresentatives();
+            representatives = representativeService.Representatives.ToList();
+            representative = new Representative();
+            await lgModalEquipment.HideAsync();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error deleting Representative {ex.Message}");
+        }
+    }
+
+    async Task DeleteFloor()
+    {
+        try
+        {
+            await floorService.DeleteFloor(floor.FloorId);
+            await floorService.GetFloors();
+            floors = floorService.Floors.ToList();
+            floor = new Floor();
+            await lgModal.HideAsync();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error deleting floor {ex.Message}");
+        }
+    }
+
+    async Task DeleteKeeper()
+    {
+        try
+        {
+            await keeperService.DeleteKeeper(keeper.KeeeperId);
+            await keeperService.GetKeepers();
+            keepers = new List<Keeper>(keeperService.Keepers);
+            await lgModalKeeper.HideAsync();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error deleting keeper: {ex.Message}");
+        }
+    }
+    async Task DeleteRepresentativeConnectionWithHouse()
+    {
+        if (selectedTenants.Any())
+        {
+            var selectedRepresentative = selectedTenants.First(); 
+
+            bool success = await houseService.DeleteRepHouseConnection(houseId, selectedRepresentative.RepresentativeId);
+
+            if (success)
+            {
+                Console.WriteLine($"Representative {selectedRepresentative.Name} removed successfully!");
+            }
+            else
+            {
+                Console.WriteLine("Failed to remove representative.");
+            }
+        }
+    }
+
+    async Task DeleteKeeperConnectionWithHouse()
+    {
+        if (selectedKeepers.Any())
+        {
+            var selectedKeeper = selectedKeepers.First();
+
+            bool success = await houseService.DeleteKeeperHouseConnection(houseId, selectedKeeper.KeeeperId);
+
+            if (success)
+            {
+                Console.WriteLine($"Representative {selectedKeeper.Name} removed successfully!");
+                getKeeperByHouseId(houseId);
+                StateHasChanged();
+            }
+            else
+            {
+                Console.WriteLine("Failed to remove representative.");
+            }
+        }
+    }
+    #endregion
+
 }
