@@ -1,5 +1,57 @@
-﻿<h3>OneFlat</h3>
+﻿@page "/flat"
+@page "/flat/{id:int}"
+@using HouseManagementSystem.Client.Services.FlatService
+@using HouseManagementSystem.Models;
+@inject IFlatService flatService;
+
+<div class="container">
+    <h3 class="mb-4">Flat Details</h3>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Flat No: @flat?.FlatNo</h5>
+            <p>Size: @flat?.Size m²</p>
+            <p>Common Cost: @flat?.CommonCost €</p>
+            <p>Water Meter: @(flat?.IsWaterMetric == true ? "Yes" : "No")</p>
+            <p>Heating Meter: @(flat?.IsHeatingMetric == true ? "Yes" : "No")</p>
+            <p>Gas Meter: @(flat?.IsGasMetric == true ? "Yes" : "No")</p>
+            <p>House ID: @flat?.HouseId</p>
+            <p>Floor ID: @flat?.FloorId</p>
+        </div>
+    </div>
+
+    <h3 class="mt-4">Tenants Information</h3>
+
+    @if (tenants != null && tenants.Count > 0)
+    {
+        <div class="row">
+            @foreach (var tenant in tenants)
+            {
+                <div class="col-md-4">
+                    <div class="card shadow mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">@tenant.Name</h5>
+                            <p><strong>Date of Birth:</strong> @tenant.DateOfBirth.ToShortDateString()</p>
+                            <p><strong>Email:</strong> @tenant.Email</p>
+                            <p><strong>Phone:</strong> @tenant.Phone</p>
+                            <p><strong>Comment:</strong> @tenant.Comment</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p>No tenants found for this flat.</p>
+    }
+</div>
+
 
 @code {
+	[Parameter]
+	public int? Id { get; set; }
 
+    private Flat? flat;
+    private List<Tenant>? tenants;
 }
