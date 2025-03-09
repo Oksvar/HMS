@@ -31,7 +31,6 @@ namespace HouseManagementSystem.Client.Services.EquipmentService
             response.EnsureSuccessStatusCode();
 
             SetEquipment(response);
-            navigationManager.NavigateTo("equipments");
 
             return true;
         }
@@ -40,7 +39,7 @@ namespace HouseManagementSystem.Client.Services.EquipmentService
         {
             var result = await httpClient.DeleteAsync(configuration["BaseAddress"] + $"equipment/{id}");
             SetEquipment(result);
-            navigationManager.NavigateTo("equipments");
+            navigationManager.NavigateTo("management");
         }
 
         public async Task<Equipment> GetOneEquipment(int id)
@@ -64,7 +63,7 @@ namespace HouseManagementSystem.Client.Services.EquipmentService
         {
             var result = await httpClient.PutAsJsonAsync(configuration["BaseAddress"] + "equipment", equipment);
             SetEquipment(result);
-            navigationManager.NavigateTo("equipments");
+            navigationManager.NavigateTo("management");
         }
         private async Task SetEquipment(HttpResponseMessage result)
         {
