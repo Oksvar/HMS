@@ -1,11 +1,13 @@
 ﻿@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 <div class="bb-page">
     @* <div class="sidebar">
         <NavMenu />
     </div> *@
     <Sidebar @ref="sidebar"
     IconName="IconName.BootstrapFill"
-    Title="Blazor Bootstrap"
+    Title="HMSD"
     DataProvider="SidebarDataProvider" />
 
     @*     <main>
@@ -19,10 +21,13 @@
     </main> *@
 
     <main>
-        <div class="bb-top-row px-4 d-flex justify-content-end">
+        <div class="bb-top-row px-4 d-flex justify-content-between align-items-center">
+            <Button Color="ButtonColor.Primary" @onclick="GoBack">
+                <Icon Name="IconName.ArrowLeft"></Icon>
+                Back
+            </Button>
             <a href="https://docs.microsoft.com/aspnet/" target="_blank">About</a>
         </div>
-
         <article class="content px-4">
             <div class="py-2">@Body</div>
         </article>
@@ -48,9 +53,13 @@
             new NavItem { Id = "1", Href = "/", IconName = IconName.HouseDoorFill, Text = "Home", Match=NavLinkMatch.All},
             new NavItem { Id = "2", Href = "/counter", IconName = IconName.PlusSquareFill, Text = "Counter"},
             new NavItem { Id = "3", Href = "/weather", IconName = IconName.Table, Text = "Fetch Data"},
-            new NavItem { Id = "4", Href = "/houses", IconName = IconName.Table, Text = "Houses"},
+            new NavItem { Id = "4", Href = "/houses", IconName = IconName.Buildings, Text = "Houses"},
         };
 
         return navItems;
+    }
+    private async Task GoBack()
+    {
+        await JS.InvokeVoidAsync("history.back");
     }
 }
