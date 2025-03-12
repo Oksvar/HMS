@@ -18,24 +18,30 @@ else
 }
 
 <EditForm model="house" OnSubmit="HandleSubmit" Context="EditContext">
-    <div>
-        <label for="houseAddress">Address</label>
+    <div class="mb-3">
+        <label for="houseAddress" class="form-label">Address</label>
         <InputText id="houseAddress" @bind-Value="house.Address" class="form-control"></InputText>
     </div>
-    <div>
-        <label for="houseHRSZ">HRSZ</label>
+
+    <div class="mb-3">
+        <label for="houseHRSZ" class="form-label">HRSZ</label>
         <InputText id="houseHRSZ" @bind-Value="house.HRSZ" class="form-control"></InputText>
     </div>
+
     @if (Id == null)
     {
-        <div>
-            <label for="houseNumberOfFloors">Number Of Floors</label>
+        <div class="mb-3">
+            <label for="houseNumberOfFloors" class="form-label">Number Of Floors</label>
             <InputNumber id="houseNumberOfFloors" @bind-Value="numberOfFloors" class="form-control"></InputNumber>
         </div>
-	}
-    <button type="submit" class="btn btn-primary">@btnText</button>
-    <button type="button" class="btn btn-danger" @onclick="DeleteRepresentative">Delete House</button>
+    }
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">@btnText</button>
+        <button type="button" class="btn btn-danger" @onclick="DeleteRepresentative">Delete House</button>
+    </div>
 </EditForm>
+
 @code {
     [Parameter]
     public int? Id { get; set; }
