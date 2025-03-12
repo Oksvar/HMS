@@ -76,13 +76,21 @@ namespace HouseManagementSystem.Client.Services.FlatService
         {
             var result = await httpClient.PutAsJsonAsync(configuration["BaseAddress"] + "flat", Flats);
             SetFlats(result);
-            navigationManager.NavigateTo("flats");
+            navigationManager.NavigateTo("Error");
         }
 
         private async Task SetFlats(HttpResponseMessage result)
         {
             var response = await result.Content.ReadFromJsonAsync<List<Flat>>();
             Flats = response;
+        }
+
+        public async Task<IList<Tenant>> GetTenantsOfFlat(int id)
+        {
+            var result = await httpClient.GetFromJsonAsync<List<Tenant>>(configuration["BaseAddress"] + "flat/" + id + "/tenants");
+            if (result != null)
+                return result;
+            throw new Exception("Error");
         }
     }
 }

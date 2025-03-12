@@ -12,5 +12,7 @@ namespace HouseManagementSystem.Client.Services.FlatService
         Task DeleteFlat(int id);
 
         Task<IList<House>> GetAdressOftheFlat(int id);
+
+        Task<IList<Tenant>> GetTenantsOfFlat(int id);
     }
 }
