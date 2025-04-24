@@ -1,5 +1,6 @@
 ﻿using HouseManagementSystem.Data;
 using HouseManagementSystem.Endpoint.Services;
+using HouseManagementSystem.Logic.DocumentFolder;
 using HouseManagementSystem.Logic.EquipmentFolder;
 using HouseManagementSystem.Logic.FlatFolder;
 using HouseManagementSystem.Logic.FloorFolder;
@@ -17,6 +18,7 @@ using HouseManagementSystem.Logic.RepresentativeFolder;
 using HouseManagementSystem.Logic.RequiredInformationTypeFolder;
 using HouseManagementSystem.Logic.TenantFolder;
 using HouseManagementSystem.Models;
+using HouseManagementSystem.Repository.DocumentFOlder;
 using HouseManagementSystem.Repository.EquipmentFolder;
 using HouseManagementSystem.Repository.FlatFolder;
 using HouseManagementSystem.Repository.FlatTenantFolder;
@@ -39,6 +41,7 @@ using HouseManagementSystem.Repository.RepresentativeFolder;
 using HouseManagementSystem.Repository.RequiredInformationTypeFolder;
 using HouseManagementSystem.Repository.TenantFolder;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.OpenApi.Models;
 
 namespace HouseManagementSystem.Endpoint
@@ -100,6 +103,9 @@ namespace HouseManagementSystem.Endpoint
 
             services.AddTransient<ITenantLogic, TenantLogic>();
             services.AddTransient<ITenantRepository, TenantRepository>();
+
+            services.AddTransient<IDocumentLogic, DocumentLogic>();
+            services.AddTransient<IDocumentRepository, DocumentRepository>();
             #endregion
 
             #region Connection Tables
@@ -113,6 +119,12 @@ namespace HouseManagementSystem.Endpoint
 
             services.AddSignalR();
             services.AddControllers();
+
+            //services.AddSingleton<IWebHostEnvironment>(sp => sp.GetRequiredService<IWebHostEnvironment>());
+            //services.Configure<FormOptions>(options =>
+            //{
+            //    options.MultipartBodyLengthLimit = 104857600; // 100 MB
+            //});
 
             services.AddSwaggerGen(c =>
             {
@@ -147,6 +159,7 @@ namespace HouseManagementSystem.Endpoint
             app.UseRouting();
 
             // app.UseAuthorization();
+            // app.UseStaticFiles();
 
             app.UseEndpoints(endpoints =>
             {
