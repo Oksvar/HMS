@@ -5,6 +5,7 @@ namespace HouseManagementSystem.Data
 {
     public class HouseManagementSystemContext : DbContext
     {
+        public DbSet<DocumentS> Documents { get; set; }
         public DbSet<House> Houses { get; set; }
         public DbSet<Flat> Flats { get; set; }
         public DbSet<Equipment> Equipments { get; set; }
@@ -26,6 +27,7 @@ namespace HouseManagementSystem.Data
         public DbSet<RenovationPlan> RenovationPlans { get; set; }
         public DbSet<RequiredInformationType> RequiredInformationTypes { get; set; }
         public DbSet<Tenant> Tenants { get; set; }
+        public DbSet<HouseDocument> HouseDocuments { get; set; }
         public HouseManagementSystemContext()
         {
             Database?.EnsureCreated();
@@ -59,6 +61,12 @@ namespace HouseManagementSystem.Data
             modelBuilder.Entity<HouseRepresentative>().HasKey(pt => new { pt.HouseId, pt.RepresentativeId });
             modelBuilder.Entity<HouseRepresentative>().HasOne(pt => pt.House).WithMany(pt => pt.HouseRepresentatives).HasForeignKey(pt => pt.HouseId);
             modelBuilder.Entity<HouseRepresentative>().HasOne(pt => pt.Representative).WithMany(pt => pt.HouseRepresentatives).HasForeignKey(pt => pt.RepresentativeId);
+
+            /*** House-DocumentS M2M ***/
+            modelBuilder.Entity<HouseDocument>().HasKey(pt => new { pt.HouseId, pt.DocumentId });
+            modelBuilder.Entity<HouseDocument>().HasOne(pt => pt.House).WithMany(pt => pt.HouseDocuments).HasForeignKey(pt => pt.HouseId);
+            modelBuilder.Entity<HouseDocument>().HasOne(pt => pt.Document).WithMany(pt => pt.HouseDocuments).HasForeignKey(pt => pt.DocumentId);
+
 
             /*** Flat-Floor M2O ***/
 
@@ -207,6 +215,8 @@ namespace HouseManagementSystem.Data
                 .HasForeignKey(maintenanceWork => maintenanceWork.MaintenanceContactId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
             });
+
+            modelBuilder.Entity<DocumentS>();
 
             base.OnModelCreating(modelBuilder);
         }
