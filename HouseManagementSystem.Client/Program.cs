@@ -1,3 +1,4 @@
+using HouseManagementSystem.Client.Services.DocumentService;
 using HouseManagementSystem.Client.Services.EquipmentService;
 using HouseManagementSystem.Client.Services.FlatService;
 using HouseManagementSystem.Client.Services.FloorService;
@@ -30,6 +31,7 @@ namespace HouseManagementSystem.Client
             builder.Services.AddScoped<IFlatService, FlatService>();
             builder.Services.AddScoped<IEquipmentService, EquipmentService>();
             builder.Services.AddScoped<IFloorService, FloorService>();
+            builder.Services.AddScoped<IDocumentService, DocumentService>();
 
 
             builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
