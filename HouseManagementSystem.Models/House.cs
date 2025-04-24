@@ -19,15 +19,6 @@ namespace HouseManagementSystem.Models
         public string Address { get; set; }
 
         public string HRSZ { get; set; }
-        // public Document FoundationLetter { get; set; } how to create document type? Isnt it better to creat separate model for documents?
-        //So we will be able to describe it( file name, type, size, location
-        // public Document SzMSz {get; set; }
-        //[ForeignKey(nameof(HouseType))]
-        //public int houseTypeid { get; set; }
-        //[JsonIgnore, NotMapped]
-        //public virtual HouseTypeModels? HouseType { get; set; }
-
-
         [JsonIgnore, NotMapped]
         public virtual ICollection<Equipment>? Equipments { get; set; }
 
@@ -48,5 +39,8 @@ namespace HouseManagementSystem.Models
 
         [JsonIgnore, NotMapped]
         public virtual ICollection<RenovationNeed>? RenovationNeeds { get; set; }
+
+        [JsonIgnore, NotMapped]
+        public virtual ICollection<HouseDocument>? HouseDocuments{ get; set; }
     }
 }
