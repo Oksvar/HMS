@@ -1,0 +1,14 @@
+﻿using HouseManagementSystem.Models;
+using System.Reflection.Metadata;
+
+namespace HouseManagementSystem.Client.Services.DocumentService
+{
+    public interface IDocumentService
+    {
+        List<DocumentS> Documents { get; set; }
+        Task<DocumentS> GetDocumentAsync(int documentId);
+        Task GetDocumentsAsync();
+        Task DeleteDocumentAsync(int documentId);
+        Task UploadDocumentAsync(MultipartFormDataContent content);
+    }
+}
