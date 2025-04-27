@@ -3,104 +3,108 @@
 @using HouseManagementSystem.Models
 @inject IDocumentService DocumentService
 @inject NavigationManager NavigationManager
+@inject HttpClient Http
 
 <h3>Upload Document</h3>
-@* 
 <InputFile OnChange="HandleFileSelected" />
 <button @onclick="UploadFile" disabled="@(!isFileSelected)">Загрузить</button>
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="6000" Placement="ToastsPlacement.TopRight" />
 
-@if (!string.IsNullOrEmpty(statusMessage))
-{
-    <p>@statusMessage</p>
-}
-
-@if (documents?.Any() == true)
-{ *@
-    <table class="table">
-        <thead>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Имя файла</th>
+            <th>Размер (KB)</th>
+            <th>Тип Файла</th>
+            <th>Создан</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var documentS in documents)
+        {
             <tr>
-                <th>Имя файла</th>
-                <th>Размер (KB)</th>
-                <th>Дата</th>
-                <th>Действия</th>
+                <td>
+                    @documentS.FileName
+                </td>
+                <td> 
+                    @documentS.FileSize
+                </td>
+                <td> 
+                    @documentS.ContentType
+                </td>
+                <td> 
+                    @documentS.CreatedAt
+                </td>
             </tr>
-        </thead>
-        <tbody>
-            @foreach (var documentS in documents)
-            {
-                <tr>
-                    <td>
-                        @documentS.FileName
-                    </td>
-                    <td> 
-                        @documentS.FileSize
-                    </td>
-                    <td> 
-                        @documentS.ContentType
-                    </td>
-                    <td> 
-                        @documentS.CreatedAt
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-@* }
-else
-{
-    <p>No Documents</p>
-} *@
+        }
+    </tbody>
+</table>
 
 @code {
-    // private IBrowserFile selectedFile;
-    // private bool isFileSelected = false;
-    // private string statusMessage = string.Empty;
-     List<DocumentS> documents = new();
+    private IBrowserFile selectedFile;
+    private bool isFileSelected = false;
+    private string statusMessage = string.Empty;
+    List<DocumentS> documents = new();
+    List<ToastMessage> messages = new List<ToastMessage>();
+
+    private void ShowMessage(ToastType toastType) => messages.Add(CreateToastMessage(toastType));
 
     protected override async Task OnInitializedAsync()
+    {
+        await LoadDocuments();
+    }
+
+    private async Task LoadDocuments()
     {
         await DocumentService.GetDocumentsAsync();
         documents = DocumentService.Documents;
     }
 
-    // private async Task LoadDocuments()
-    // {
-    //     var list = await DocumentService.GetDocumentsAsync();
-    //     documents = list.ToList();
-    // }
+    private void HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        selectedFile = e.File;
+        isFileSelected = selectedFile != null;
+    }
 
-    // private void HandleFileSelected(InputFileChangeEventArgs e)
-    // {
-    //     selectedFile = e.File;
-    //     isFileSelected = selectedFile != null;
-    // }
+    private async Task UploadFile()
+    {
+        if (selectedFile == null)
+        {
+            statusMessage = "Нет выбранного файла.";
+            return;
+        }
 
-    // private async Task UploadFile()
-    // {
-    //     if (selectedFile == null) return;
+        try
+        {
 
-    //     var stream = selectedFile.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024); // 10MB limit
-    //     var content = new MultipartFormDataContent();
-    //     content.Add(new StreamContent(stream), "file", selectedFile.Name);
+            // Вызов метода сервиса для загрузки файла
+            await DocumentService.UploadDocumentAsync(selectedFile);
 
-    //     try
-    //     {
-    //         await DocumentService.UploadDocumentAsync(content);
-    //         statusMessage = "File there";
-    //         await LoadDocuments();
-    //     }
-    //     catch
-    //     {
-    //         statusMessage = "Failed to load";
-    //     }
+            ShowMessage(ToastType.Success);
 
-    //     selectedFile = null;
-    //     isFileSelected = false;
-    // }
+            // Перезагрузить список документов
+            await LoadDocuments();
+
+            // Сбросить выбор
+            selectedFile = null;
+            isFileSelected = false;
+        }
+        catch (Exception ex)
+        {
+            ShowMessage(ToastType.Danger);
+        }
+    }
 
     // private async Task DeleteDocument(int id)
     // {
     //     await DocumentService.DeleteDocumentAsync(id);
     //     await LoadDocuments();
     // }
+
+    private ToastMessage CreateToastMessage(ToastType toastType)
+    => new ToastMessage
+        {
+            Type = toastType,
+            Message = toastType == ToastType.Success ? $"File {selectedFile.Name} was uploaded successfuly" : $"Failed to upload file {selectedFile.Name} make sure that you correct size and type of the file "
+        };
 }
