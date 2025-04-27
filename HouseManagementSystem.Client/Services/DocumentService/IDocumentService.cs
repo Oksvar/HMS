@@ -1,4 +1,5 @@
 ﻿using HouseManagementSystem.Models;
+using Microsoft.AspNetCore.Components.Forms;
 using System.Reflection.Metadata;
 
 namespace HouseManagementSystem.Client.Services.DocumentService
@@ -9,6 +10,6 @@ namespace HouseManagementSystem.Client.Services.DocumentService
         Task<DocumentS> GetDocumentAsync(int documentId);
         Task GetDocumentsAsync();
         Task DeleteDocumentAsync(int documentId);
-        Task UploadDocumentAsync(MultipartFormDataContent content);
+        Task UploadDocumentAsync(IBrowserFile file);
     }
 }

@@ -1,5 +1,6 @@
 ﻿using HouseManagementSystem.Client.Pages.Flat;
 using HouseManagementSystem.Models;
+using Microsoft.AspNetCore.Components.Forms;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Reflection.Metadata;
@@ -19,9 +20,17 @@ namespace HouseManagementSystem.Client.Services.DocumentService
 
         public List<DocumentS> Documents { get; set; } = new List<DocumentS>();
 
-        public async Task UploadDocumentAsync(MultipartFormDataContent content)
+        public async Task UploadDocumentAsync(IBrowserFile file)
         {
-            var response = await _httpClient.PostAsync("document", content);
+            var content = new MultipartFormDataContent();
+
+            var streamContent = new StreamContent(file.OpenReadStream(long.MaxValue)); // Без ограничения размера
+            streamContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(file.ContentType);
+
+            // ВАЖНО: имя должно быть "file", чтобы маппинг сработал на бэке
+            content.Add(streamContent, "file", file.Name);
+
+            var response = await _httpClient.PostAsync(configuration["BaseAddress"] + "Document", content);
             response.EnsureSuccessStatusCode();
         }
 
