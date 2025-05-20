@@ -120,12 +120,6 @@ namespace HouseManagementSystem.Endpoint
             services.AddSignalR();
             services.AddControllers();
 
-            //services.AddSingleton<IWebHostEnvironment>(sp => sp.GetRequiredService<IWebHostEnvironment>());
-            //services.Configure<FormOptions>(options =>
-            //{
-            //    options.MultipartBodyLengthLimit = 104857600; // 100 MB
-            //});
-
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "HouseManagementSystem.Endpoint", Version = "v1" });
