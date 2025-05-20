@@ -4,41 +4,69 @@
 @inject IDocumentService DocumentService
 @inject NavigationManager NavigationManager
 @inject HttpClient Http
+@inject IJSRuntime JSRuntime
 
 <h3>Upload Document</h3>
 <InputFile OnChange="HandleFileSelected" />
-<button @onclick="UploadFile" disabled="@(!isFileSelected)">Загрузить</button>
+<button @onclick="UploadFile" disabled="@(!isFileSelected)">Load</button>
 <Toasts class="p-3" Messages="messages" AutoHide="true" Delay="6000" Placement="ToastsPlacement.TopRight" />
 
 <table class="table">
-    <thead>
-        <tr>
-            <th>Имя файла</th>
-            <th>Размер (KB)</th>
-            <th>Тип Файла</th>
-            <th>Создан</th>
-        </tr>
-    </thead>
     <tbody>
         @foreach (var documentS in documents)
         {
             <tr>
                 <td>
-                    @documentS.FileName
-                </td>
-                <td> 
-                    @documentS.FileSize
-                </td>
-                <td> 
-                    @documentS.ContentType
-                </td>
-                <td> 
-                    @documentS.CreatedAt
+                    <button class="btn btn-success btn-sm" @onclick="() => DownloadFile(documentS.DocumentId, documentS.FileName)">
+                        Download (ID: @documentS.DocumentId, Name: @documentS.FileName)
+                    </button>
                 </td>
             </tr>
         }
-    </tbody>
+    </tbody>  
+
 </table>
+
+<Grid TItem="DocumentS"
+Class="table table-hover table-bordered table-striped"
+Data="@documents"
+AllowFiltering="true"
+AllowPaging="true"
+AllowSorting="true"
+AllowSelection="true"
+SelectionMode="GridSelectionMode.Multiple"
+PageSize="10"
+PageSizeSelectorVisible="true"
+PageSizeSelectorItems="@(new int[] { 5,10,20 })"
+Responsive="true"
+SelectedItemsChanged="OnSelectedDocumentsChanged">
+    <GridColumns>
+        <GridColumn TItem="DocumentS" HeaderText="File Name">@context.FileName</GridColumn>
+        <GridColumn TItem="DocumentS" HeaderText="File Size">@context.FileSize</GridColumn>
+        <GridColumn TItem="DocumentS" HeaderText="Uploaded Date">@context.CreatedAt</GridColumn>
+    </GridColumns>
+</Grid>
+<div class="d-flex justify-content-between align-items-start mt-3">
+    <div>
+        <p class="fw-bold">Files to download:</p>
+        @foreach (var files in selectedDocuments)
+        {
+            <div>
+                <span class="text-primary fw-bold">@files.FileName</span>
+                <span> Size: </span>
+                <span class="text-primary fw-bold">@files.FileSize</span> Bytes
+            </div>
+        }
+    </div>
+    @if (selectedDocuments.Any())
+    {
+        <button class="btn btn-primary"
+                @onclick="DownloadSelectedFiles"
+                disabled="@(!selectedDocuments.Any())">
+            Download Selected Files
+        </button>
+    }
+</div>
 
 @code {
     private IBrowserFile selectedFile;
@@ -46,6 +74,15 @@
     private string statusMessage = string.Empty;
     List<DocumentS> documents = new();
     List<ToastMessage> messages = new List<ToastMessage>();
+
+    private List<DocumentS> selectedDocuments = new();
+
+
+	private void OnSelectedDocumentsChanged(IEnumerable<DocumentS> selectedDoc)
+	{
+        selectedDocuments = selectedDoc.ToList();
+		StateHasChanged();
+	}
 
     private void ShowMessage(ToastType toastType) => messages.Add(CreateToastMessage(toastType));
 
@@ -70,28 +107,53 @@
     {
         if (selectedFile == null)
         {
-            statusMessage = "Нет выбранного файла.";
+            statusMessage = "There is no selected file.";
             return;
         }
 
         try
         {
 
-            // Вызов метода сервиса для загрузки файла
+            
             await DocumentService.UploadDocumentAsync(selectedFile);
 
             ShowMessage(ToastType.Success);
 
-            // Перезагрузить список документов
             await LoadDocuments();
 
-            // Сбросить выбор
+            // Reset the selection
             selectedFile = null;
             isFileSelected = false;
         }
         catch (Exception ex)
         {
             ShowMessage(ToastType.Danger);
+        }
+    }
+
+    private async Task DownloadFile(int documentId, string fileName)
+    {
+        try
+        {
+            var response = await DocumentService.DownloadFile(documentId, fileName);
+            var fileBytes = await response.Content.ReadAsByteArrayAsync();
+            var contentType = response.Content.Headers.ContentType?.ToString() ?? "application/octet-stream";
+            var fileBase64 = Convert.ToBase64String(fileBytes);
+
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, fileBase64, contentType);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error when downloading a file: {ex.Message}");
+        }
+    }
+
+    private async Task DownloadSelectedFiles()
+    {
+        foreach (var doc in selectedDocuments)
+        {
+            await DownloadFile(doc.DocumentId, doc.FileName);
+            await Task.Delay(500);
         }
     }
 
@@ -105,6 +167,6 @@
     => new ToastMessage
         {
             Type = toastType,
-            Message = toastType == ToastType.Success ? $"File {selectedFile.Name} was uploaded successfuly" : $"Failed to upload file {selectedFile.Name} make sure that you correct size and type of the file "
+            Message = toastType == ToastType.Success ? $"File '{selectedFile.Name}' was uploaded successfuly" : $"Failed to upload file '{selectedFile.Name}' make sure that you upload correct size and type of the file "
         };
 }
