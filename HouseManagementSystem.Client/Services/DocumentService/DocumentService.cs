@@ -1,9 +1,11 @@
 ﻿using HouseManagementSystem.Client.Pages.Flat;
 using HouseManagementSystem.Models;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Reflection.Metadata;
+using static System.Net.WebRequestMethods;
 
 namespace HouseManagementSystem.Client.Services.DocumentService
 {
@@ -24,10 +26,10 @@ namespace HouseManagementSystem.Client.Services.DocumentService
         {
             var content = new MultipartFormDataContent();
 
-            var streamContent = new StreamContent(file.OpenReadStream(long.MaxValue)); // Без ограничения размера
+            var streamContent = new StreamContent(file.OpenReadStream(long.MaxValue));
             streamContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(file.ContentType);
 
-            // ВАЖНО: имя должно быть "file", чтобы маппинг сработал на бэке
+            //This is mapping with the backend do not change name "file"
             content.Add(streamContent, "file", file.Name);
 
             var response = await _httpClient.PostAsync(configuration["BaseAddress"] + "Document", content);
@@ -58,6 +60,21 @@ namespace HouseManagementSystem.Client.Services.DocumentService
         {
             var response = await _httpClient.DeleteAsync($"document/{documentId}");
             response.EnsureSuccessStatusCode();
+        }
+
+        public async Task<HttpResponseMessage> DownloadFile(int documentId, string fileName)
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync(configuration["BaseAddress"] + $"Document/download/{documentId}");
+                response.EnsureSuccessStatusCode();
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Ошибка при скачивании файла: {ex.Message}", ex);
+            }
         }
     }
 }

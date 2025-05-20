@@ -11,5 +11,6 @@ namespace HouseManagementSystem.Client.Services.DocumentService
         Task GetDocumentsAsync();
         Task DeleteDocumentAsync(int documentId);
         Task UploadDocumentAsync(IBrowserFile file);
+        Task<HttpResponseMessage> DownloadFile(int documentId, string fileName);
     }
 }
