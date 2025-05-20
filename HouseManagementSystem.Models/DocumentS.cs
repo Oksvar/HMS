@@ -19,6 +19,8 @@ namespace HouseManagementSystem.Models
         [MaxLength(100)]
         public string FileName { get; set; }
 
+       // public string StoredfileName { get; set; }
+
         [MaxLength(100)]
         public string ContentType { get; set; }
 
