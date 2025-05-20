@@ -4,6 +4,7 @@ using HouseManagementSystem.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using System.Reflection.Metadata;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace HouseManagementSystem.Endpoint.Controllers
@@ -55,38 +56,36 @@ namespace HouseManagementSystem.Endpoint.Controllers
             if (file == null || file.Length == 0)
                 return BadRequest("No file uploaded.");
 
-            var allowedExtensions = new[] { ".pdf", ".docx", ".png", ".jpg", ".jpeg" };
-            var fileExtension = Path.GetExtension(file.FileName).ToLower();
+            var allowedExtensions = new[] { ".pdf", ".docx", ".png", ".jpg", ".jpeg" };      
 
-            if (!allowedExtensions.Contains(fileExtension))
-            {
-                return BadRequest("File type not allowed. Allowed types: .pdf, .docx, .png, .jpg, .jpeg");
-            }
-
-            // File size control
-            /*
             const long maxFileSize = 5 * 1024 * 1024; // 5 MB
             if (file.Length > maxFileSize)
             {
                 return BadRequest("File size exceeds the 5MB limit.");
             }
-            */
 
             var originalFileName = Path.GetFileName(file.FileName);
+            var safeOriginalName = Regex.Replace(originalFileName, @"[^a-zA-Z0-9_\.-]", "_");
+            var fileExtension = Path.GetExtension(safeOriginalName).ToLowerInvariant();
+
+            if (!allowedExtensions.Contains(fileExtension))
+            {
+                return BadRequest("File type not allowed. Allowed types: .pdf, .docx, .png, .jpg, .jpeg");
+            }
+            var storedFileName = Guid.NewGuid() + fileExtension;
+
+            using var memoryStream = new MemoryStream();
+            file.CopyTo(memoryStream);
 
             var document = new DocumentS
             {
-                FileName = originalFileName,
+                FileName = safeOriginalName,
+                //StoredfileName = storedFileName,
                 ContentType = file.ContentType,
                 FileSize = file.Length,
-                CreatedAt = DateTime.Now
-            };
-
-            using (var memoryStream = new MemoryStream())
-            {
-                file.CopyTo(memoryStream);
-                document.Data = memoryStream.ToArray();
-            }
+                CreatedAt = DateTime.Now,
+                Data = memoryStream.ToArray()
+            };   
 
             _documentLogic.addDocument(document);
 
