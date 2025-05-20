@@ -11,22 +11,6 @@
 <button @onclick="UploadFile" disabled="@(!isFileSelected)">Load</button>
 <Toasts class="p-3" Messages="messages" AutoHide="true" Delay="6000" Placement="ToastsPlacement.TopRight" />
 
-<table class="table">
-    <tbody>
-        @foreach (var documentS in documents)
-        {//
-            <tr>
-                <td>
-                    <button class="btn btn-success btn-sm" @onclick="() => DownloadFile(documentS.DocumentId, documentS.FileName)">
-                        Download (ID: @documentS.DocumentId, Name: @documentS.FileName)
-                    </button>
-                </td>
-            </tr>
-        }
-    </tbody>  
-
-</table>
-
 <Grid TItem="DocumentS"
 Class="table table-hover table-bordered table-striped"
 Data="@documents"
