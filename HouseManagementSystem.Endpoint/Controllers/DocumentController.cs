@@ -1,8 +1,10 @@
 ﻿using HouseManagementSystem.Endpoint.Services;
 using HouseManagementSystem.Logic.DocumentFolder;
 using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
 using System.Reflection.Metadata;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -56,7 +58,7 @@ namespace HouseManagementSystem.Endpoint.Controllers
             if (file == null || file.Length == 0)
                 return BadRequest("No file uploaded.");
 
-            var allowedExtensions = new[] { ".pdf", ".docx", ".png", ".jpg", ".jpeg" };      
+            var allowedExtensions = new[] { ".pdf", ".docx", ".png", ".jpg", ".jpeg" };
 
             const long maxFileSize = 5 * 1024 * 1024; // 5 MB
             if (file.Length > maxFileSize)
@@ -85,7 +87,7 @@ namespace HouseManagementSystem.Endpoint.Controllers
                 FileSize = file.Length,
                 CreatedAt = DateTime.Now,
                 Data = memoryStream.ToArray()
-            };   
+            };
 
             _documentLogic.addDocument(document);
 
@@ -100,6 +102,26 @@ namespace HouseManagementSystem.Endpoint.Controllers
             _documentLogic.deleteDocument(id);
             _hubContext.Clients.All.SendAsync("UpdateDocument");
             return NoContent();
+        }
+
+        [HttpPost("{houseid}/documents/{documentid}")]
+        public void addDocumentToHouse(int houseid, int documentid)
+        {
+            _documentLogic.addHouseToDocument(houseid, documentid);
+            _hubContext.Clients.All.SendAsync("DocumentAddedToHouse", houseid, documentid);
+        }
+
+        [HttpGet("{houseId}/documents")]
+        public IList<DocumentS> GetDocumentsByHouseId(int houseId)
+        {
+            return _documentLogic.getHousesByDocumentId(houseId);
+        }
+
+        [HttpGet("documents-with-houses")]
+        public ActionResult<List<HouseAndDocumentsDTO>> GetDocumentsWithHouses()
+        {
+            var result = _documentLogic.GetDocumentsWithHousesAsync();
+            return Ok(result);
         }
     }
 }
