@@ -1,4 +1,5 @@
 ﻿using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,5 +15,8 @@ namespace HouseManagementSystem.Logic.DocumentFolder
         void deleteDocument(int id);
         DocumentS getDocumentById(int id);
         IList<DocumentS> getDocuments();
+        void addHouseToDocument(int houseid, int documentid);
+        IList<DocumentS> getHousesByDocumentId(int documentid);
+        IList<HouseAndDocumentsDTO> GetDocumentsWithHousesAsync();
     }
 }
