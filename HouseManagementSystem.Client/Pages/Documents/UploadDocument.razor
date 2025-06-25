@@ -1,14 +1,13 @@
 ﻿@page "/upload-document"
 @using HouseManagementSystem.Client.Services.DocumentService
 @using HouseManagementSystem.Models
+@using HouseManagementSystem.Models.DTO
 @inject IDocumentService DocumentService
 @inject NavigationManager NavigationManager
 @inject HttpClient Http
 @inject IJSRuntime JSRuntime
 
-<h3>Upload Document</h3>
-<InputFile OnChange="HandleFileSelected" />
-<button @onclick="UploadFile" disabled="@(!isFileSelected)">Load</button>
+<Button Color="ButtonColor.Primary" @onclick="OpenAssignModal">Upload File</Button>
 <Toasts class="p-3" Messages="messages" AutoHide="true" Delay="6000" Placement="ToastsPlacement.TopRight" />
 
 <Grid TItem="DocumentS"
@@ -19,14 +18,14 @@ AllowPaging="true"
 AllowSorting="true"
 AllowSelection="true"
 SelectionMode="GridSelectionMode.Multiple"
-PageSize="10"
 PageSizeSelectorVisible="true"
 PageSizeSelectorItems="@(new int[] { 5,10,20 })"
 Responsive="true"
 SelectedItemsChanged="OnSelectedDocumentsChanged">
     <GridColumns>
         <GridColumn TItem="DocumentS" HeaderText="File Name">@context.FileName</GridColumn>
-        <GridColumn TItem="DocumentS" HeaderText="File Size">@context.FileSize</GridColumn>
+        <GridColumn TItem="DocumentS" HeaderText="File Size">@FormatFileSize(context.FileSize)</GridColumn>
+        <GridColumn TItem="DocumentS" HeaderText="Content Type">@context.ContentType</GridColumn>
         <GridColumn TItem="DocumentS" HeaderText="Uploaded Date">@context.CreatedAt</GridColumn>
     </GridColumns>
 </Grid>
@@ -52,33 +51,110 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
     }
 </div>
 
+<Accordion>
+    <AccordionItem>
+        <TitleTemplate>
+            <Icon Name="IconName.HouseFill" Class="me-1" /> Documents and Related Houses
+        </TitleTemplate>
+        <Content>     
+            <Grid TItem="HouseAndDocumentsDTO"
+                  Class="table table-hover table-bordered table-striped"
+                  Data="@documentsAndHouses"
+                  AllowFiltering="true"
+                  AllowPaging="true"
+                  AllowSorting="true"
+                  AllowSelection="true"
+                  SelectionMode="GridSelectionMode.Multiple"
+                  PageSizeSelectorVisible="true"
+                  PageSizeSelectorItems="@(new int[] { 5,10,20 })"
+                  Responsive="true">
+                <GridColumns>
+                    <GridColumn TItem="HouseAndDocumentsDTO" HeaderText="File Name">
+                        @context.document.FileName
+                    </GridColumn>
+                    <GridColumn TItem="HouseAndDocumentsDTO" HeaderText="File Size">
+                        @FormatFileSize(context.document.FileSize)
+                    </GridColumn>
+                    <GridColumn TItem="HouseAndDocumentsDTO" HeaderText="Content Type">
+                        @context.document.ContentType
+                    </GridColumn>
+                    <GridColumn TItem="HouseAndDocumentsDTO" HeaderText="Uploaded Date">
+                        @context.document.CreatedAt
+                    </GridColumn>
+                    <GridColumn TItem="HouseAndDocumentsDTO" HeaderText="Houses">
+                        @{
+                            foreach (var house in context.houses)
+                            {
+                                <div>@house.Address</div>
+                            }
+                        }
+                    </GridColumn>
+                </GridColumns>
+            </Grid>
+        </Content>
+    </AccordionItem>
+</Accordion>
+
+
+<Modal @ref="UploadFileModal" title="Upload Document" Size="ModalSize.Large">
+    <BodyTemplate>
+        <h3>Upload Document</h3>
+        <InputFile OnChange="HandleFileSelected" />
+        <button @onclick="UploadFile" disabled="@(!isFileSelected)">Load</button>
+    </BodyTemplate>
+</Modal>
+
 @code {
+    [Parameter]
+    public int? Id { get; set; }
+
     private IBrowserFile selectedFile;
     private bool isFileSelected = false;
+    private Modal UploadFileModal = default;
+
+    Dictionary<int, IList<DocumentS>> documentHouse = new Dictionary<int, IList<DocumentS>>();
+
+
+    public DocumentS document { get; set; } = new DocumentS();
+
     private string statusMessage = string.Empty;
     List<DocumentS> documents = new();
+    List<HouseAndDocumentsDTO> documentsAndHouses = new();
     List<ToastMessage> messages = new List<ToastMessage>();
 
     private List<DocumentS> selectedDocuments = new();
 
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            await GetDocumentsByHouseId(document.DocumentId);
+        }
+    }
 
-	private void OnSelectedDocumentsChanged(IEnumerable<DocumentS> selectedDoc)
-	{
+    private void OnSelectedDocumentsChanged(IEnumerable<DocumentS> selectedDoc)
+    {
         selectedDocuments = selectedDoc.ToList();
-		StateHasChanged();
-	}
+        StateHasChanged();
+    }
 
     private void ShowMessage(ToastType toastType) => messages.Add(CreateToastMessage(toastType));
 
     protected override async Task OnInitializedAsync()
     {
         await LoadDocuments();
+		await LoadDocumentsAndHouses();
     }
 
     private async Task LoadDocuments()
     {
         await DocumentService.GetDocumentsAsync();
         documents = DocumentService.Documents;
+    }
+
+    private async Task LoadDocumentsAndHouses()
+    {
+        documentsAndHouses = (await DocumentService.GetDocumentsWithHouses()).ToList();
     }
 
     private void HandleFileSelected(InputFileChangeEventArgs e)
@@ -96,16 +172,13 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
         }
 
         try
-        {
-
-            
+        {          
             await DocumentService.UploadDocumentAsync(selectedFile);
 
             ShowMessage(ToastType.Success);
 
             await LoadDocuments();
 
-            // Reset the selection
             selectedFile = null;
             isFileSelected = false;
         }
@@ -147,10 +220,40 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
     //     await LoadDocuments();
     // }
 
+    private string FormatFileSize(long fileSize)
+    {
+        if (fileSize < 1024)
+            return $"{fileSize} Bytes";
+        else if (fileSize < 1048576)
+            return $"{fileSize / 1024} KB";
+        else if (fileSize < 1073741824)
+            return $"{fileSize / 1048576} MB";
+        else
+            return $"{fileSize / 1073741824} GB";
+    }
+
+    async Task OpenAssignModal()
+    {
+        await UploadFileModal.ShowAsync();
+    }
+    #region Toasts 
     private ToastMessage CreateToastMessage(ToastType toastType)
     => new ToastMessage
         {
             Type = toastType,
             Message = toastType == ToastType.Success ? $"File '{selectedFile.Name}' was uploaded successfuly" : $"Failed to upload file '{selectedFile.Name}' make sure that you upload correct size and type of the file "
         };
+    #endregion
+
+    #region GetMethods
+    async Task GetDocumentsByHouseId(int documentId)
+    {
+        var houseList = await DocumentService.getHousesByDocumentID(documentId);
+        if (houseList != null)
+        {
+            documentHouse[documentId] = houseList;
+			StateHasChanged();
+        }
+    }
+    #endregion
 }
