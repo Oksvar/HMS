@@ -1,4 +1,5 @@
 ﻿using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Components.Forms;
 using System.Reflection.Metadata;
 
@@ -12,5 +13,7 @@ namespace HouseManagementSystem.Client.Services.DocumentService
         Task DeleteDocumentAsync(int documentId);
         Task UploadDocumentAsync(IBrowserFile file);
         Task<HttpResponseMessage> DownloadFile(int documentId, string fileName);
+        Task<IList<DocumentS>> getHousesByDocumentID(int documentId);
+        Task <IList<HouseAndDocumentsDTO>> GetDocumentsWithHouses();
     }
 }

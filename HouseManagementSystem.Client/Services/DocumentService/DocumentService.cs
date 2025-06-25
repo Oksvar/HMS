@@ -1,5 +1,6 @@
 ﻿using HouseManagementSystem.Client.Pages.Flat;
 using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
 using System.Net.Http;
@@ -75,6 +76,20 @@ namespace HouseManagementSystem.Client.Services.DocumentService
             {
                 throw new Exception($"Ошибка при скачивании файла: {ex.Message}", ex);
             }
+        }
+
+        public async Task<IList<DocumentS>> getHousesByDocumentID(int documentId)
+        {
+            var result = await _httpClient.GetFromJsonAsync<IList<DocumentS>>(configuration["BaseAddress"] + "document/" + documentId + "/houses");
+            if (result != null)
+                return result;
+            throw new Exception("No houses found for the given document ID.");
+        }
+
+        public async Task<IList<HouseAndDocumentsDTO>> GetDocumentsWithHouses()
+        {
+            var result = await _httpClient.GetFromJsonAsync<List<HouseAndDocumentsDTO>>(configuration["BaseAddress"] + "Document/documents-with-houses");
+            return result ?? new List<HouseAndDocumentsDTO>();
         }
     }
 }
