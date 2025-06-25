@@ -23,6 +23,7 @@ using HouseManagementSystem.Repository.EquipmentFolder;
 using HouseManagementSystem.Repository.FlatFolder;
 using HouseManagementSystem.Repository.FlatTenantFolder;
 using HouseManagementSystem.Repository.FloorFolder;
+using HouseManagementSystem.Repository.HouseDocuments;
 using HouseManagementSystem.Repository.HouseFolder;
 using HouseManagementSystem.Repository.HouseKeeperFolder;
 using HouseManagementSystem.Repository.HouseRepresentativeFolder;
@@ -115,6 +116,7 @@ namespace HouseManagementSystem.Endpoint
             services.AddTransient<IMaintenanceContactQualificationRepository, MaintenanceContactQualificationRepository>();
             services.AddTransient<IProblemTypeQualificationRepository, ProblemTypeQualificationRepository>();
             services.AddTransient<IProblemTypeRequiredInformationTypeRepository, ProblemTypeRequiredInformationTypeRepository>();
+            services.AddTransient<IHouseDocumentsRepository, HouseDocumentsRepository>();
             #endregion
 
             services.AddSignalR();
