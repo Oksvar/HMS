@@ -104,11 +104,18 @@ namespace HouseManagementSystem.Endpoint.Controllers
             return NoContent();
         }
 
-        [HttpPost("{houseid}/documents/{documentid}")]
+        [HttpPost("{documentid}/houses/{houseid}")]
         public void addDocumentToHouse(int houseid, int documentid)
         {
             _documentLogic.addHouseToDocument(houseid, documentid);
             _hubContext.Clients.All.SendAsync("DocumentAddedToHouse", houseid, documentid);
+        }
+
+        [HttpPost("{documentid}/flats/{flatid}")]
+        public void addDocumentToFlat(int flatid, int documentid)
+        {
+            _documentLogic.addDocumentToFlat(flatid, documentid);
+            _hubContext.Clients.All.SendAsync("DocumentAddedToFlat", flatid, documentid);
         }
 
         [HttpGet("{houseId}/documents")]
@@ -118,9 +125,9 @@ namespace HouseManagementSystem.Endpoint.Controllers
         }
 
         [HttpGet("documents-with-houses")]
-        public ActionResult<List<HouseAndDocumentsDTO>> GetDocumentsWithHouses()
+        public ActionResult<List<HouseDocumentsFlatsDTO>> GetDocumentsWithHouses()
         {
-            var result = _documentLogic.GetDocumentsWithHousesAsync();
+            var result = _documentLogic.GetDocumentsWithHousesAndFlatsAsync();
             return Ok(result);
         }
     }
