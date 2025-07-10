@@ -20,6 +20,7 @@ using HouseManagementSystem.Logic.TenantFolder;
 using HouseManagementSystem.Models;
 using HouseManagementSystem.Repository.DocumentFOlder;
 using HouseManagementSystem.Repository.EquipmentFolder;
+using HouseManagementSystem.Repository.FlatDocumentFolder;
 using HouseManagementSystem.Repository.FlatFolder;
 using HouseManagementSystem.Repository.FlatTenantFolder;
 using HouseManagementSystem.Repository.FloorFolder;
@@ -117,6 +118,7 @@ namespace HouseManagementSystem.Endpoint
             services.AddTransient<IProblemTypeQualificationRepository, ProblemTypeQualificationRepository>();
             services.AddTransient<IProblemTypeRequiredInformationTypeRepository, ProblemTypeRequiredInformationTypeRepository>();
             services.AddTransient<IHouseDocumentsRepository, HouseDocumentsRepository>();
+            services.AddTransient<IFlatDocumentRepository, FlatDocumentRepository>();
             #endregion
 
             services.AddSignalR();
