@@ -1,6 +1,7 @@
 ﻿using HouseManagementSystem.Models;
 using HouseManagementSystem.Models.DTO;
 using HouseManagementSystem.Repository.DocumentFOlder;
+using HouseManagementSystem.Repository.FlatDocumentFolder;
 using HouseManagementSystem.Repository.HouseDocuments;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -16,16 +17,24 @@ namespace HouseManagementSystem.Logic.DocumentFolder
     {
         IDocumentRepository documentRepository;
         IHouseDocumentsRepository houseDocumentsRepository;
+        IFlatDocumentRepository flatDocumentRepository;
 
-        public DocumentLogic(IDocumentRepository documentRepository, IHouseDocumentsRepository houseDocumentsRepository)
+        public DocumentLogic(IDocumentRepository documentRepository, IHouseDocumentsRepository houseDocumentsRepository, IFlatDocumentRepository flatDocumentRepository)
         {
             this.documentRepository = documentRepository;
             this.houseDocumentsRepository = houseDocumentsRepository;
+            this.flatDocumentRepository = flatDocumentRepository;
         }
 
         public void addDocument(DocumentS document)
         {
             documentRepository.addDocument(document);
+        }
+
+        public void addDocumentToFlat(int flatid, int documenttid)
+        {
+            FlatDocument flatDocument = new FlatDocument() { FlatId = flatid, DocumentId = documenttid };
+            flatDocumentRepository.addFlatDocument(flatDocument);
         }
 
         public void addHouseToDocument(int houseid, int documentid)
@@ -44,23 +53,26 @@ namespace HouseManagementSystem.Logic.DocumentFolder
             return documentRepository.GetOne(id);
         }
 
-        public IList<DocumentS> getDocuments()
+        public List<DocumentS> getDocuments()
         {
             return documentRepository.GetAll().ToList();
         }
 
-        public IList<HouseAndDocumentsDTO> GetDocumentsWithHousesAsync()
+        public List<HouseDocumentsFlatsDTO> GetDocumentsWithHousesAndFlatsAsync()
         {
             return documentRepository.GetAll()
-        .Select(d => new HouseAndDocumentsDTO
+        .Select(d => new HouseDocumentsFlatsDTO
         {
             document = d,
-            houses = d.HouseDocuments.Select(hd => hd.House).ToList()
-        })
-        .ToList();
+            houses = d.HouseDocuments.Select(hd => hd.House).ToList(),
+
+            flat = d.FlatDocuments
+                      .Select(fd => fd.Flat)
+                      .ToList()
+        }).ToList();
         }
 
-        public IList<DocumentS> getHousesByDocumentId(int id)
+        public List<DocumentS> getHousesByDocumentId(int id)
         {
             return houseDocumentsRepository.GetAll()
                  .Where(hd => hd.HouseId == id)
