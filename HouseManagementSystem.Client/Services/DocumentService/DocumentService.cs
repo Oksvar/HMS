@@ -86,10 +86,10 @@ namespace HouseManagementSystem.Client.Services.DocumentService
             throw new Exception("No houses found for the given document ID.");
         }
 
-        public async Task<IList<HouseAndDocumentsDTO>> GetDocumentsWithHouses()
+        public async Task<IList<HouseDocumentsFlatsDTO>> GetDocumentsWithHouses()
         {
-            var result = await _httpClient.GetFromJsonAsync<List<HouseAndDocumentsDTO>>(configuration["BaseAddress"] + "Document/documents-with-houses");
-            return result ?? new List<HouseAndDocumentsDTO>();
+            var result = await _httpClient.GetFromJsonAsync<List<HouseDocumentsFlatsDTO>>(configuration["BaseAddress"] + "Document/documents-with-houses");
+            return result ?? new List<HouseDocumentsFlatsDTO>();
         }
     }
 }
