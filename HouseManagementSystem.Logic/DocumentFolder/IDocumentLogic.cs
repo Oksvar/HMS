@@ -14,9 +14,10 @@ namespace HouseManagementSystem.Logic.DocumentFolder
         void addDocument(DocumentS document);
         void deleteDocument(int id);
         DocumentS getDocumentById(int id);
-        IList<DocumentS> getDocuments();
+        List<DocumentS> getDocuments();
         void addHouseToDocument(int houseid, int documentid);
-        IList<DocumentS> getHousesByDocumentId(int documentid);
-        IList<HouseAndDocumentsDTO> GetDocumentsWithHousesAsync();
+        void addDocumentToFlat(int flatid, int documenttid);
+        List<DocumentS> getHousesByDocumentId(int documentid);
+        List<HouseDocumentsFlatsDTO> GetDocumentsWithHousesAndFlatsAsync();
     }
 }
