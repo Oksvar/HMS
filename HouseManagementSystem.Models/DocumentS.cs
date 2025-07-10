@@ -32,5 +32,8 @@ namespace HouseManagementSystem.Models
 
         [JsonIgnore, NotMapped]
         public virtual ICollection<HouseDocument>? HouseDocuments { get; set; }
+
+        [JsonIgnore, NotMapped]
+        public virtual ICollection<FlatDocument>? FlatDocuments { get; set; }
     }
 }

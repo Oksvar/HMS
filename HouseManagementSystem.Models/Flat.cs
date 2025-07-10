@@ -36,6 +36,9 @@ namespace HouseManagementSystem.Models
         [JsonIgnore, NotMapped]
         public virtual ICollection<FlatTenant>? FlatTenants { get; set; }
 
+        [JsonIgnore, NotMapped]
+        public virtual ICollection<FlatDocument>? FlatDocuments { get; set; }
+
         //[JsonIgnore, NotMapped]
         //public virtual Tenant Owner { get; set; }
     }
