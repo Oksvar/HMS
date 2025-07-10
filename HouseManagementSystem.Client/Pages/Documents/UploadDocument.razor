@@ -1,11 +1,15 @@
 ﻿@page "/upload-document"
 @using HouseManagementSystem.Client.Services.DocumentService
+@using HouseManagementSystem.Client.Services.FlatService
+@using HouseManagementSystem.Client.Services.HouseService
 @using HouseManagementSystem.Models
 @using HouseManagementSystem.Models.DTO
 @inject IDocumentService DocumentService
 @inject NavigationManager NavigationManager
 @inject HttpClient Http
 @inject IJSRuntime JSRuntime
+@inject IHouseService houseService;
+@inject IFlatService flatService;
 
 <Button Color="ButtonColor.Primary" @onclick="OpenAssignModal">Upload File</Button>
 <Toasts class="p-3" Messages="messages" AutoHide="true" Delay="6000" Placement="ToastsPlacement.TopRight" />
@@ -57,7 +61,7 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
             <Icon Name="IconName.HouseFill" Class="me-1" /> Documents and Related Houses
         </TitleTemplate>
         <Content>     
-            <Grid TItem="HouseAndDocumentsDTO"
+            <Grid TItem="HouseDocumentsFlatsDTO"
                   Class="table table-hover table-bordered table-striped"
                   Data="@documentsAndHouses"
                   AllowFiltering="true"
@@ -69,23 +73,31 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
                   PageSizeSelectorItems="@(new int[] { 5,10,20 })"
                   Responsive="true">
                 <GridColumns>
-                    <GridColumn TItem="HouseAndDocumentsDTO" HeaderText="File Name">
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="File Name">
                         @context.document.FileName
                     </GridColumn>
-                    <GridColumn TItem="HouseAndDocumentsDTO" HeaderText="File Size">
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="File Size">
                         @FormatFileSize(context.document.FileSize)
                     </GridColumn>
-                    <GridColumn TItem="HouseAndDocumentsDTO" HeaderText="Content Type">
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Content Type">
                         @context.document.ContentType
                     </GridColumn>
-                    <GridColumn TItem="HouseAndDocumentsDTO" HeaderText="Uploaded Date">
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Uploaded Date">
                         @context.document.CreatedAt
                     </GridColumn>
-                    <GridColumn TItem="HouseAndDocumentsDTO" HeaderText="Houses">
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Houses">
                         @{
                             foreach (var house in context.houses)
                             {
                                 <div>@house.Address</div>
+                            }
+                        }
+                    </GridColumn>
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Flats">
+                        @{
+                            foreach (var house in context.flat)
+                            {
+                                <div>@house.FlatNo</div>
                             }
                         }
                     </GridColumn>
@@ -98,37 +110,133 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
 
 <Modal @ref="UploadFileModal" title="Upload Document" Size="ModalSize.Large">
     <BodyTemplate>
-        <h3>Upload Document</h3>
-        <InputFile OnChange="HandleFileSelected" />
-        <button @onclick="UploadFile" disabled="@(!isFileSelected)">Load</button>
+        <div class="p-3">
+            <h4 class="fw-bold mb-3">Upload New Document</h4>
+
+            <!-- File Upload Section -->
+            <div class="mb-4">
+                <label class="form-label">Select File</label>
+                <InputFile OnChange="HandleFileSelected" class="form-control" />
+            </div>
+
+            <!-- Association Section -->
+            <div class="mb-3">
+                <label class="form-label">Associate Document</label>
+                <p class="text-muted">Do you want to associate this document with a house or apartment?</p>
+                <Button Type="ButtonType.Button" Color="ButtonColor.Primary" @onclick="ShowAssignHouse">
+                    <Icon Name="IconName.Link" class="me-1" /> Assign
+                </Button>
+            </div>
+
+            <!-- Collapsible Panel -->
+            <Collapse @ref="collapse1" class="mt-3">
+                 <Card class="border shadow-sm rounded">
+                    <CardBody>
+                        <Grid TItem="House"
+                              Class="table table-hover border-top"
+                              Data="@houses"
+                              AllowSelection="true"
+                              AllowDetailView="true"
+                              SelectionMode="GridSelectionMode.Multiple">
+                            <GridColumns>
+                                <GridColumn TItem="House" HeaderText="House Id" PropertyName="HouseId">
+									@context.HouseId
+                                </GridColumn>
+                                <GridColumn TItem="House" HeaderText="Address" PropertyName="Address">
+                                    @context.Address
+                                </GridColumn>
+                                <GridColumn TItem="House" HeaderText="HRSZ" PropertyName="HRSZ">
+									@context.HRSZ
+                                </GridColumn>
+                            </GridColumns>
+
+                            <GridDetailView TItem="House" Context="house">
+                                @if (house.Flats == null)
+                                {
+                                    <div>Loading flats...</div>
+                                    @LoadFlatsForHouse(house)
+                                }
+                                else if (house.Flats.Count == 0)
+                                {
+                                    <div>No flats for this house.</div>
+                                }
+                                else
+                                {
+                                    <Grid TItem="Flat"
+                                          Data="@house.Flats"
+                                          Class="table table-hover border-top"
+                                          AllowSelection="true"
+                                          SelectionMode="GridSelectionMode.Multiple">
+                                        <GridColumns>
+                                            <GridColumn TItem="Flat" HeaderText="Id">@context.FlatId</GridColumn>
+                                            <GridColumn TItem="Flat" HeaderText="Flat No">@context.FlatNo</GridColumn>
+                                            <GridColumn TItem="Flat" HeaderText="Size">@context.Size</GridColumn>
+                                        </GridColumns>
+                                    </Grid>
+                                }
+                            </GridDetailView>         
+                        </Grid>
+                    </CardBody>
+                </Card>
+            </Collapse>
+            <div style="height: 60px;"></div>
+            <div style="position: absolute;bottom: 16px;right: 16px;">
+                <Button Color="ButtonColor.Success" @onclick="UploadFile" disabled="@(!isFileSelected)">
+                    <Icon Name="IconName.CloudUpload" class="me-1" /> Upload
+                </Button>
+            </div>
+        </div>
     </BodyTemplate>
 </Modal>
+
+
+
+
 
 @code {
     [Parameter]
     public int? Id { get; set; }
 
+
+    Collapse collapse1 = default!;
     private IBrowserFile selectedFile;
     private bool isFileSelected = false;
     private Modal UploadFileModal = default;
 
     Dictionary<int, IList<DocumentS>> documentHouse = new Dictionary<int, IList<DocumentS>>();
 
-
+    public House house { get; set; } = new House();
     public DocumentS document { get; set; } = new DocumentS();
 
     private string statusMessage = string.Empty;
     List<DocumentS> documents = new();
-    List<HouseAndDocumentsDTO> documentsAndHouses = new();
+    List<House> houses = new();
+    List<Flat> flats = new();
+    List<HouseDocumentsFlatsDTO> documentsAndHouses = new();
     List<ToastMessage> messages = new List<ToastMessage>();
 
     private List<DocumentS> selectedDocuments = new();
+
+    private async Task ShowAssignHouse() => await collapse1.ShowAsync();
 
     protected override async Task OnParametersSetAsync()
     {
         if (Id != null)
         {
             await GetDocumentsByHouseId(document.DocumentId);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDocuments();
+        await LoadDocumentsAndHouses();
+        await LoadHouses();
+
+        if (Id != null)
+        {
+            house = await houseService.GetOneHouse((int)Id);
+            
         }
     }
 
@@ -140,17 +248,38 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
 
     private void ShowMessage(ToastType toastType) => messages.Add(CreateToastMessage(toastType));
 
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadDocuments();
-		await LoadDocumentsAndHouses();
-    }
 
     private async Task LoadDocuments()
     {
         await DocumentService.GetDocumentsAsync();
         documents = DocumentService.Documents;
     }
+
+    private async Task LoadHouses()
+    {
+        await houseService.GetHouses();
+        houses = houseService.Houses;
+    }
+
+    private RenderFragment LoadFlatsForHouse(House house) => builder =>
+    {
+        _ = LoadFlatsAsync(house);
+    };
+
+    private async Task LoadFlatsAsync(House house)
+    {
+        house.Flats = await houseService.getFlatsByHouseId(house.HouseId);
+        StateHasChanged(); 
+    }
+
+
+    // private async Task OnHouseSelected(House selectedHouse)
+    // {
+    //     if (selectedHouse is not null)
+    //     {
+    //         await LoadFlatsAssosiatedWithTheHouse(selectedHouse.HouseId);
+    //     }
+    // }
 
     private async Task LoadDocumentsAndHouses()
     {
@@ -181,6 +310,8 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
 
             selectedFile = null;
             isFileSelected = false;
+
+            await UploadFileModal.HideAsync();
         }
         catch (Exception ex)
         {
