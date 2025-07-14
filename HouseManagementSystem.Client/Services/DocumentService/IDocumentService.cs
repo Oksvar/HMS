@@ -11,9 +11,11 @@ namespace HouseManagementSystem.Client.Services.DocumentService
         Task<DocumentS> GetDocumentAsync(int documentId);
         Task GetDocumentsAsync();
         Task DeleteDocumentAsync(int documentId);
-        Task UploadDocumentAsync(IBrowserFile file);
+        Task<int> UploadDocumentAsync(IBrowserFile file);
         Task<HttpResponseMessage> DownloadFile(int documentId, string fileName);
         Task<IList<DocumentS>> getHousesByDocumentID(int documentId);
         Task <IList<HouseDocumentsFlatsDTO>> GetDocumentsWithHouses();
+        Task<bool> addHouseToDocument(int documentId, int houseId);
+        Task<bool> addFlatToDocument(int documentId, int flatid);
     }
 }
