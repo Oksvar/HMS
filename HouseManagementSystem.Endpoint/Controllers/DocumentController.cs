@@ -91,7 +91,8 @@ namespace HouseManagementSystem.Endpoint.Controllers
 
             _documentLogic.addDocument(document);
 
-            return CreatedAtAction(nameof(GetById), new { id = document.DocumentId }, document);
+            //return CreatedAtAction(nameof(GetById), new { id = document.DocumentId }, document);
+            return Ok(document.DocumentId);
         }
 
 
