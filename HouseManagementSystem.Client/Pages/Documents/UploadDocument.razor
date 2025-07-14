@@ -68,6 +68,7 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
                   AllowPaging="true"
                   AllowSorting="true"
                   AllowSelection="true"
+                  
                   SelectionMode="GridSelectionMode.Multiple"
                   PageSizeSelectorVisible="true"
                   PageSizeSelectorItems="@(new int[] { 5,10,20 })"
@@ -137,7 +138,8 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
                               Data="@houses"
                               AllowSelection="true"
                               AllowDetailView="true"
-                              SelectionMode="GridSelectionMode.Multiple">
+                              SelectionMode="GridSelectionMode.Multiple"
+                              SelectedItemsChanged="OnSelectedHouseChanged">
                             <GridColumns>
                                 <GridColumn TItem="House" HeaderText="House Id" PropertyName="HouseId">
 									@context.HouseId
@@ -166,7 +168,8 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
                                           Data="@house.Flats"
                                           Class="table table-hover border-top"
                                           AllowSelection="true"
-                                          SelectionMode="GridSelectionMode.Multiple">
+                                          SelectionMode="GridSelectionMode.Multiple"
+                                          SelectedItemsChanged="OnSelectedFlatChanged">
                                         <GridColumns>
                                             <GridColumn TItem="Flat" HeaderText="Id">@context.FlatId</GridColumn>
                                             <GridColumn TItem="Flat" HeaderText="Flat No">@context.FlatNo</GridColumn>
@@ -185,6 +188,24 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
                     <Icon Name="IconName.CloudUpload" class="me-1" /> Upload
                 </Button>
             </div>
+            <div class="mt-2">
+                Selected House:
+                <ul>
+                    @foreach (var emp in selectedHouses)
+                    {
+                        <li>@emp.Address</li>
+                    }
+                </ul>
+            </div>
+            <div class="mt-2">
+                Selected Flat:
+                <ul>
+                    @foreach (var emp in selectedFlats)
+                    {
+                        <li>@emp.FlatId</li>
+                    }
+                </ul>
+            </div>
         </div>
     </BodyTemplate>
 </Modal>
@@ -197,6 +218,8 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
     [Parameter]
     public int? Id { get; set; }
 
+    private List<House> selectedHouses = new();
+    private List<Flat> selectedFlats = new();
 
     Collapse collapse1 = default!;
     private IBrowserFile selectedFile;
@@ -236,10 +259,19 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
         if (Id != null)
         {
             house = await houseService.GetOneHouse((int)Id);
-            
+
         }
     }
-
+    private void OnSelectedHouseChanged(IEnumerable<House> houses)
+    {
+        selectedHouses = houses.ToList();
+        StateHasChanged();
+    }
+    private void OnSelectedFlatChanged(IEnumerable<Flat> flats)
+    {
+        selectedFlats = flats.ToList();
+        StateHasChanged();
+    }
     private void OnSelectedDocumentsChanged(IEnumerable<DocumentS> selectedDoc)
     {
         selectedDocuments = selectedDoc.ToList();
@@ -273,14 +305,6 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
     }
 
 
-    // private async Task OnHouseSelected(House selectedHouse)
-    // {
-    //     if (selectedHouse is not null)
-    //     {
-    //         await LoadFlatsAssosiatedWithTheHouse(selectedHouse.HouseId);
-    //     }
-    // }
-
     private async Task LoadDocumentsAndHouses()
     {
         documentsAndHouses = (await DocumentService.GetDocumentsWithHouses()).ToList();
@@ -302,7 +326,7 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
 
         try
         {          
-            await DocumentService.UploadDocumentAsync(selectedFile);
+            int documentId = await DocumentService.UploadDocumentAsync(selectedFile);
 
             ShowMessage(ToastType.Success);
 
@@ -312,11 +336,24 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
             isFileSelected = false;
 
             await UploadFileModal.HideAsync();
+
+            if (selectedFlats.Count > 0 || selectedHouses.Count > 0)
+            {
+                foreach (var house in selectedHouses)
+                {
+                    await DocumentService.addHouseToDocument(documentId, house.HouseId);
+                }
+                foreach (var flat in selectedFlats)
+                {
+                    await DocumentService.addFlatToDocument(documentId, flat.FlatId);
+                }
+            }
         }
         catch (Exception ex)
         {
             ShowMessage(ToastType.Danger);
         }
+        
     }
 
     private async Task DownloadFile(int documentId, string fileName)
