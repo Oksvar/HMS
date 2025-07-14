@@ -1,4 +1,6 @@
 ﻿using HouseManagementSystem.Client.Pages.Flat;
+using HouseManagementSystem.Client.Pages.House;
+using HouseManagementSystem.Client.Pages.Keeper;
 using HouseManagementSystem.Models;
 using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Components.Forms;
@@ -23,7 +25,7 @@ namespace HouseManagementSystem.Client.Services.DocumentService
 
         public List<DocumentS> Documents { get; set; } = new List<DocumentS>();
 
-        public async Task UploadDocumentAsync(IBrowserFile file)
+        public async Task<int> UploadDocumentAsync(IBrowserFile file)
         {
             var content = new MultipartFormDataContent();
 
@@ -35,6 +37,8 @@ namespace HouseManagementSystem.Client.Services.DocumentService
 
             var response = await _httpClient.PostAsync(configuration["BaseAddress"] + "Document", content);
             response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<int>();
         }
 
         public async Task<DocumentS> GetDocumentAsync(int documentId)
@@ -65,17 +69,9 @@ namespace HouseManagementSystem.Client.Services.DocumentService
 
         public async Task<HttpResponseMessage> DownloadFile(int documentId, string fileName)
         {
-            try
-            {
                 var response = await _httpClient.GetAsync(configuration["BaseAddress"] + $"Document/download/{documentId}");
                 response.EnsureSuccessStatusCode();
-
                 return response;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Ошибка при скачивании файла: {ex.Message}", ex);
-            }
         }
 
         public async Task<IList<DocumentS>> getHousesByDocumentID(int documentId)
@@ -90,6 +86,18 @@ namespace HouseManagementSystem.Client.Services.DocumentService
         {
             var result = await _httpClient.GetFromJsonAsync<List<HouseDocumentsFlatsDTO>>(configuration["BaseAddress"] + "Document/documents-with-houses");
             return result ?? new List<HouseDocumentsFlatsDTO>();
+        }
+
+        public async Task<bool> addHouseToDocument(int documentId, int houseId)
+        {
+            var responce = await _httpClient.PostAsync($"{configuration["BaseAddress"]}document/{documentId}/houses/{houseId}", null);
+            return responce.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> addFlatToDocument(int documentId, int flatid)
+        {
+            var responce = await _httpClient.PostAsync($"{configuration["BaseAddress"]}document/{documentId}/flats/{flatid}", null);
+            return responce.IsSuccessStatusCode;
         }
     }
 }
