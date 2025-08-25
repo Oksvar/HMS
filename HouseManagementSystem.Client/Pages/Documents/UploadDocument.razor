@@ -1,0 +1,427 @@
+﻿@page "/upload-document"
+@using HouseManagementSystem.Client.Services.DocumentService
+@using HouseManagementSystem.Client.Services.FlatService
+@using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Models
+@using HouseManagementSystem.Models.DTO
+@inject IDocumentService DocumentService
+@inject NavigationManager NavigationManager
+@inject HttpClient Http
+@inject IJSRuntime JSRuntime
+@inject IHouseService houseService;
+@inject IFlatService flatService;
+
+<Button Color="ButtonColor.Primary" @onclick="OpenAssignModal">Upload File</Button>
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="6000" Placement="ToastsPlacement.TopRight" />
+
+<Grid TItem="DocumentS"
+Class="table table-hover table-bordered table-striped"
+Data="@documents"
+AllowFiltering="true"
+AllowPaging="true"
+AllowSorting="true"
+AllowSelection="true"
+SelectionMode="GridSelectionMode.Multiple"
+PageSizeSelectorVisible="true"
+PageSizeSelectorItems="@(new int[] { 5,10,20 })"
+Responsive="true"
+SelectedItemsChanged="OnSelectedDocumentsChanged">
+    <GridColumns>
+        <GridColumn TItem="DocumentS" HeaderText="File Name">@context.FileName</GridColumn>
+        <GridColumn TItem="DocumentS" HeaderText="File Size">@FormatFileSize(context.FileSize)</GridColumn>
+        <GridColumn TItem="DocumentS" HeaderText="Content Type">@context.ContentType</GridColumn>
+        <GridColumn TItem="DocumentS" HeaderText="Uploaded Date">@context.CreatedAt</GridColumn>
+    </GridColumns>
+</Grid>
+<div class="d-flex justify-content-between align-items-start mt-3">
+    <div>
+        <p class="fw-bold">Files to download:</p>
+        @foreach (var files in selectedDocuments)
+        {
+            <div>
+                <span class="text-primary fw-bold">@files.FileName</span>
+                <span> Size: </span>
+                <span class="text-primary fw-bold">@files.FileSize</span> Bytes
+            </div>
+        }
+    </div>
+    @if (selectedDocuments.Any())
+    {
+        <button class="btn btn-primary"
+                @onclick="DownloadSelectedFiles"
+                disabled="@(!selectedDocuments.Any())">
+            Download Selected Files
+        </button>
+    }
+</div>
+
+<Accordion>
+    <AccordionItem>
+        <TitleTemplate>
+            <Icon Name="IconName.HouseFill" Class="me-1" /> Documents and Related Houses
+        </TitleTemplate>
+        <Content>     
+            <Grid TItem="HouseDocumentsFlatsDTO"
+                  Class="table table-hover table-bordered table-striped"
+                  Data="@documentsAndHouses"
+                  AllowFiltering="true"
+                  AllowPaging="true"
+                  AllowSorting="true"
+                  AllowSelection="true"
+                  
+                  SelectionMode="GridSelectionMode.Multiple"
+                  PageSizeSelectorVisible="true"
+                  PageSizeSelectorItems="@(new int[] { 5,10,20 })"
+                  Responsive="true">
+                <GridColumns>
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="File Name">
+                        @context.document.FileName
+                    </GridColumn>
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="File Size">
+                        @FormatFileSize(context.document.FileSize)
+                    </GridColumn>
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Content Type">
+                        @context.document.ContentType
+                    </GridColumn>
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Uploaded Date">
+                        @context.document.CreatedAt
+                    </GridColumn>
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Houses">
+                        @{
+                            foreach (var house in context.houses)
+                            {
+                                <div>@house.Address</div>
+                            }
+                        }
+                    </GridColumn>
+                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Flats">
+                        @{
+                            foreach (var house in context.flat)
+                            {
+                                <div>@house.FlatNo</div>
+                            }
+                        }
+                    </GridColumn>
+                </GridColumns>
+            </Grid>
+        </Content>
+    </AccordionItem>
+</Accordion>
+
+
+<Modal @ref="UploadFileModal" title="Upload Document" Size="ModalSize.Large">
+    <BodyTemplate>
+        <div class="p-3">
+            <h4 class="fw-bold mb-3">Upload New Document</h4>
+
+            <!-- File Upload Section -->
+            <div class="mb-4">
+                <label class="form-label">Select File</label>
+                <InputFile OnChange="HandleFileSelected" class="form-control" />
+            </div>
+
+            <!-- Association Section -->
+            <div class="mb-3">
+                <label class="form-label">Associate Document</label>
+                <p class="text-muted">Do you want to associate this document with a house or apartment?</p>
+                <Button Type="ButtonType.Button" Color="ButtonColor.Primary" @onclick="ShowAssignHouse">
+                    <Icon Name="IconName.Link" class="me-1" /> Assign
+                </Button>
+            </div>
+
+            <!-- Collapsible Panel -->
+            <Collapse @ref="collapse1" class="mt-3">
+                 <Card class="border shadow-sm rounded">
+                    <CardBody>
+                        <Grid TItem="House"
+                              Class="table table-hover border-top"
+                              Data="@houses"
+                              AllowSelection="true"
+                              AllowDetailView="true"
+                              SelectionMode="GridSelectionMode.Multiple"
+                              SelectedItemsChanged="OnSelectedHouseChanged">
+                            <GridColumns>
+                                <GridColumn TItem="House" HeaderText="House Id" PropertyName="HouseId">
+									@context.HouseId
+                                </GridColumn>
+                                <GridColumn TItem="House" HeaderText="Address" PropertyName="Address">
+                                    @context.Address
+                                </GridColumn>
+                                <GridColumn TItem="House" HeaderText="HRSZ" PropertyName="HRSZ">
+									@context.HRSZ
+                                </GridColumn>
+                            </GridColumns>
+
+                            <GridDetailView TItem="House" Context="house">
+                                @if (house.Flats == null)
+                                {
+                                    <div>Loading flats...</div>
+                                    @LoadFlatsForHouse(house)
+                                }
+                                else if (house.Flats.Count == 0)
+                                {
+                                    <div>No flats for this house.</div>
+                                }
+                                else
+                                {
+                                    <Grid TItem="Flat"
+                                          Data="@house.Flats"
+                                          Class="table table-hover border-top"
+                                          AllowSelection="true"
+                                          SelectionMode="GridSelectionMode.Multiple"
+                                          SelectedItemsChanged="OnSelectedFlatChanged">
+                                        <GridColumns>
+                                            <GridColumn TItem="Flat" HeaderText="Id">@context.FlatId</GridColumn>
+                                            <GridColumn TItem="Flat" HeaderText="Flat No">@context.FlatNo</GridColumn>
+                                            <GridColumn TItem="Flat" HeaderText="Size">@context.Size</GridColumn>
+                                        </GridColumns>
+                                    </Grid>
+                                }
+                            </GridDetailView>         
+                        </Grid>
+                    </CardBody>
+                </Card>
+            </Collapse>
+            <div style="height: 60px;"></div>
+            <div style="position: absolute;bottom: 16px;right: 16px;">
+                <Button Color="ButtonColor.Success" @onclick="UploadFile" disabled="@(!isFileSelected)">
+                    <Icon Name="IconName.CloudUpload" class="me-1" /> Upload
+                </Button>
+            </div>
+            <div class="mt-2">
+                Selected House:
+                <ul>
+                    @foreach (var emp in selectedHouses)
+                    {
+                        <li>@emp.Address</li>
+                    }
+                </ul>
+            </div>
+            <div class="mt-2">
+                Selected Flat:
+                <ul>
+                    @foreach (var emp in selectedFlats)
+                    {
+                        <li>@emp.FlatId</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </BodyTemplate>
+</Modal>
+
+
+
+
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private List<House> selectedHouses = new();
+    private List<Flat> selectedFlats = new();
+
+    Collapse collapse1 = default!;
+    private IBrowserFile selectedFile;
+    private bool isFileSelected = false;
+    private Modal UploadFileModal = default;
+
+    Dictionary<int, IList<DocumentS>> documentHouse = new Dictionary<int, IList<DocumentS>>();
+
+    public House house { get; set; } = new House();
+    public DocumentS document { get; set; } = new DocumentS();
+
+    private string statusMessage = string.Empty;
+    List<DocumentS> documents = new();
+    List<House> houses = new();
+    List<Flat> flats = new();
+    List<HouseDocumentsFlatsDTO> documentsAndHouses = new();
+    List<ToastMessage> messages = new List<ToastMessage>();
+
+    private List<DocumentS> selectedDocuments = new();
+
+    private async Task ShowAssignHouse() => await collapse1.ShowAsync();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            await GetDocumentsByHouseId(document.DocumentId);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDocuments();
+        await LoadDocumentsAndHouses();
+        await LoadHouses();
+
+        if (Id != null)
+        {
+            house = await houseService.GetOneHouse((int)Id);
+
+        }
+    }
+    private void OnSelectedHouseChanged(IEnumerable<House> houses)
+    {
+        selectedHouses = houses.ToList();
+        StateHasChanged();
+    }
+    private void OnSelectedFlatChanged(IEnumerable<Flat> flats)
+    {
+        selectedFlats = flats.ToList();
+        StateHasChanged();
+    }
+    private void OnSelectedDocumentsChanged(IEnumerable<DocumentS> selectedDoc)
+    {
+        selectedDocuments = selectedDoc.ToList();
+        StateHasChanged();
+    }
+
+    private void ShowMessage(ToastType toastType) => messages.Add(CreateToastMessage(toastType));
+
+
+    private async Task LoadDocuments()
+    {
+        await DocumentService.GetDocumentsAsync();
+        documents = DocumentService.Documents;
+    }
+
+    private async Task LoadHouses()
+    {
+        await houseService.GetHouses();
+        houses = houseService.Houses;
+    }
+
+    private RenderFragment LoadFlatsForHouse(House house) => builder =>
+    {
+        _ = LoadFlatsAsync(house);
+    };
+
+    private async Task LoadFlatsAsync(House house)
+    {
+        house.Flats = await houseService.getFlatsByHouseId(house.HouseId);
+        StateHasChanged(); 
+    }
+
+
+    private async Task LoadDocumentsAndHouses()
+    {
+        documentsAndHouses = (await DocumentService.GetDocumentsWithHouses()).ToList();
+    }
+
+    private void HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        selectedFile = e.File;
+        isFileSelected = selectedFile != null;
+    }
+
+    private async Task UploadFile()
+    {
+        if (selectedFile == null)
+        {
+            statusMessage = "There is no selected file.";
+            return;
+        }
+
+        try
+        {          
+            int documentId = await DocumentService.UploadDocumentAsync(selectedFile);
+
+            ShowMessage(ToastType.Success);
+
+            await LoadDocuments();
+
+            selectedFile = null;
+            isFileSelected = false;
+
+            await UploadFileModal.HideAsync();
+
+            if (selectedFlats.Count > 0 || selectedHouses.Count > 0)
+            {
+                foreach (var house in selectedHouses)
+                {
+                    await DocumentService.addHouseToDocument(documentId, house.HouseId);
+                }
+                foreach (var flat in selectedFlats)
+                {
+                    await DocumentService.addFlatToDocument(documentId, flat.FlatId);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowMessage(ToastType.Danger);
+        }
+        
+    }
+
+    private async Task DownloadFile(int documentId, string fileName)
+    {
+        try
+        {
+            var response = await DocumentService.DownloadFile(documentId, fileName);
+            var fileBytes = await response.Content.ReadAsByteArrayAsync();
+            var contentType = response.Content.Headers.ContentType?.ToString() ?? "application/octet-stream";
+            var fileBase64 = Convert.ToBase64String(fileBytes);
+
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, fileBase64, contentType);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error when downloading a file: {ex.Message}");
+        }
+    }
+
+    private async Task DownloadSelectedFiles()
+    {
+        foreach (var doc in selectedDocuments)
+        {
+            await DownloadFile(doc.DocumentId, doc.FileName);
+            await Task.Delay(500);
+        }
+    }
+
+    // private async Task DeleteDocument(int id)
+    // {
+    //     await DocumentService.DeleteDocumentAsync(id);
+    //     await LoadDocuments();
+    // }
+
+    private string FormatFileSize(long fileSize)
+    {
+        if (fileSize < 1024)
+            return $"{fileSize} Bytes";
+        else if (fileSize < 1048576)
+            return $"{fileSize / 1024} KB";
+        else if (fileSize < 1073741824)
+            return $"{fileSize / 1048576} MB";
+        else
+            return $"{fileSize / 1073741824} GB";
+    }
+
+    async Task OpenAssignModal()
+    {
+        await UploadFileModal.ShowAsync();
+    }
+    #region Toasts 
+    private ToastMessage CreateToastMessage(ToastType toastType)
+    => new ToastMessage
+        {
+            Type = toastType,
+            Message = toastType == ToastType.Success ? $"File '{selectedFile.Name}' was uploaded successfuly" : $"Failed to upload file '{selectedFile.Name}' make sure that you upload correct size and type of the file "
+        };
+    #endregion
+
+    #region GetMethods
+    async Task GetDocumentsByHouseId(int documentId)
+    {
+        var houseList = await DocumentService.getDocumentsByHouseID(documentId);
+        if (houseList != null)
+        {
+            documentHouse[documentId] = houseList;
+			StateHasChanged();
+        }
+    }
+    #endregion
+}

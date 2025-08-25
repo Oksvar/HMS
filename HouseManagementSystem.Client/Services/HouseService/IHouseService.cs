@@ -11,14 +11,14 @@ namespace HouseManagementSystem.Client.Services.HouseService
         Task<bool> CreateHouse(HouseCreationDTO house);
         Task UpdateHouse(House house);
         Task DeleteHouse(int houseId);
-        Task<IList<Representative>> getRepresentativesByHouseId(int houseId);
-        Task<IList<Keeper>> getKeeperByHouseId(int houseId);
-        Task<IList<Floor>> getFloorsByHouseId(int houseId);
-        Task<IList<Equipment>> getEquipmentByHouseId(int houseId);
+        Task<List<Representative>> getRepresentativesByHouseId(int houseId);
+        Task<List<Keeper>> getKeeperByHouseId(int houseId);
+        Task<List<Floor>> getFloorsByHouseId(int houseId);
+        Task<List<Equipment>> getEquipmentByHouseId(int houseId);
         Task<bool> addRepresentativeToHouse(int houseId, int representativeId);
         Task<bool> addKeeperToHouse(int houseId, int keeperId);
         Task<bool> DeleteRepHouseConnection(int houseId, int representativeId);
         Task<bool> DeleteKeeperHouseConnection(int houseId, int representativeId);
-        Task<IList<Flat>> getFlatsByHouseId(int houseId);
+        Task<List<Flat>> getFlatsByHouseId(int houseId);
     }
 }

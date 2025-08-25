@@ -1,5 +1,6 @@
 ﻿using HouseManagementSystem.Data;
 using HouseManagementSystem.Endpoint.Services;
+using HouseManagementSystem.Logic.DocumentFolder;
 using HouseManagementSystem.Logic.EquipmentFolder;
 using HouseManagementSystem.Logic.FlatFolder;
 using HouseManagementSystem.Logic.FloorFolder;
@@ -17,10 +18,13 @@ using HouseManagementSystem.Logic.RepresentativeFolder;
 using HouseManagementSystem.Logic.RequiredInformationTypeFolder;
 using HouseManagementSystem.Logic.TenantFolder;
 using HouseManagementSystem.Models;
+using HouseManagementSystem.Repository.DocumentFOlder;
 using HouseManagementSystem.Repository.EquipmentFolder;
+using HouseManagementSystem.Repository.FlatDocumentFolder;
 using HouseManagementSystem.Repository.FlatFolder;
 using HouseManagementSystem.Repository.FlatTenantFolder;
 using HouseManagementSystem.Repository.FloorFolder;
+using HouseManagementSystem.Repository.HouseDocuments;
 using HouseManagementSystem.Repository.HouseFolder;
 using HouseManagementSystem.Repository.HouseKeeperFolder;
 using HouseManagementSystem.Repository.HouseRepresentativeFolder;
@@ -39,6 +43,7 @@ using HouseManagementSystem.Repository.RepresentativeFolder;
 using HouseManagementSystem.Repository.RequiredInformationTypeFolder;
 using HouseManagementSystem.Repository.TenantFolder;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.OpenApi.Models;
 
 namespace HouseManagementSystem.Endpoint
@@ -100,6 +105,9 @@ namespace HouseManagementSystem.Endpoint
 
             services.AddTransient<ITenantLogic, TenantLogic>();
             services.AddTransient<ITenantRepository, TenantRepository>();
+
+            services.AddTransient<IDocumentLogic, DocumentLogic>();
+            services.AddTransient<IDocumentRepository, DocumentRepository>();
             #endregion
 
             #region Connection Tables
@@ -109,6 +117,8 @@ namespace HouseManagementSystem.Endpoint
             services.AddTransient<IMaintenanceContactQualificationRepository, MaintenanceContactQualificationRepository>();
             services.AddTransient<IProblemTypeQualificationRepository, ProblemTypeQualificationRepository>();
             services.AddTransient<IProblemTypeRequiredInformationTypeRepository, ProblemTypeRequiredInformationTypeRepository>();
+            services.AddTransient<IHouseDocumentsRepository, HouseDocumentsRepository>();
+            services.AddTransient<IFlatDocumentRepository, FlatDocumentRepository>();
             #endregion
 
             services.AddSignalR();
@@ -147,6 +157,7 @@ namespace HouseManagementSystem.Endpoint
             app.UseRouting();
 
             // app.UseAuthorization();
+            // app.UseStaticFiles();
 
             app.UseEndpoints(endpoints =>
             {

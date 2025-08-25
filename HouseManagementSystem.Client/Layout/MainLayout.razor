@@ -26,7 +26,7 @@
                 <Icon Name="IconName.ArrowLeft"></Icon>
                 Back
             </Button>
-            <a href="https://docs.microsoft.com/aspnet/" target="_blank">About</a>
+            <a href="https://github.com/Oksvar" target="_blank">About</a>
         </div>
         <article class="content px-4">
             <div class="py-2">@Body</div>
@@ -51,10 +51,9 @@
         navItems = new List<NavItem>
         {
             new NavItem { Id = "1", Href = "/", IconName = IconName.HouseDoorFill, Text = "Home", Match=NavLinkMatch.All},
-            new NavItem { Id = "2", Href = "/counter", IconName = IconName.PlusSquareFill, Text = "Counter"},
-            new NavItem { Id = "3", Href = "/weather", IconName = IconName.Table, Text = "Fetch Data"},
-            new NavItem { Id = "4", Href = "/registration", IconName = IconName.BuildingAdd, Text = "Register New Property"},
-            new NavItem { Id = "5", Href = "/houses", IconName = IconName.Buildings, Text = "Properties"},            
+            new NavItem { Id = "2", Href = "/registration", IconName = IconName.BuildingAdd, Text = "Register New Property"},
+            new NavItem { Id = "3", Href = "/houses", IconName = IconName.Buildings, Text = "Properties"},            
+            new NavItem { Id = "4", Href = "/upload-document", IconName = IconName.FileTypeDoc, Text = "Document Management"},
         };
 
         return navItems;

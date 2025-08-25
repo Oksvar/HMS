@@ -75,7 +75,7 @@ namespace HouseManagementSystem.Client.Services.HouseService
             var response = await result.Content.ReadFromJsonAsync<List<House>>();
             Houses = response;
         }
-        public async Task<IList<Representative>> getRepresentativesByHouseId(int houseId)
+        public async Task<List<Representative>> getRepresentativesByHouseId(int houseId)
         {
             var result = await httpClient.GetFromJsonAsync<List<Representative>>(configuration["BaseAddress"] + "house/" + houseId + "/representative");
             if(result != null)
@@ -83,7 +83,7 @@ namespace HouseManagementSystem.Client.Services.HouseService
             throw new Exception("This given house does not exist");
         }
 
-        public async Task<IList<Keeper>> getKeeperByHouseId(int houseId)
+        public async Task<List<Keeper>> getKeeperByHouseId(int houseId)
         {
             var result = await httpClient.GetFromJsonAsync<List<Keeper>>(configuration["BaseAddress"] + "house/" + houseId + "/keeper");
             if (result != null)
@@ -91,7 +91,7 @@ namespace HouseManagementSystem.Client.Services.HouseService
             throw new Exception("This given house does not exist");
         }
 
-        public async Task<IList<Floor>> getFloorsByHouseId(int houseId)
+        public async Task<List<Floor>> getFloorsByHouseId(int houseId)
         {
             var result = await httpClient.GetFromJsonAsync<List<Floor>>(configuration["BaseAddress"] + "house/" + houseId + "/floors");
             if (result != null)
@@ -99,7 +99,7 @@ namespace HouseManagementSystem.Client.Services.HouseService
             throw new Exception("This given house does not exist");
         }
 
-        public async Task<IList<Equipment>> getEquipmentByHouseId(int houseId)
+        public async Task<List<Equipment>> getEquipmentByHouseId(int houseId)
         {
             var result = await httpClient.GetFromJsonAsync<List<Equipment>>(configuration["BaseAddress"] + "house/" + houseId + "/equipments");
             if (result != null)
@@ -146,7 +146,7 @@ namespace HouseManagementSystem.Client.Services.HouseService
             return false;
 
         }
-        public async Task<IList<Flat>> getFlatsByHouseId(int houseId)
+        public async Task<List<Flat>> getFlatsByHouseId(int houseId)
         {
             var result = await httpClient.GetFromJsonAsync<List<Flat>>(configuration["BaseAddress"] + "house/" + houseId + "/flats");
             if (result != null)

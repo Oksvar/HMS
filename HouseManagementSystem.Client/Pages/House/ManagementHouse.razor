@@ -25,13 +25,13 @@
     <Tab Title="Flats" Active="true">
         <Content>
             <Grid TItem="Flat"
-                  Class="table table-hover table-bordered"
-                  Data="@flats"
-                  AllowRowClick="true"
-                  AllowFiltering="true"
-                  OnRowDoubleClick="OnRowDoubleClick"
-                  Responsive="true"
-                  Style="width: 100%; height: auto;"> 
+            Class="table table-hover table-bordered"
+            Data="@flats"
+            AllowRowClick="true"
+            AllowFiltering="true"
+            OnRowDoubleClick="OnRowDoubleClick"
+            Responsive="true"
+            Style="width: 100%; height: auto;"> 
                 <GridColumns>
                     <GridColumn TItem="Flat" HeaderText="Flat Id" PropertyName="FlatId">@context.FlatId</GridColumn>
                     <GridColumn TItem="Flat" HeaderText="Flat Number" PropertyName="FlatNo">@context.FlatNo</GridColumn>
@@ -79,137 +79,72 @@
     </Tab>
     <Tab Title="Equipments">
         <Content>
-            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2">
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2 mb-3">
                 <Button Color="ButtonColor.Primary" @onclick="() => OpenAddEquipmentModal(house.HouseId)"> Add Equipment </Button>
             </div>
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Description</th>
-                        <th>Serial Number</th>
-                        <th>Maintenance Period In Days</th>
-                        <th>Last Checked</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (houseEquipments.ContainsKey(house.HouseId) && houseEquipments[house.HouseId].Any())
-                    {
-                        @foreach (var EquipmentItem in houseEquipments[house.HouseId])
-                        {
-                            <tr>
-                                <td>@EquipmentItem.Name</td>
-                                <td>@EquipmentItem.Description</td>
-                                <td>@EquipmentItem.SerialNumber</td>
-                                <td>@EquipmentItem.MaintenancePeriodInDays</td>
-                                <td>@EquipmentItem.LastChecked</td>
-                                <td>
-                                    <Button Color="ButtonColor.Primary" @onclick="() => OpenEquipmentModal(EquipmentItem.EquipmentId)">Edit</Button>
-                                </td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="3">No equipment found for this house.</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+
+            <Grid TItem="Equipment"
+            Class="table table-hover table-bordered"
+            Data="@equipments"
+            AllowRowClick="false"
+            AllowFiltering="true"
+            Responsive="true"
+            Style="width: 100%; height: auto;"> 
+                <GridColumns>
+                    <GridColumn TItem="Equipment" HeaderText="Equipment Id" PropertyName="EquipmentId">@context.EquipmentId</GridColumn>
+                    <GridColumn TItem="Equipment" HeaderText="Name" PropertyName="Name">@context.Name</GridColumn>
+                    <GridColumn TItem="Equipment" HeaderText="Description" PropertyName="Description">@context.Description</GridColumn>
+                    <GridColumn TItem="Equipment" HeaderText="Serial Number" PropertyName="SerialNumber">@context.SerialNumber</GridColumn>
+                    <GridColumn TItem="Equipment" HeaderText="Maintenance Period In Days" PropertyName="MaintenancePeriodInDays">@context.MaintenancePeriodInDays</GridColumn>
+                    <GridColumn TItem="Equipment" HeaderText="Last Checked" PropertyName="LastChecked">@context.LastChecked</GridColumn>
+                </GridColumns>
+            </Grid>
         </Content>
     </Tab>
-
     <Tab Title="Representatives">
         <Content>
-            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2">
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2 mb-3">
                 <Button Color="ButtonColor.Primary" @onclick="@(() => OpenAssignModal(house.HouseId))"> Assign </Button>
             </div>
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Date Of Birth</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Comment</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (houseRepresentative.ContainsKey(house.HouseId) && houseRepresentative[house.HouseId].Any())
-                    {
-                        @foreach (var RepresentativeItem in houseRepresentative[house.HouseId])
-                        {
-                            <tr>
-                                <td>@RepresentativeItem.Name</td>
-                                <td>@RepresentativeItem.DateOfBirth</td>
-                                <td>@RepresentativeItem.Email</td>
-                                <td>@RepresentativeItem.Phone</td>
-                                <td>@RepresentativeItem.Comment</td>
-                                <td>
-                                    <Button Color="ButtonColor.Primary" @onclick="() => OpenRepresentativeModal(RepresentativeItem.RepresentativeId)">Edit</Button>
-                                </td>
-                                <td>
-                                    <Button Color="ButtonColor.Danger" @onclick="() => DeleteRepresentativeConnectionWithHouse()">
-                                        Unassign
-                                    </Button>
-                                </td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="3">No Representative found for this house.</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+            <Grid TItem="Representative"
+            Class="table table-hover table-bordered"
+            Data="@assignedRepresentatives"
+            AllowRowClick="false"
+            AllowFiltering="true"
+            Responsive="true"
+            Style="width: 100%; height: auto;">
+                <GridColumns>
+                    <GridColumn TItem="Representative" HeaderText="Representative Id" PropertyName="RepresentativeId">@context.RepresentativeId</GridColumn>
+                    <GridColumn TItem="Representative" HeaderText="Name" PropertyName="Name">@context.Name</GridColumn>
+                    <GridColumn TItem="Representative" HeaderText="Date of Birth" PropertyName="DateOfBirth">@context.DateOfBirth</GridColumn>
+                    <GridColumn TItem="Representative" HeaderText="Email" PropertyName="Email">@context.Email</GridColumn>
+                    <GridColumn TItem="Representative" HeaderText="Phone" PropertyName="Phone">@context.Phone</GridColumn>
+                    <GridColumn TItem="Representative" HeaderText="Comment" PropertyName="Comment">@context.Comment</GridColumn>
+                </GridColumns>
+            </Grid>
         </Content>
     </Tab>
     <Tab Title="Keepers">
         <Content>
-            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2">
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2 mb-3">
                 <Button Color="ButtonColor.Primary" @onclick="@(() => OpenAssignModalKeeper(house.HouseId))"> Assign </Button>
             </div>
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Date Of Birth</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Comment</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (houseKeeper.ContainsKey(house.HouseId) && houseKeeper[house.HouseId].Any())
-                    {
-                        @foreach (var KeeperItem in houseKeeper[house.HouseId])
-                        {
-                            <tr>
-                                <td>@KeeperItem.Name</td>
-                                <td>@KeeperItem.DateOfBirth</td>
-                                <td>@KeeperItem.Email</td>
-                                <td>@KeeperItem.Phone</td>
-                                <td>@KeeperItem.Comment</td>
-                                <td>
-                                    <Button Color="ButtonColor.Primary" @onclick="() => OpenKeeperModal(KeeperItem.KeeeperId)">Edit</Button>
-                                </td>
-                                <td>
-                                    <Button Color="ButtonColor.Primary" @onclick="() => DeleteKeeperConnectionWithHouse()"> Unassign </Button>
-                                </td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="3">No Keepers found for this house.</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+            <Grid TItem="Keeper"
+                  Class="table table-hover table-bordered"
+                  Data="@assignedKeepers"
+                  AllowRowClick="false"
+                  AllowFiltering="true"
+                  Responsive="true"
+                  Style="width: 100%; height: auto;">
+                <GridColumns>
+                    <GridColumn TItem="Keeper" HeaderText="Keeper Id" PropertyName="KeeeperId">@context.KeeeperId</GridColumn>
+                    <GridColumn TItem="Keeper" HeaderText="Name" PropertyName="Name">@context.Name</GridColumn>
+                    <GridColumn TItem="Keeper" HeaderText="Date of Birth" PropertyName="DateOfBirth">@context.DateOfBirth</GridColumn>
+                    <GridColumn TItem="Keeper" HeaderText="Email" PropertyName="Email">@context.Email</GridColumn>
+                    <GridColumn TItem="Keeper" HeaderText="Phone" PropertyName="Phone">@context.Phone</GridColumn>
+                    <GridColumn TItem="Keeper" HeaderText="Comment" PropertyName="Comment">@context.Comment</GridColumn>
+                </GridColumns>
+            </Grid>
         </Content>
     </Tab>
 </Tabs>
@@ -262,11 +197,11 @@
                 <Dropdown Color="DropdownColor.Secondary">
                     <DropdownToggleButton>
                         @(equipment.FloorId != null ?
-                                houseFloors.ContainsKey(equipment.HouseId) && houseFloors[equipment.HouseId]
-                                .FirstOrDefault(f => f.FloorId == equipment.FloorId) is { } selectedFloor
-                                ? $"{selectedFloor.FloorNumber} - {selectedFloor.Staircase}"
-                                : "Select Floor"
-                                : "Select Floor")
+                                    houseFloors.ContainsKey(equipment.HouseId) && houseFloors[equipment.HouseId]
+                                    .FirstOrDefault(f => f.FloorId == equipment.FloorId) is { } selectedFloor
+                                    ? $"{selectedFloor.FloorNumber} - {selectedFloor.Staircase}"
+                                    : "Select Floor"
+                                    : "Select Floor")
                     </DropdownToggleButton>
                     <DropdownMenu>
                         <DropdownHeader>Choose Floor from the list</DropdownHeader>
@@ -473,9 +408,9 @@
                         <Dropdown Color="DropdownColor.Secondary">
                             <DropdownToggleButton>
                                 @(equipment.FloorId != null && houseFloors.ContainsKey(equipment.HouseId) &&
-                                    houseFloors[equipment.HouseId].FirstOrDefault(f => f.FloorId == equipment.FloorId) is { } selectedFloor
-                                    ? $"{selectedFloor.FloorNumber} - {selectedFloor.Staircase}"
-                                    : "Select Floor")
+                                        houseFloors[equipment.HouseId].FirstOrDefault(f => f.FloorId == equipment.FloorId) is { } selectedFloor
+                                        ? $"{selectedFloor.FloorNumber} - {selectedFloor.Staircase}"
+                                        : "Select Floor")
                             </DropdownToggleButton>
                             <DropdownMenu>
                                 <DropdownHeader>Choose Floor from the list</DropdownHeader>
@@ -547,8 +482,10 @@
     List<Floor> floors = new();
     List<Equipment> equipments = new();
     List<Representative> representatives = new();
+    List<Representative> assignedRepresentatives = new();
     List<Flat> flats = new();
     List<Keeper> keepers = new();
+	List<Keeper> assignedKeepers = new();
 
     public List<Representative> Representatives { get;  set; } = new();
 
@@ -558,7 +495,7 @@
     Dictionary<int, IList<Equipment>> houseEquipments = new Dictionary<int, IList<Equipment>>();
     Dictionary<int, IList<Representative>> houseRepresentative = new Dictionary<int, IList<Representative>>();
     Dictionary<int, IList<Keeper>> houseKeeper = new Dictionary<int, IList<Keeper>>();
-
+   
     int activeTabIndex = 1;
 
     string btnText = string.Empty;
@@ -917,6 +854,7 @@
         if (equipmentList != null)
         {
             houseEquipments[houseId] = equipmentList;
+            equipments = equipmentList.ToList();
             StateHasChanged(); 
         }
     }
@@ -927,6 +865,7 @@
         if (representativeList != null)
         {
             houseRepresentative[houseId] = representativeList;
+            assignedRepresentatives = representativeList.ToList();
             StateHasChanged();
         }
     }
@@ -937,6 +876,7 @@
         if (keeperList != null)
         {
             houseKeeper[houseId] = keeperList;
+			assignedKeepers = keeperList.ToList();
             StateHasChanged();
         }
     }

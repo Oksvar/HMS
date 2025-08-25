@@ -56,7 +56,6 @@ namespace HouseManagementSystem.Client.Services.EquipmentService
             var result = await httpClient.GetFromJsonAsync<List<Equipment>>(configuration["BaseAddress"] + "equipment");
             if (result != null)
                 Equipments = result;
-            Equipments = result;
         }
 
         public async Task UpdateEquipment(Equipment equipment)
