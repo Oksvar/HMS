@@ -416,7 +416,7 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
     #region GetMethods
     async Task GetDocumentsByHouseId(int documentId)
     {
-        var houseList = await DocumentService.getHousesByDocumentID(documentId);
+        var houseList = await DocumentService.getDocumentsByHouseID(documentId);
         if (houseList != null)
         {
             documentHouse[documentId] = houseList;
