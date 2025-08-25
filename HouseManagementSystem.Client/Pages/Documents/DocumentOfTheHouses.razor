@@ -1,0 +1,170 @@
+﻿@page "/documentsOfHouse";  
+@page "/documentsOfHouse/{id:int}";
+@using HouseManagementSystem.Client.Services.DocumentService
+@using HouseManagementSystem.Client.Services.HouseService  
+@using HouseManagementSystem.Models;
+@using HouseManagementSystem.Models.DTO;
+
+@inject IHouseService houseService;
+@inject IDocumentService DocumentService;
+@inject IJSRuntime JSRuntime;
+
+<PageTitle> House - @house.Address</PageTitle>  
+<h3> House - @house.Address</h3>
+@if (loading)
+{
+    <p>Loading documents...</p>
+}
+else if (documentDtos == null || !documentDtos.Any())
+{
+    <p>No documents found for this house.</p>
+}
+else
+{
+    <div class="card shadow-sm rounded p-3 mt-3">
+        <div class="card-body">
+    <Grid TItem="HouseDocumentsFlatsDTO" 
+        Data="@documentDtos" 
+        Class="table table-hover border-top" 
+        AllowDetailView="true"
+        AllowSelection="true"
+        SelectionMode="GridSelectionMode.Multiple"
+		Responsive="true"
+        SelectedItemsChanged="OnSelectedDocumentsChanged">
+        <GridColumns>
+            <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="File Name">@context.document.FileName</GridColumn>
+            <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="File Size">@FormatFileSize(context.document.FileSize)</GridColumn>
+            <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Content Type">@context.document.ContentType</GridColumn>
+            <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Uploaded Date">@FormatDate(context.document.CreatedAt)</GridColumn>
+        </GridColumns>
+
+        <GridDetailView TItem="HouseDocumentsFlatsDTO" Context="dto">
+            <div>
+                <h5>Flats:</h5>
+                @if (dto.flat != null && dto.flat.Any())
+                {
+                    foreach (var flat in dto.flat)
+                    {
+                        <div>Flat No: @flat.FlatNo</div>
+                    }
+                }
+                else
+                {
+                    <div>No flats assigned.</div>
+                }
+            </div>
+        </GridDetailView>
+    </Grid>
+        </div>
+    </div>
+}
+<div class="d-flex justify-content-between align-items-start mt-3">
+    <div>
+        <p class="fw-bold">Files to download:</p>
+        @foreach (var files in selectedDocuments)
+        {
+            <div>
+                <span class="text-primary fw-bold">@files.document.FileName</span>
+                <span> Size: </span>
+                <span class="text-primary fw-bold">@files.document.FileSize</span> Bytes
+            </div>
+        }
+    </div>
+    @if (selectedDocuments.Any())
+    {
+        <button class="btn btn-primary"
+                @onclick="DownloadSelectedFiles"
+                disabled="@(!selectedDocuments.Any())">
+            Download Selected Files
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+    public House house { get; set; } = new House();
+    List<HouseDocumentsFlatsDTO> documentDtos = new();
+    private List<HouseDocumentsFlatsDTO> selectedDocuments = new();
+    bool loading = false;
+    string error = null;
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+                loading = true;
+                error = null;
+
+                house = await houseService.GetOneHouse((int)Id);
+                await GetDocumentsFlatsHousesByHouseid(house.HouseId);
+
+        
+        }
+    }
+
+    private string FormatFileSize(long fileSize)
+    {
+        if (fileSize < 1024)
+            return $"{fileSize} Bytes";
+        else if (fileSize < 1048576)
+            return $"{fileSize / 1024} KB";
+        else if (fileSize < 1073741824)
+            return $"{fileSize / 1048576} MB";
+        else
+            return $"{fileSize / 1073741824} GB";
+    }
+
+    private string FormatDate(DateTime? date)
+    {
+        return date.HasValue ? date.Value.ToString("yyyy-MM-dd HH:mm") : "";
+    }
+
+    private void OnSelectedDocumentsChanged(IEnumerable<HouseDocumentsFlatsDTO> selectedDoc)
+    {
+        selectedDocuments = selectedDoc.ToList();
+
+        var docsToDownload = selectedDocuments.Select(d => d.document).ToList();
+
+        StateHasChanged();
+    }
+    private async Task GetDocumentsFlatsHousesByHouseid(int houseid)
+    {
+        try
+        {
+            documentDtos = await DocumentService.GetDocumentsFlatsHousesByHouseId(houseid);
+        }
+        catch (Exception ex)
+        {
+            error = $"Failed to load documents: {ex.Message}";
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+    private async Task DownloadSelectedFiles()
+    {
+        foreach (var dto in selectedDocuments)
+        {
+            var doc = dto.document;
+            await DownloadFile(doc.DocumentId, doc.FileName);
+            await Task.Delay(500);
+        }
+    }
+    private async Task DownloadFile(int documentId, string fileName)
+    {
+        try
+        {
+            var response = await DocumentService.DownloadFile(documentId, fileName);
+            var fileBytes = await response.Content.ReadAsByteArrayAsync();
+            var contentType = response.Content.Headers.ContentType?.ToString() ?? "application/octet-stream";
+            var fileBase64 = Convert.ToBase64String(fileBytes);
+
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, fileBase64, contentType);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error when downloading a file: {ex.Message}");
+        }
+    }
+}
