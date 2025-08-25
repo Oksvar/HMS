@@ -131,5 +131,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
             var result = _documentLogic.GetDocumentsWithHousesAndFlatsAsync();
             return Ok(result);
         }
+        [HttpGet("{houseid}/documents-flats-houses")]
+        public ActionResult<List<HouseDocumentsFlatsDTO>> GetDocumentsFlatsHousesByHouseId(int houseid)
+        {
+            var result = _documentLogic.GetDocumentsFlatsHousesByHouseId(houseid);
+            return Ok(result);
+        }
     }
 }
