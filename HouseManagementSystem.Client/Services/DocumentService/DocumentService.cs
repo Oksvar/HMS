@@ -5,6 +5,7 @@ using HouseManagementSystem.Models;
 using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
+using System;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Reflection.Metadata;
@@ -74,15 +75,15 @@ namespace HouseManagementSystem.Client.Services.DocumentService
                 return response;
         }
 
-        public async Task<IList<DocumentS>> getHousesByDocumentID(int documentId)
+        public async Task<List<DocumentS>> getDocumentsByHouseID(int houseid)
         {
-            var result = await _httpClient.GetFromJsonAsync<IList<DocumentS>>(configuration["BaseAddress"] + "document/" + documentId + "/houses");
+            var result = await _httpClient.GetFromJsonAsync<List<DocumentS>>(configuration["BaseAddress"] + "document/" + houseid + "/documents");
             if (result != null)
                 return result;
             throw new Exception("No houses found for the given document ID.");
         }
 
-        public async Task<IList<HouseDocumentsFlatsDTO>> GetDocumentsWithHouses()
+        public async Task<List<HouseDocumentsFlatsDTO>> GetDocumentsWithHouses()
         {
             var result = await _httpClient.GetFromJsonAsync<List<HouseDocumentsFlatsDTO>>(configuration["BaseAddress"] + "Document/documents-with-houses");
             return result ?? new List<HouseDocumentsFlatsDTO>();
@@ -98,6 +99,14 @@ namespace HouseManagementSystem.Client.Services.DocumentService
         {
             var responce = await _httpClient.PostAsync($"{configuration["BaseAddress"]}document/{documentId}/flats/{flatid}", null);
             return responce.IsSuccessStatusCode;
+        }
+
+        public async Task<List<HouseDocumentsFlatsDTO>> GetDocumentsFlatsHousesByHouseId(int houseId)
+        {
+            var result = await _httpClient.GetFromJsonAsync<List<HouseDocumentsFlatsDTO>>(configuration["BaseAddress"] + "document/" + houseId + "/documents-flats-houses");
+            if (result != null)
+                return result;
+            throw new Exception("Error in GetDocumentsFlatsHousesByHouseId");
         }
     }
 }
