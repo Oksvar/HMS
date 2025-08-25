@@ -15,7 +15,7 @@
                 <tbody>
                     <tr>
                         <td class="text-center">
-                            <button class="btn btn-primary w-100">Documents</button>
+                            <button class="btn btn-primary w-100" @onclick="(() => ShowDocuments(house.HouseId))">Documents</button>
                         </td>
                     </tr>
                     <tr>
@@ -65,5 +65,10 @@
     void ShowManagement(int id) 
     {
         NavigationManager.NavigateTo($"management/{id}");
+    }
+
+    void ShowDocuments(int id)
+    {
+        NavigationManager.NavigateTo($"documentsOfHouse/{id}");
     }
 }
