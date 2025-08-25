@@ -19,5 +19,6 @@ namespace HouseManagementSystem.Logic.DocumentFolder
         void addDocumentToFlat(int flatid, int documenttid);
         List<DocumentS> getHousesByDocumentId(int documentid);
         List<HouseDocumentsFlatsDTO> GetDocumentsWithHousesAndFlatsAsync();
+        List<HouseDocumentsFlatsDTO> GetDocumentsFlatsHousesByHouseId(int houseId);
     }
 }

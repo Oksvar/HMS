@@ -58,6 +58,37 @@ namespace HouseManagementSystem.Logic.DocumentFolder
             return documentRepository.GetAll().ToList();
         }
 
+        public List<HouseDocumentsFlatsDTO> GetDocumentsFlatsHousesByHouseId(int houseId)
+        {
+            var houseDocuments = houseDocumentsRepository.GetAll()
+         .Where(hd => hd.HouseId == houseId)
+         .ToList();
+
+            var result = new List<HouseDocumentsFlatsDTO>();
+
+            var allFlats = flatDocumentRepository.Flat.GetAll().ToList();
+
+            foreach (var hd in houseDocuments)
+            {
+                var document = documentRepository.GetOne(hd.DocumentId);
+
+                var relatedFlats = allFlats
+                    .Where(f => f.HouseId == houseId && flatDocumentRepository.Document.GetOne(document.DocumentId) != null)
+                    .ToList();
+
+                var dto = new HouseDocumentsFlatsDTO
+                {
+                    document = document,
+                    houses = null,
+                    flat = relatedFlats
+                };
+
+                result.Add(dto);
+            }
+
+            return result;
+        }
+
         public List<HouseDocumentsFlatsDTO> GetDocumentsWithHousesAndFlatsAsync()
         {
             return documentRepository.GetAll()
@@ -79,5 +110,6 @@ namespace HouseManagementSystem.Logic.DocumentFolder
                  .Select(ds => ds.Document)
                  .ToList();
         }
+
     }
 }
