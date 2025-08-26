@@ -1,0 +1,151 @@
+﻿@page "/renovationneed"
+@page "/renovationneed/{id:int}"
+@using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Client.Services.RenovationNeedService
+@using HouseManagementSystem.Models;
+@inject IHouseService houseService;
+@inject IRenovationNeedService renovationNeedService;
+<h3>Renovation</h3>
+
+<PageTitle> House - @house.Address</PageTitle>
+<h3> House - @house.Address</h3>
+<div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2 mb-3">
+    <Button Color="ButtonColor.Primary" @onclick="@(() => OpenCreatModal(house.HouseId))"> Add New Renovation </Button>
+</div>
+<Grid TItem="RenovationNeed"
+      Class="table table-hover table-bordered"
+      Data="@renovationNeed"
+      AllowRowClick="false"
+      AllowFiltering="true"
+      Responsive="true"
+      Style="width: 100%; height: auto;">
+    <GridColumns>
+        <GridColumn TItem="RenovationNeed" HeaderText="Name" PropertyName="Name">@context.Name</GridColumn>
+        <GridColumn TItem="RenovationNeed" HeaderText="Description" PropertyName="Description">@context.Description</GridColumn>
+        <GridColumn TItem="RenovationNeed" HeaderText="Cost" PropertyName="Cost">@context.Cost</GridColumn>
+        <GridColumn TItem="RenovationNeed" HeaderText="Priority" PropertyName="Priority">@context.Priority</GridColumn>
+        <GridColumn TItem="RenovationNeed" HeaderText="DeadLine" PropertyName="DeadLine">@context.DeadLine</GridColumn>
+    </GridColumns>
+</Grid>
+
+<Modal @ref="lgNewRenovationModal" Title="New Renovation" Size="ModalSize.Large">
+    <BodyTemplate>
+        <EditForm Model="renovationneed" OnSubmit="HandleRenovationSubmit" class="p-3">
+
+            <div class="card p-4 shadow-sm">
+                <h5 class="mb-4">Add Renovation Need</h5>
+
+                <div class="mb-3">
+                    <label for="renovationName" class="form-label">Name</label>
+                    <InputText id="renovationName" @bind-Value="renovationneed.Name" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="renovationDescription" class="form-label">Description</label>
+                    <InputText id="renovationDescription" @bind-Value="renovationneed.Description" class="form-control" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="renovationCost" class="form-label">Cost</label>
+                        <InputNumber id="renovationCost" @bind-Value="renovationneed.Cost" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="renovationPriority" class="form-label">Priority</label>
+                        <InputNumber id="renovationPriority" @bind-Value="renovationneed.Priority" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="renovationDeadLine" class="form-label">Deadline</label>
+                    <InputDate id="renovationDeadLine" @bind-Value="renovationneed.DeadLine" class="form-control" />
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <Button Color="ButtonColor.Secondary"  @onclick="OnHideKeeperModalClick">
+                        Back
+                    </Button>
+                    <Button Color="ButtonColor.Primary" Type="ButtonType.Submit">
+                        Create Renovation Need
+                    </Button>
+                </div>
+            </div>
+        </EditForm>
+    </BodyTemplate>
+</Modal>
+
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+    [Parameter]
+    public int houseId { get; set; }
+    [Parameter]
+    public int? renovationID { get; set; }
+
+    public RenovationNeed renovationneed { get; set; } = new RenovationNeed();
+    public House house { get; set; } = new House();
+    List<RenovationNeed> renovationNeed = new();
+
+    private Modal lgNewRenovationModal = default!;
+
+    Dictionary<int, IList<RenovationNeed>> houseRenovationNeed = new Dictionary<int, IList<RenovationNeed>>();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            house = await houseService.GetOneHouse((int)Id);
+            await GetRenovationNeedByHouseId(house.HouseId);
+        }
+    }
+
+    async Task GetRenovationNeedByHouseId(int houseId)
+    {
+        var renovationList = await renovationNeedService.getRenovationNeedByHouseId(houseId);
+        if (renovationList != null)
+        {
+            houseRenovationNeed[houseId] = renovationList;
+            renovationNeed = renovationList.ToList();
+            StateHasChanged();
+        }
+    }
+
+    async Task HandleAssignKeeperSubmit()
+    {      
+
+    }
+
+    private async Task OnHideKeeperModalClick()
+    {
+        await lgNewRenovationModal.HideAsync();
+    }
+
+    async Task OpenCreatModal(int houseId)
+    {
+        this.houseId = houseId;
+        renovationneed = new RenovationNeed
+        {
+            HouseId = houseId
+        };
+        await lgNewRenovationModal.ShowAsync();
+    }
+
+    async Task HandleRenovationSubmit()
+    {
+        bool success = true;
+
+        if (renovationID == null)
+        {
+            success = await renovationNeedService.CreateRenovation(renovationneed);
+        }
+
+        if (success)
+        {
+            await GetRenovationNeedByHouseId(house.HouseId);
+
+            await lgNewRenovationModal.HideAsync();
+            StateHasChanged();
+        }
+    }
+}
