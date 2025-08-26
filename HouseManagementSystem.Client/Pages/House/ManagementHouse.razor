@@ -793,7 +793,7 @@
         this.equipmentId = equId;
         btnText = "Update Equipment";
 
-        // Ensure only floors related to this equipment's house are loaded
+        
         if (equipment.HouseId != null && (!houseFloors.ContainsKey(equipment.HouseId) || houseFloors[equipment.HouseId] == null || !houseFloors[equipment.HouseId].Any()))
         {
             await GetFloorsByHouseId(equipment.HouseId);
