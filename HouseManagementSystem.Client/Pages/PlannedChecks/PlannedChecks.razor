@@ -1,0 +1,127 @@
+﻿@page "/plannedchecks"
+@page "/plannedchecks/{id:int}"
+@using HouseManagementSystem.Client.Services.EquipmentService
+@using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Models;
+@inject IHouseService houseService;
+@inject NavigationManager NavigationManager;
+@inject IEquipmentService equipmentService;
+<h3>Planned Checks</h3>
+
+<Grid TItem="Equipment"
+      Class="table table-hover table-bordered"
+      Data="@equipments"
+      AllowRowClick="true"
+      OnRowDoubleClick="OnRowDoubleClick"
+      AllowFiltering="false"
+      Responsive="true"
+      Style="width: 100%; height: auto;">
+    <GridColumns>
+        <GridColumn TItem="Equipment" HeaderText="Name" PropertyName="Name">@context.Name</GridColumn>
+        <GridColumn TItem="Equipment" HeaderText="Serial Number" PropertyName="SerialNumber">@context.SerialNumber</GridColumn>
+        <GridColumn TItem="Equipment" HeaderText="Last Checked" PropertyName="LastChecked">@context.LastChecked</GridColumn>
+        <GridColumn TItem="Equipment" HeaderText="Check Due">
+            @{
+                var daysLeft = CalculateDaysLeft(context);
+            }
+            <span class="@GetDueCss(daysLeft)">@FormatDue(daysLeft)</span>
+        </GridColumn>
+    </GridColumns>
+</Grid>
+
+
+<Offcanvas @ref="offcanvas"
+           Title="Equipment Maintenance details"
+           Placement="Placement.End">
+    <BodyTemplate>
+        <div class="p-2">
+            @if (selectedEquipment != null)
+{
+            <p><strong>Name:</strong> @selectedEquipment.Name</p>
+            <p><strong>Description:</strong> @selectedEquipment.Description</p>
+            <p><strong>Serial Number:</strong> @selectedEquipment.SerialNumber</p>
+            <p><strong>Last Checked:</strong> @selectedEquipment.LastChecked?.ToShortDateString()</p>
+                <p><strong>Days Left:</strong> @CalculateDaysLeft(selectedEquipment)</p>
+            }
+            else
+            {
+                <p>No equipment selected and you shouldn't be here</p>
+            }
+        </div>
+    </BodyTemplate>
+
+    <FooterTemplate>
+        <div class="position-absolute bottom-0 end-0 m-3">
+            <Button Color="ButtonColor.Primary" @onclick="() => OnSaveClicked(selectedEquipment)">
+                Update Maintanance
+            </Button>
+        </div>
+    </FooterTemplate>
+</Offcanvas>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+    public House house { get; set; } = new House();
+    List<Equipment> equipments = new();
+    Dictionary<int, IList<Equipment>> houseEquipments = new Dictionary<int, IList<Equipment>>();
+
+    Equipment? selectedEquipment;
+    private Offcanvas offcanvas = default!;
+    private async Task OnRowDoubleClick(GridRowEventArgs<Equipment> args)
+    {
+        selectedEquipment = args.Item;
+        await offcanvas.ShowAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            house = await houseService.GetOneHouse((int)Id);
+            await getEquipmentByHouseId(house.HouseId);
+        }
+    }
+
+    async Task getEquipmentByHouseId(int houseId)
+    {
+        var equipmentList = await houseService.getEquipmentByHouseId(houseId);
+        if (equipmentList != null)
+        {
+            houseEquipments[houseId] = equipmentList;
+
+            equipments = equipmentList
+                .OrderBy(e => CalculateDaysLeft(e))
+                .ToList();
+
+            StateHasChanged();
+        }
+    }
+    private string GetDueCss(int daysLeft) => daysLeft switch
+    {
+        <= 0 => "text-danger fw-bold",  
+        <= 7 => "text-warning fw-bold",  
+        _ => "text-success"
+    };
+
+    private string FormatDue(int daysLeft) =>
+    daysLeft <= 0 ? "Overdue" : $"{daysLeft} d";
+
+    private int CalculateDaysLeft(Equipment e)
+    {     
+        if (!e.LastChecked.HasValue)
+            return int.MaxValue; 
+
+        var last = e.LastChecked.Value.Date;
+        var nextCheck = last.AddDays(e.MaintenancePeriodInDays);
+        return (nextCheck - DateTime.Today).Days;
+    }
+    private async Task OnSaveClicked(Equipment? equipment)
+    {
+        if (equipment == null) return;
+        equipment.LastChecked = DateTime.Today;
+        await equipmentService.UpdateEquipment(equipment);
+        await getEquipmentByHouseId(equipment.HouseId);
+        await offcanvas.HideAsync();
+    }
+}
