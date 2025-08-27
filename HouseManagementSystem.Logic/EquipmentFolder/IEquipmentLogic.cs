@@ -13,7 +13,7 @@ namespace HouseManagementSystem.Logic.EquipmentFolder
         void addEquipment(Equipment equipment);
 
         void removeEquipment(int id);
-        void updateEquipment(int id, string name, string description, string serialNumber, int maintenancePeriod, DateTime lastChecked, int? FloorId);
+        void updateEquipment(int id, string name, string description, string serialNumber, int maintenancePeriod, DateTime? lastChecked, int? FloorId);
         Equipment getEquipmentById(int id);
         IList<Equipment> getEquipments();
     }
