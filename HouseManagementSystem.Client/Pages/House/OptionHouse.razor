@@ -43,6 +43,11 @@
                             <button class="btn btn-primary w-100">Decision making</button>
                         </td>
                     </tr>
+                    <tr>
+                        <td class="text-center">
+                            <button class="btn btn-primary w-100" @onclick="(() => ShowActiveProblems(house.HouseId))">Active problems of the house</button>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -81,4 +86,8 @@
         NavigationManager.NavigateTo($"plannedchecks/{id}");
     }
 
+    void ShowActiveProblems(int id)
+    {
+        NavigationManager.NavigateTo($"ActiveProblemsOftheHouse/{id}");
+    }
 }
