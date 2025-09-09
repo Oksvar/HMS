@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "HouseManagementSystem.Endpoint\\HouseManagementSystem.Endpoint.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "HouseManagementSystem.Client\\HouseManagementSystem.Client.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

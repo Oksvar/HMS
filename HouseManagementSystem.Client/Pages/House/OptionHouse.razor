@@ -35,7 +35,7 @@
                     </tr>
                     <tr>
                         <td class="text-center">
-                            <button class="btn btn-primary w-100">Renovation needs</button>
+                            <button class="btn btn-primary w-100" @onclick="(() => ShowRenovations(house.HouseId))">Renovation needs</button>
                         </td>
                     </tr>
                     <tr>
@@ -71,8 +71,14 @@
     {
         NavigationManager.NavigateTo($"documentsOfHouse/{id}");
     }
+    void ShowRenovations(int id)
+    {
+        NavigationManager.NavigateTo($"renovationneed/{id}");
+    }
+
     void ShowPlannedChecks(int id)
     {
         NavigationManager.NavigateTo($"plannedchecks/{id}");
     }
+
 }
