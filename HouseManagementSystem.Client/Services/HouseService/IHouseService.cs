@@ -20,5 +20,6 @@ namespace HouseManagementSystem.Client.Services.HouseService
         Task<bool> DeleteRepHouseConnection(int houseId, int representativeId);
         Task<bool> DeleteKeeperHouseConnection(int houseId, int representativeId);
         Task<List<Flat>> getFlatsByHouseId(int houseId);
+        Task<List<ActiveProblemsDTO>> getProblemsByHouseId(int houseId);
     }
 }
