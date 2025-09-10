@@ -1,8 +1,10 @@
 ﻿using HouseManagementSystem.Endpoint.Services;
 using HouseManagementSystem.Logic.ProblemLogic;
 using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using System.Threading.Tasks;
 
 namespace HouseManagementSystem.Endpoint.Controllers
 {
@@ -46,6 +48,12 @@ namespace HouseManagementSystem.Endpoint.Controllers
         {
             problemLogic.updateProblem(problem.ProblemId,problem.Priority, problem.Title, problem.Description);
             hubContext.Clients.All.SendAsync("ProblemUpdated");
+        }
+        [HttpGet("{houseid}/ActiveHouseProblems")]
+        public  async Task<ActionResult<List<ActiveProblemsDTO>>> GetDocumentsFlatsHousesByHouseId(int houseid)
+        {
+            var result = await problemLogic.GetProblemsClearInfoByHouseId(houseid);
+            return Ok(result);
         }
     }
 }
