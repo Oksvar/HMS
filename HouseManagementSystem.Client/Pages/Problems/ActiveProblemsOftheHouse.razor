@@ -4,6 +4,7 @@
 @inject IHouseService houseService;
 @using HouseManagementSystem.Models;
 @using HouseManagementSystem.Models.DTO
+@inject NavigationManager NavigationManager;
 
 <h3>Active Problems Of the House: @house.Address</h3>
 
@@ -22,7 +23,6 @@
         <GridColumn TItem="ActiveProblemsDTO" HeaderText="Address" PropertyName="HouseAddress">@context.HouseAddress</GridColumn>
         <GridColumn TItem="ActiveProblemsDTO" HeaderText="Type" PropertyName="ProblemTypeId">@context.ProblemTypeId</GridColumn>
     </GridColumns>
-
 </Grid>
 
 @code {
@@ -43,8 +43,10 @@
 
     private async Task OnRowDoubleClick(GridRowEventArgs<ActiveProblemsDTO> args)
     {
-        selectedProblem = args.Item;
-        // await offcanvas.ShowAsync();
+        if (args.Item is not null)  // Ensure item is not null
+        {
+            NavigationManager.NavigateTo($"/ProblemDetails/{args.Item.ProblemId}");
+        }
     }
     async Task getProblemsByHouseId(int houseId)
     {
