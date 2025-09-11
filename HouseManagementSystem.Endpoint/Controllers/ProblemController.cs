@@ -50,9 +50,15 @@ namespace HouseManagementSystem.Endpoint.Controllers
             hubContext.Clients.All.SendAsync("ProblemUpdated");
         }
         [HttpGet("{houseid}/ActiveHouseProblems")]
-        public  async Task<ActionResult<List<ActiveProblemsDTO>>> GetDocumentsFlatsHousesByHouseId(int houseid)
+        public  async Task<ActionResult<IList<ActiveProblemsDTO>>> GetProblemsByHouseId(int houseid)
         {
             var result = await problemLogic.GetProblemsClearInfoByHouseId(houseid);
+            return Ok(result);
+        }
+        [HttpGet("{problemid}/ProblemDetails")]
+        public async Task<ActionResult<IList<ProblemDetailsDTO>>> GetDeatailsByProblemId(int problemid)
+        {
+            var result = await problemLogic.GetDetailsByProblemId(problemid);
             return Ok(result);
         }
     }
