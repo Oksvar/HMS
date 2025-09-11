@@ -16,6 +16,8 @@ namespace HouseManagementSystem.Logic.ProblemLogic
         void updateProblem(int id, int priority, string title, string description);
         Problem getProblemById(int id);
         IList<Problem> getProblems();
-        Task<List<ActiveProblemsDTO>> GetProblemsClearInfoByHouseId(int houseId);
+        Task<IList<ActiveProblemsDTO>> GetProblemsClearInfoByHouseId(int houseId);
+
+        Task<ProblemDetailsDTO> GetDetailsByProblemId(int problemId);
     }
 }
