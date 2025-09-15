@@ -42,10 +42,11 @@
                         <p>No creator found.</p>
                     }
 
-                    <h6 class="mt-3">House & Flat</h6>
                 @if (problemDetail.house != null)
                     {
-                    <p><strong>House:</strong> @problemDetail.house.Address</p>
+                    <h6 class="card-subtitle mb-2">House</h6>
+                    <p><strong>Address:</strong> @problemDetail.house.Address</p>
+                    <p><strong>HRSZ:</strong>@problemDetail.house.HRSZ</p>
                     }
                     else
                     {
@@ -54,7 +55,9 @@
 
                 @if (problemDetail.flat != null)
                     {
+                    <h6 class="card-subtitle mb-2">Flat</h6>
                     <p><strong>Flat:</strong> @problemDetail.flat.FlatNo</p>
+                    <p>@problemDetail.flat.Size</p>
                     }
                     else
                     {
