@@ -80,23 +80,29 @@ namespace HouseManagementSystem.Logic.ProblemFolder
 
         public async Task<ProblemDetailsDTO?> GetDetailsByProblemId(int problemId)
         {
-            var problem = await repository.GetAll().FirstOrDefaultAsync(p => p.ProblemId == problemId);
+            var problem = await repository.GetAll()
+        .FirstOrDefaultAsync(p => p.ProblemId == problemId);
+
             if (problem == null) return null;
-            var tenant = await tenantRepository.GetAll().FirstOrDefaultAsync(t => t.tenantId == problem.CreatorId);
 
-            var house = await houseRepository.GetAll().FirstOrDefaultAsync(h => h.HouseId == problem.HouseId);
+            var tenant = await tenantRepository.GetAll()
+                .FirstOrDefaultAsync(t => t.tenantId == problem.CreatorId);
 
-            var problemType = await problemTypeRepository.GetAll().FirstOrDefaultAsync(pt => pt.ProblemTypeId == problem.ProblemTypeId);
+            var house = await houseRepository.GetAll()
+                .FirstOrDefaultAsync(h => h.HouseId == problem.HouseId);
+
+            var problemType = await problemTypeRepository.GetAll()
+                .FirstOrDefaultAsync(pt => pt.ProblemTypeId == problem.ProblemTypeId);
 
             Flat? flat = null;
             if (tenant != null)
             {
-                var flatTenant = await flatTenantRepository.GetAll().FirstOrDefaultAsync(ft => ft.TenantId == tenant.tenantId);
-                if (flatTenant != null)
-                {
-                    flat = await flatRepository.GetAll().FirstOrDefaultAsync(f => f.FlatId == flatTenant.FlatId);
-                }
+                flat = await flatTenantRepository.GetAll()
+                    .Where(ft => ft.TenantId == tenant.tenantId)
+                    .Select(ft => ft.Flat)
+                    .FirstOrDefaultAsync();
             }
+
             return new ProblemDetailsDTO
             {
                 problem = problem,
@@ -105,7 +111,7 @@ namespace HouseManagementSystem.Logic.ProblemFolder
                 problemType = problemType,
                 flat = flat
             };
-       
+
         }
     }
 }
