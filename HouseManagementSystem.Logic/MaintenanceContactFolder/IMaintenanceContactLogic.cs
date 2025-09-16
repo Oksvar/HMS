@@ -1,4 +1,5 @@
 ﻿using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,5 +20,6 @@ namespace HouseManagementSystem.Logic.MaintananceContactFolder
         void assignQualificationToMaintenanceContact(int MCid, int Qid);
         void removeQualificationFromMaintenanceContact(int MCQid);
         IList<MaintenanceWork> GetMaintenanceWorks(int MCid);
+        Task<IList<ContactCardDTO>> GetMaintenanceCardAsync(int problemTypeId);
     }
 }
