@@ -15,7 +15,8 @@
       OnRowDoubleClick="OnRowDoubleClick"
       AllowFiltering="false"
       Responsive="true"
-      Style="width: 100%; height: auto;">
+      Style="width: 100%; height: auto;"
+      RowClass="@GetRowClass">
     <GridColumns>
         <GridColumn TItem="ActiveProblemsDTO" HeaderText="Title" PropertyName="Title">@context.Title</GridColumn>
         <GridColumn TItem="ActiveProblemsDTO" HeaderText="Description" PropertyName="Description">@context.Description</GridColumn>
@@ -40,6 +41,16 @@
             await getProblemsByHouseId(house.HouseId);
         }
     }
+    private string GetRowClass(ActiveProblemsDTO problem) =>
+        problem.Priority switch
+        {
+            1 => "table-success",  
+            2 => "table-primary",  
+            3 => "table-warning",
+            4 => "table-warning",  
+            >= 5 => "table-danger",
+            _ => string.Empty
+        };
 
     private async Task OnRowDoubleClick(GridRowEventArgs<ActiveProblemsDTO> args)
     {
