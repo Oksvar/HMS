@@ -1,6 +1,8 @@
 ﻿using HouseManagementSystem.Endpoint.Services;
 using HouseManagementSystem.Logic.MaintananceContactFolder;
+using HouseManagementSystem.Logic.ProblemFolder;
 using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 
@@ -70,6 +72,12 @@ namespace HouseManagementSystem.Endpoint.Controllers
         public IList<MaintenanceWork> GetMaintananceContactWork(int maintenanceContactId)
         {
             return maintenanceContactLogic.GetMaintenanceWorks(maintenanceContactId);
+        }
+        [HttpGet("{problemTypeId}/ContactCard")]
+        public async Task<ActionResult<IList<ContactCardDTO>>> GetProblemsByHouseId(int problemTypeId)
+        {
+            var result = await maintenanceContactLogic.GetMaintenanceCardAsync(problemTypeId);
+            return Ok(result);
         }
     }
 }
