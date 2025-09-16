@@ -57,7 +57,6 @@ namespace HouseManagementSystem.Logic.ProblemFolder
             var houses = houseRepository.GetAll().ToList();
             var tenants = tenantRepository.GetAll().ToList();
 
-            // проекция в DTO
             var result = problems.Select(p => new ActiveProblemsDTO
             {
                 ProblemId = p.ProblemId,
