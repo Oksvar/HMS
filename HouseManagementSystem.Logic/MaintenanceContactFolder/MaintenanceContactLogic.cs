@@ -1,8 +1,10 @@
 ﻿using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using HouseManagementSystem.Repository.FlatFolder;
 using HouseManagementSystem.Repository.MaintananceContactFolder;
 using HouseManagementSystem.Repository.MaintenanceContactQualificationFolder;
 using HouseManagementSystem.Repository.MaintenanceWorkFolder;
+using HouseManagementSystem.Repository.ProblemTypeQualificationFolder;
 using HouseManagementSystem.Repository.QualificationFolder;
 using System;
 using System.Collections.Generic;
@@ -18,12 +20,16 @@ namespace HouseManagementSystem.Logic.MaintananceContactFolder
         IQualificationRepository qualificationRepository;
         IMaintenanceContactQualificationRepository maintenancecontactQualification;
         IMaintenanceWorkRepository maintenanceworkRepository;
-        public MaintenanceContactLogic(IMaintenanceContactContactRepository repository, IQualificationRepository qualificationRepository, IMaintenanceContactQualificationRepository MaintenanceContactQualification, IMaintenanceWorkRepository maintenanceworkRepository)
+        IProblemTypeQualificationRepository problemTypeQualificationRepository;
+        IMaintenanceContactQualificationRepository maintenancecontactQualificationRepository;
+        public MaintenanceContactLogic(IMaintenanceContactContactRepository repository, IQualificationRepository qualificationRepository, IMaintenanceContactQualificationRepository MaintenanceContactQualification, IMaintenanceWorkRepository maintenanceworkRepository, IProblemTypeQualificationRepository problemTypeQualificationRepository, IMaintenanceContactQualificationRepository maintenancecontactQualificationRepository)
         {
             this.repository = repository;
             this.qualificationRepository = qualificationRepository;
             this.maintenancecontactQualification = MaintenanceContactQualification;
             this.maintenanceworkRepository = maintenanceworkRepository;
+            this.problemTypeQualificationRepository = problemTypeQualificationRepository;
+            this.maintenancecontactQualificationRepository = maintenancecontactQualificationRepository;
         }
 
         public void addMaintananceContact(MaintenanceContact maintananceContact)
@@ -55,6 +61,35 @@ namespace HouseManagementSystem.Logic.MaintananceContactFolder
         public IList<MaintenanceWork> GetMaintenanceWorks(int MCid)
         {
             return maintenanceworkRepository.GetAll().Where(x => x.MaintenanceContactId == MCid).ToList();
+        }
+
+        public async Task<IList<ContactCardDTO>> GetMaintenanceCardAsync(int problemTypeId)
+        {
+            var qualificationIds = problemTypeQualificationRepository.GetAll().Where(ptq => ptq.ProblemTypeId == problemTypeId)
+                .Select(ptq => ptq.QualificationId).ToList();
+
+            if (!qualificationIds.Any())
+                return new List<ContactCardDTO>();
+
+            var contactIds = maintenancecontactQualificationRepository.GetAll().Where(mcq => qualificationIds.Contains(mcq.QualificationId))
+                .Select(mcq => mcq.MaintenanceContactId).Distinct().ToList();
+
+            if (!contactIds.Any())
+                return new List<ContactCardDTO>();
+
+            var contacts = repository.GetAll().Where(mc => contactIds.Contains(mc.ContactId)).Select(mc => new ContactCardDTO
+            {
+                ContactId = mc.ContactId,
+                Name = mc.Name,
+                PhoneNumber = mc.Phone,
+                Email = mc.Email,
+                ContactQualification = string
+                .Join(", ", mc.MaintenanceContactQualifications.Where(mcq => qualificationIds.Contains(mcq.QualificationId))
+                .Select(mcq => mcq.Qualification.Name))
+            })
+            .ToList();
+
+            return await Task.FromResult(contacts);
         }
 
         public IList<Qualification> MaintananceContactQulificcation(int MCid)
