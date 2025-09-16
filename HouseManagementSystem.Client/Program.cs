@@ -4,6 +4,7 @@ using HouseManagementSystem.Client.Services.FlatService;
 using HouseManagementSystem.Client.Services.FloorService;
 using HouseManagementSystem.Client.Services.HouseService;
 using HouseManagementSystem.Client.Services.KeeperService;
+using HouseManagementSystem.Client.Services.MaintenanceContactService;
 using HouseManagementSystem.Client.Services.ProblemService;
 using HouseManagementSystem.Client.Services.RenovationNeedService;
 using HouseManagementSystem.Client.Services.RepresentativeService;
@@ -36,6 +37,7 @@ namespace HouseManagementSystem.Client
             builder.Services.AddScoped<IDocumentService, DocumentService>();
             builder.Services.AddScoped<IRenovationNeedService, RenovationNeedService>();
             builder.Services.AddScoped<IProblemService, ProblemService>();
+            builder.Services.AddScoped<IMaintenanceContactService, MaintenanceContactService>();
 
 
             builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
