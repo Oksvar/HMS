@@ -1,0 +1,89 @@
+﻿@page "/MaintenanceContactInfo"
+@page "/MaintenanceContactInfo/{id:int}"
+@using HouseManagementSystem.Client.Services.MaintenanceContactService
+@using HouseManagementSystem.Models
+@inject IMaintenanceContactService maintenanceContactService;
+@if (Id == null)
+{
+    <h3>Loading...</h3>
+}
+else
+{
+    <PageTitle> Contact - @maintenanceContact.Name</PageTitle>
+    <h3> Contact - @maintenanceContact.Name</h3>
+}
+<div class="container mt-4">
+    @if (maintenanceContact == null)
+    {
+        <p class="text-muted">No contact found.</p>
+    }
+    else
+    {
+        <div class="card shadow-sm p-3 mb-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <h4>@maintenanceContact.Name</h4>
+                    <p><strong>Phone:</strong> @maintenanceContact.Phone</p>
+                    <p><strong>Email:</strong> @maintenanceContact.Email</p>
+                    <p><strong>Comment:</strong> @maintenanceContact.Comment</p>
+                </div>
+
+                <div class="col-md-6 border-start">
+                    <h5>Qualifications</h5>
+                    @if (contactQualifications != null && contactQualifications.Any())
+                    {
+                        <ul class="list-unstyled">
+                            @foreach (var q in contactQualifications)
+                            {
+                                <li class="mb-2">
+                                    <strong>@q.Name</strong><br />
+                                    <span class="text-muted">@q.Description</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No qualifications found.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="card shadow-sm p-3">
+            <h5>Work History</h5>
+            <p class="text-muted">[Placeholder] — here will be the completed work history.</p>
+        </div>
+    }
+</div>
+
+
+@code {
+	[Parameter]
+	public int? Id { get; set; }
+    public MaintenanceContact maintenanceContact { get; set; } = new MaintenanceContact();
+    public List<Qualification> contactQualifications { get; set; } = new();
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            maintenanceContact = await maintenanceContactService.GetOneContact((int)Id);
+			await GetContactQualifications(maintenanceContact.ContactId);
+        }
+        else
+        {
+            maintenanceContact = new MaintenanceContact();
+        }
+    }
+
+    async Task GetContactQualifications(int contactId)
+    {
+        var qualifications = await maintenanceContactService.GetContactQualification(contactId);
+        if (qualifications != null)
+        {
+            contactQualifications = qualifications.ToList();
+            StateHasChanged();
+        }
+    }
+}
