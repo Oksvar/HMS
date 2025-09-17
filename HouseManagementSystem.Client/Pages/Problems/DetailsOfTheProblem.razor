@@ -6,7 +6,8 @@
 @inject IProblemService problemService;
 @inject IMaintenanceContactService maintenanceContactService;
 @using HouseManagementSystem.Client.Services;
-@using HouseManagementSystem.Models.DTO
+@using HouseManagementSystem.Models.DTO;
+@inject NavigationManager NavigationManager;
 
 
 <h3>@problem.Title</h3>
@@ -20,62 +21,57 @@
     }
     else
     {
-            <div class="card mb-4 shadow-sm">
-                <div class="card-body">
+        <div class="card mb-3 shadow p-3">
+            <div class="card-body">
                 <h5 class="card-title">Problem: @problemDetail.problem.Title</h5>
                 <p><strong>Description:</strong> @problemDetail.problem.Description</p>
                 <p><strong>Type:</strong> @problemDetail.problemType?.ProblemTypeId</p>
 
-                    
-                @if (problemDetail.tenant != null)
-                    {
-                        <div class="card mb-2">
-                            <div class="card-body">
-                            <h6 class="mt-3">Creator</h6>
-                            <h6 class="card-subtitle mb-2">@problemDetail.tenant.Name</h6>
+                <div class="row border rounded p-3">
+                    <div class="col-md-4">
+                        @if (problemDetail.tenant != null)
+                        {
+                            <h6 class="card-subtitle mb-2">Creator</h6>
+                            <p><strong>Name:</strong> @problemDetail.tenant.Name</p>
                             <p><strong>DOB:</strong> @problemDetail.tenant.DateOfBirth.ToShortDateString()</p>
                             <p><strong>Email:</strong> @problemDetail.tenant.Email</p>
                             <p><strong>Phone:</strong> @problemDetail.tenant.Phone</p>
                             <p><strong>Comment:</strong> @problemDetail.tenant.Comment</p>
-                            </div>
-                        </div>
-                    }
-                    else
-                    {
-                        <p>No creator found.</p>
-                    }
-
-                @if (problemDetail.house != null)
-                    {
-                    <div class="card mb-2">
-                        <div class="card-body">
-                    <h6 class="card-subtitle mb-2">House</h6>
-                    <p><strong>Address:</strong> @problemDetail.house.Address</p>
-                    <p><strong>HRSZ:</strong>@problemDetail.house.HRSZ</p>
-                        </div>
+                        }
+                        else
+                        {
+                            <p>No creator found.</p>
+                        }
                     </div>
-                    }
-                    else
-                    {
-                        <p>No house info.</p>
-                    }
 
-                @if (problemDetail.flat != null)
-                    {
-                    <div class="card mb-2">
-                        <div class="card-body">
-                    <h6 class="card-subtitle mb-2">Flat</h6>
-                    <p><strong>Flat №:</strong> @problemDetail.flat.FlatNo</p>
-                    <p><strong>Size:</strong>@problemDetail.flat.Size</p>
-                        </div>
+                    <div class="col-md-4">
+                        @if (problemDetail.flat != null)
+                        {
+                            <h6 class="card-subtitle mb-2">Flat</h6>
+                            <p><strong>Flat №:</strong> @problemDetail.flat.FlatNo</p>
+                            <p><strong>Size:</strong> @problemDetail.flat.Size</p>
+                        }
+                        else
+                        {
+                            <p>No flat info.</p>
+                        }
                     </div>
-                    }
-                    else
-                    {
-                        <p>No flat info.</p>
-                    }
+
+                    <div class="col-md-4">
+                        @if (problemDetail.house != null)
+                        {
+                            <h6 class="card-subtitle mb-2">House</h6>
+                            <p><strong>Address:</strong> @problemDetail.house.Address</p>
+                            <p><strong>HRSZ:</strong> @problemDetail.house.HRSZ</p>
+                        }
+                        else
+                        {
+                            <p>No house info.</p>
+                        }
+                    </div>
                 </div>
             </div>
+        </div>
     }
 </div>
 
@@ -106,7 +102,7 @@
                                     <p><strong>Email:</strong> @contact.Email</p>
                                 </CardText>
                                 <Button Color="ButtonColor.Primary"
-                                        Type="ButtonType.Link">
+                                        Type="ButtonType.Link" @onclick="(() => NavigateToMC(contact.ContactId))">
                                     Details
                                 </Button>
                             </CardBody>
@@ -159,5 +155,9 @@
             maintenanceContacts = contactCard.ToList();
             StateHasChanged();
         }
+    }
+    void NavigateToMC(int id)
+    {
+        NavigationManager.NavigateTo($"MaintenanceContactInfo/{id}");
     }
 }
