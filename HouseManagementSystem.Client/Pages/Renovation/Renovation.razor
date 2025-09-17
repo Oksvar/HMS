@@ -88,8 +88,6 @@
 
     private Modal lgNewRenovationModal = default!;
 
-    Dictionary<int, IList<RenovationNeed>> houseRenovationNeed = new Dictionary<int, IList<RenovationNeed>>();
-
     protected override async Task OnParametersSetAsync()
     {
         if (Id != null)
@@ -104,7 +102,6 @@
         var renovationList = await renovationNeedService.getRenovationNeedByHouseId(houseId);
         if (renovationList != null)
         {
-            houseRenovationNeed[houseId] = renovationList;
             renovationNeed = renovationList.ToList();
             StateHasChanged();
         }
