@@ -1,0 +1,22 @@
+﻿@page "/MaintenanceWorkInfo"
+@page "/MaintenanceWorkInfo/{id:int}"
+@using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Models;
+@inject IHouseService houseService;
+<h3>Active work Of the House: @house.Address</h3>
+
+
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+    public House house { get; set; } = new House();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            house = await houseService.GetOneHouse((int)Id);
+        }
+    }
+}
