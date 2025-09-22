@@ -54,7 +54,7 @@
 
     private async Task OnRowDoubleClick(GridRowEventArgs<ActiveProblemsDTO> args)
     {
-        if (args.Item is not null)  // Ensure item is not null
+        if (args.Item is not null)
         {
             NavigationManager.NavigateTo($"/ProblemDetails/{args.Item.ProblemId}");
         }
