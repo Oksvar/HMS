@@ -11,6 +11,6 @@ namespace HouseManagementSystem.Repository.MaintenanceWorkFolder
     {
         void addMaintenanceWork(MaintenanceWork maintenanceWork);
         void deleteMaintenanceWork(int id);
-        void updateMaintenanceWork(int id, DateTime? start, DateTime end);
+        void updateMaintenanceWork(int id, DateTime? start, DateTime? end);
     }
 }
