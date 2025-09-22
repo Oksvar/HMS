@@ -1,4 +1,5 @@
-﻿using System;
+﻿using HouseManagementSystem.Models.DTO;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -6,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using static HouseManagementSystem.Models.Enums;
 
 namespace HouseManagementSystem.Models
 {
@@ -16,8 +18,8 @@ namespace HouseManagementSystem.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int WorkId { get; set; }
         public DateTime? StartDate { get; set; }
-        public DateTime EndDate { get; set; }
-
+        public DateTime? EndDate { get; set; }
+        public WorkStatus Status { get; set; }
 
         [ForeignKey(nameof(Equipment))]
         public int EquipmentId { get; set; }
@@ -41,5 +43,9 @@ namespace HouseManagementSystem.Models
         public int RenovationNeedId { get; set; }
         [JsonIgnore, NotMapped]
         public virtual RenovationNeed? RenovationNeed { get; set; }
+
+        [JsonIgnore, NotMapped]
+        public virtual ICollection<MaintenanceWorkHouse>? MaintenanceWorkHouses { get; set; }
+
     }
 }
