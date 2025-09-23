@@ -46,8 +46,7 @@ namespace HouseManagementSystem.Endpoint.Controllers
         [HttpPut]
         public void updateMaintenanceWork([FromBody] MaintenanceWork maintenanceWork)
         {
-            maintenanceWork.StartDate = null;
-            maintenanceWorkLogic.updateMaintenanceWork(maintenanceWork.WorkId, maintenanceWork.StartDate, maintenanceWork.EndDate);
+            maintenanceWorkLogic.updateMaintenanceWork(maintenanceWork.WorkId, maintenanceWork.Status);
             hubContext.Clients.All.SendAsync("MaintenanceWorkUpdated");
         }
         [HttpGet("{houseId}/MaintenanceWorkInfo")]
