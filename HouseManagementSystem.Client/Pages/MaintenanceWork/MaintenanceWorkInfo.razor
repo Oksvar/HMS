@@ -1,22 +1,127 @@
 ﻿@page "/MaintenanceWorkInfo"
 @page "/MaintenanceWorkInfo/{id:int}"
 @using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Client.Services.MaintenanceWorkService
 @using HouseManagementSystem.Models;
+@using HouseManagementSystem.Models.DTO
+@using static HouseManagementSystem.Models.Enums
 @inject IHouseService houseService;
+@inject IMaintenanceWorkService workService;
 <h3>Active work Of the House: @house.Address</h3>
 
+<Grid TItem="MaintenanceWorkDTO"
+      Class="table table-hover table-bordered"
+      Data="@maintenanceWorkDTOs"
+      AllowRowClick="true"
+      OnRowDoubleClick="OnRowDoubleClick"
+      AllowFiltering="true"
+      Responsive="true"
+      Style="width: 100%; height: auto;">
+    <GridColumns>
+        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Problem" PropertyName="ProblemTitle">@context.ProblemTitle</GridColumn>
+        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Contact" PropertyName="ContactName">@context.ContactName</GridColumn>
+        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Equipment" PropertyName="EquipmentName">@context.EquipmentName</GridColumn>
+        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Renovation" PropertyName="RenovationName">@context.RenovationName</GridColumn>
+        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Status" PropertyName="IsCompleted">@context.IsCompleted</GridColumn>
+        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Start Date" PropertyName="StartTime">@context.StartTime</GridColumn>
+        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="End Date" PropertyName="EndTime">@context.EndTime</GridColumn>
+    </GridColumns>
+</Grid>
 
+<Offcanvas @ref="offcanvas"
+           Title="Maintenance Work details"
+           Placement="Placement.End">
+    <BodyTemplate>
+        <div class="p-2">
+            @if (selectedMCWorkDTO != null)
+            {
+                <p><strong>Name:</strong> @selectedMCWorkDTO.ProblemTitle</p>
+                <p><strong>Contact:</strong> @selectedMCWorkDTO.ContactName</p>
+                <p><strong>Equipment:</strong> @selectedMCWorkDTO.EquipmentName</p>
+                <p><strong>Renovation:</strong> @selectedMCWorkDTO.RenovationName</p>
+                <p><strong>Status:</strong> @selectedMCWorkDTO.IsCompleted</p>
+                <p><strong>Start Date:</strong> @selectedMCWorkDTO.StartTime?.ToShortDateString()</p>
+                <p><strong>End Date:</strong> @selectedMCWorkDTO.EndTime?.ToShortDateString()</p>
+                
+            }
+            else
+            {
+                <p>You shouldn't be here</p>
+            }
+        </div>
+    </BodyTemplate>
+
+    <FooterTemplate>
+        <div class="position-absolute bottom-0 end-0 m-3">
+            <Dropdown Color="DropdownColor.Primary">
+                <DropdownToggleButton>@selectedStatus</DropdownToggleButton>
+                <DropdownMenu>
+                    <DropdownItem @onclick="@(() => SetStatus(WorkStatus.Pending))">Pending</DropdownItem>
+                    <DropdownItem @onclick="@(() => SetStatus(WorkStatus.InProgress))">In Progress</DropdownItem>
+                    <DropdownItem @onclick="@(() => SetStatus(WorkStatus.Completed))">Completed</DropdownItem>
+                </DropdownMenu>
+            </Dropdown>
+
+            <Button Color="ButtonColor.Primary" @onclick="UpdateStatusAsync">
+                Update Maintenance
+            </Button>
+
+        </div>
+    </FooterTemplate>
+</Offcanvas>
 
 @code {
     [Parameter]
     public int? Id { get; set; }
     public House house { get; set; } = new House();
+    List<MaintenanceWorkDTO> maintenanceWorkDTOs = new();
+    MaintenanceWorkDTO? selectedMCWorkDTO;
+    private Offcanvas offcanvas = default!;
+    private WorkStatus selectedStatus = WorkStatus.Pending;
 
     protected override async Task OnParametersSetAsync()
     {
         if (Id != null)
         {
             house = await houseService.GetOneHouse((int)Id);
+            await getMaintenanceWorkByHouseId(house.HouseId);
         }
+    }
+    private async Task UpdateStatusAsync()
+    {
+        if (selectedMCWorkDTO != null)
+        {
+            var updateWork = new MaintenanceWork
+            {
+                WorkId = selectedMCWorkDTO.WorkId,
+                Status = selectedStatus
+            };
+
+            await workService.UpdateMaintenanceWork(updateWork);
+
+            await getMaintenanceWorkByHouseId(house.HouseId);
+        }
+    }
+    private void SetStatus(WorkStatus status)
+    {
+        selectedStatus = status;
+    }
+
+    async Task getMaintenanceWorkByHouseId(int houseId)
+    {
+        var MCWordDTO = await workService.GetMCWorkDTO(houseId);
+        if (MCWordDTO != null)
+        {
+            maintenanceWorkDTOs = MCWordDTO.ToList();
+
+            StateHasChanged();
+        }
+    }
+    
+    private async Task OnRowDoubleClick(GridRowEventArgs<MaintenanceWorkDTO> args)
+    {
+        selectedMCWorkDTO = args.Item;
+        selectedStatus = selectedMCWorkDTO.IsCompleted;
+        await offcanvas.ShowAsync();
     }
 }
