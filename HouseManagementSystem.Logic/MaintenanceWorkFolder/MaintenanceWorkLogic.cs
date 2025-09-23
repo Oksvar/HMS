@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static HouseManagementSystem.Models.Enums;
 
 namespace HouseManagementSystem.Logic.MaintenanceWorkFolder
 {
@@ -93,9 +94,9 @@ namespace HouseManagementSystem.Logic.MaintenanceWorkFolder
             return repository.GetAll().ToList();
         }
 
-        public void updateMaintenanceWork(int id, DateTime? start, DateTime? end)
+        public void updateMaintenanceWork(int id, WorkStatus status)
         {
-            repository.updateMaintenanceWork(id, start, end);
+            repository.updateMaintenanceWork(id, status);
         }
     }
 }
