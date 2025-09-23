@@ -64,7 +64,6 @@
     public int? Id { get; set; }
     public House house { get; set; } = new House();
     List<Equipment> equipments = new();
-    Dictionary<int, IList<Equipment>> houseEquipments = new Dictionary<int, IList<Equipment>>();
 
     Equipment? selectedEquipment;
     private Offcanvas offcanvas = default!;
@@ -88,8 +87,6 @@
         var equipmentList = await houseService.getEquipmentByHouseId(houseId);
         if (equipmentList != null)
         {
-            houseEquipments[houseId] = equipmentList;
-
             equipments = equipmentList
                 .OrderBy(e => CalculateDaysLeft(e))
                 .ToList();
