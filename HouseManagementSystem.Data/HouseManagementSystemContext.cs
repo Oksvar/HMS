@@ -29,6 +29,7 @@ namespace HouseManagementSystem.Data
         public DbSet<Tenant> Tenants { get; set; }
         public DbSet<HouseDocument> HouseDocuments { get; set; }
         public DbSet<FlatDocument> FlatDocuments { get; set; }
+        public DbSet<MaintenanceWorkHouse> MaintenanceWorkHouses { get; set; }
         public HouseManagementSystemContext()
         {
             Database?.EnsureCreated();
@@ -46,8 +47,8 @@ namespace HouseManagementSystem.Data
         {
             //Sample data can be added here
 
-            //Need to create Connections here
-
+            /*** String Convert ***/
+            modelBuilder.Entity<MaintenanceWork>().Property(m => m.Status).HasConversion<string>();
             /*** Tenant-Flat M2M ***/
             modelBuilder.Entity<FlatTenant>().HasKey(pt => new { pt.FlatId, pt.TenantId });
             modelBuilder.Entity<FlatTenant>().HasOne(pt => pt.Flat).WithMany(pt => pt.FlatTenants).HasForeignKey(pt => pt.FlatId);
@@ -160,6 +161,11 @@ namespace HouseManagementSystem.Data
             modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasKey(pt => new { pt.ProblemTypeId, pt.RequiredInformationTypeId });
             modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasOne(pt => pt.ProblemType).WithMany(pt => pt.ProblemTypeRequiredInformationTypes).HasForeignKey(pt => pt.ProblemTypeId);
             modelBuilder.Entity<ProblemTypeRequiredInformationType>().HasOne(pt => pt.RequiredInformationType).WithMany(pt => pt.ProblemTypeRequiredInformationTypes).HasForeignKey(pt => pt.RequiredInformationTypeId);
+
+            /*** MaintenanceWork-House M2M ***/
+            modelBuilder.Entity<MaintenanceWorkHouse>().HasKey(pt => new { pt.HouseId, pt.MaintenanceWorkId });
+            modelBuilder.Entity<MaintenanceWorkHouse>().HasOne(pt => pt.House).WithMany(pt => pt.MaintenanceWorkHouses).HasForeignKey(pt => pt.HouseId);
+            modelBuilder.Entity<MaintenanceWorkHouse>().HasOne(pt => pt.MaintenanceWork).WithMany(pt => pt.MaintenanceWorkHouses).HasForeignKey(pt => pt.MaintenanceWorkId);
 
             /*** Problem-ProblemType M2M ***/
 

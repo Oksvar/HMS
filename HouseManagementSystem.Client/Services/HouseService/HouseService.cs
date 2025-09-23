@@ -153,5 +153,13 @@ namespace HouseManagementSystem.Client.Services.HouseService
                 return result;
             throw new Exception("This given house does not exist");
         }
+
+        public async Task<List<ActiveProblemsDTO>> getProblemsByHouseId(int houseId)
+        {
+            var result = await httpClient.GetFromJsonAsync<List<ActiveProblemsDTO>>(configuration["BaseAddress"] + "problem/" + houseId + "/ActiveHouseProblems");
+            if (result != null)
+                return result;
+            throw new Exception("This given house does not exist");
+        }
     }
 }

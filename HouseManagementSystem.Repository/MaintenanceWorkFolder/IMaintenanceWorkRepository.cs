@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static HouseManagementSystem.Models.Enums;
 
 namespace HouseManagementSystem.Repository.MaintenanceWorkFolder
 {
@@ -11,6 +12,6 @@ namespace HouseManagementSystem.Repository.MaintenanceWorkFolder
     {
         void addMaintenanceWork(MaintenanceWork maintenanceWork);
         void deleteMaintenanceWork(int id);
-        void updateMaintenanceWork(int id, DateTime? start, DateTime end);
+        void updateMaintenanceWork(int id, WorkStatus status);
     }
 }

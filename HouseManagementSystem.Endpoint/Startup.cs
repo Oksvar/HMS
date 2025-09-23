@@ -30,6 +30,7 @@ using HouseManagementSystem.Repository.HouseKeeperFolder;
 using HouseManagementSystem.Repository.HouseRepresentativeFolder;
 using HouseManagementSystem.Repository.KeeperFolder;
 using HouseManagementSystem.Repository.MaintananceContactFolder;
+using HouseManagementSystem.Repository.MaintananceWorkHouseFolder;
 using HouseManagementSystem.Repository.MaintenanceContactQualificationFolder;
 using HouseManagementSystem.Repository.MaintenanceWorkFolder;
 using HouseManagementSystem.Repository.ProblemFolder;
@@ -119,6 +120,7 @@ namespace HouseManagementSystem.Endpoint
             services.AddTransient<IProblemTypeRequiredInformationTypeRepository, ProblemTypeRequiredInformationTypeRepository>();
             services.AddTransient<IHouseDocumentsRepository, HouseDocumentsRepository>();
             services.AddTransient<IFlatDocumentRepository, FlatDocumentRepository>();
+            services.AddTransient<IMaintananceWorkHouseRepository, MaintananceWorkHouseRepository>();
             #endregion
 
             services.AddSignalR();

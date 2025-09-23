@@ -1,4 +1,5 @@
 ﻿using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,5 +16,8 @@ namespace HouseManagementSystem.Logic.ProblemLogic
         void updateProblem(int id, int priority, string title, string description);
         Problem getProblemById(int id);
         IList<Problem> getProblems();
+        Task<IList<ActiveProblemsDTO>> GetProblemsClearInfoByHouseId(int houseId);
+
+        Task<ProblemDetailsDTO> GetDetailsByProblemId(int problemId);
     }
 }

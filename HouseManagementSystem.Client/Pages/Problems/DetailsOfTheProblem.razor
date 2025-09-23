@@ -1,0 +1,163 @@
+﻿@page "/ProblemDetails"
+@page "/ProblemDetails/{id:int}"
+@using HouseManagementSystem.Client.Services.MaintenanceContactService
+@using HouseManagementSystem.Client.Services.ProblemService
+@using HouseManagementSystem.Models
+@inject IProblemService problemService;
+@inject IMaintenanceContactService maintenanceContactService;
+@using HouseManagementSystem.Client.Services;
+@using HouseManagementSystem.Models.DTO;
+@inject NavigationManager NavigationManager;
+
+
+<h3>@problem.Title</h3>
+
+<div class="container">
+    <h3 class="mb-4">Problem Details</h3>
+
+    @if (problemDetail == null)
+    {
+        <p>Loading details of the problem ...</p>
+    }
+    else
+    {
+        <div class="card mb-3 shadow p-3">
+            <div class="card-body">
+                <h5 class="card-title">Problem: @problemDetail.problem.Title</h5>
+                <p><strong>Description:</strong> @problemDetail.problem.Description</p>
+                <p><strong>Type:</strong> @problemDetail.problemType?.ProblemTypeId</p>
+
+                <div class="row border rounded p-3">
+                    <div class="col-md-4">
+                        @if (problemDetail.tenant != null)
+                        {
+                            <h6 class="card-subtitle mb-2">Creator</h6>
+                            <p><strong>Name:</strong> @problemDetail.tenant.Name</p>
+                            <p><strong>DOB:</strong> @problemDetail.tenant.DateOfBirth.ToShortDateString()</p>
+                            <p><strong>Email:</strong> @problemDetail.tenant.Email</p>
+                            <p><strong>Phone:</strong> @problemDetail.tenant.Phone</p>
+                            <p><strong>Comment:</strong> @problemDetail.tenant.Comment</p>
+                        }
+                        else
+                        {
+                            <p>No creator found.</p>
+                        }
+                    </div>
+
+                    <div class="col-md-4">
+                        @if (problemDetail.flat != null)
+                        {
+                            <h6 class="card-subtitle mb-2">Flat</h6>
+                            <p><strong>Flat №:</strong> @problemDetail.flat.FlatNo</p>
+                            <p><strong>Size:</strong> @problemDetail.flat.Size</p>
+                        }
+                        else
+                        {
+                            <p>No flat info.</p>
+                        }
+                    </div>
+
+                    <div class="col-md-4">
+                        @if (problemDetail.house != null)
+                        {
+                            <h6 class="card-subtitle mb-2">House</h6>
+                            <p><strong>Address:</strong> @problemDetail.house.Address</p>
+                            <p><strong>HRSZ:</strong> @problemDetail.house.HRSZ</p>
+                        }
+                        else
+                        {
+                            <p>No house info.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="container">
+    <div class="card mb-4 shadow-sm p-3">
+        <p class="fw-bold">Suggested Maintenance</p>
+
+        @if (maintenanceContacts == null)
+        {
+            <p>Loading...</p>
+        }
+        else if (!maintenanceContacts.Any())
+        {
+            <p class="text-muted">Ops, seems your problem is unique.</p>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var contact in maintenanceContacts)
+                {
+                    <div class="col-md-4 mb-3">
+                        <Card Style="width: 18rem;">
+                            <CardBody>
+                                <CardTitle>@contact.Name</CardTitle>
+                                <CardText>
+                                    <p><strong>Specialization:</strong>@contact.ContactQualification</p>
+                                    <p><strong>Phone:</strong> @contact.PhoneNumber</p>
+                                    <p><strong>Email:</strong> @contact.Email</p>
+                                </CardText>
+                                <Button Color="ButtonColor.Primary"
+                                        Type="ButtonType.Link" @onclick="(() => NavigateToMC(contact.ContactId))">
+                                    Details
+                                </Button>
+                            </CardBody>
+                        </Card>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+    private Problem problem { get; set; } = new Problem();
+    private ProblemDetailsDTO problemDetail;
+    private List<ContactCardDTO> maintenanceContacts = new();
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            await GetDetailsByProblemId((int)Id);
+            if (problemDetail?.problemType != null)
+            {
+                await getContactCardByProblemType(problemDetail.problemType.ProblemTypeId);
+            }
+        }
+
+    }
+
+    async Task GetDetailsByProblemId(int problemid)
+    {
+        try
+        {
+            var problemDetailData = await problemService.GetProblemDetailsDTO(problemid);
+            problemDetail = problemDetailData;
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading tenants: {ex.Message}");
+        }
+        StateHasChanged(); 
+    }
+
+    async Task getContactCardByProblemType(int problemTypeID)
+    {
+        var contactCard = await maintenanceContactService.GetContactCardDTO(problemTypeID);
+        if (contactCard != null)
+        {
+            maintenanceContacts = contactCard.ToList();
+            StateHasChanged();
+        }
+    }
+    void NavigateToMC(int id)
+    {
+        NavigationManager.NavigateTo($"MaintenanceContactInfo/{id}");
+    }
+}

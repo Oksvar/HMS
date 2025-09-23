@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static HouseManagementSystem.Models.Enums;
 
 namespace HouseManagementSystem.Repository.MaintenanceWorkFolder
 {
@@ -32,11 +33,12 @@ namespace HouseManagementSystem.Repository.MaintenanceWorkFolder
             return GetAll().SingleOrDefault(x => x.WorkId == id);
         }
 
-        public void updateMaintenanceWork(int id, DateTime? start, DateTime end)
+        public void updateMaintenanceWork(int id, WorkStatus status)
         {
             var maintenanceWork = GetOne(id);
-            maintenanceWork.StartDate = start;
-            maintenanceWork.EndDate = end;
+            //maintenanceWork.StartDate = start;
+            //maintenanceWork.EndDate = end;
+            maintenanceWork.Status = status;
             dBContextManagement.SaveChanges();
         }
     }

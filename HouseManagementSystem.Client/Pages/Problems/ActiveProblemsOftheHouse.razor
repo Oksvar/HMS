@@ -3,19 +3,69 @@
 @using HouseManagementSystem.Client.Services.HouseService
 @inject IHouseService houseService;
 @using HouseManagementSystem.Models;
+@using HouseManagementSystem.Models.DTO
+@inject NavigationManager NavigationManager;
 
-<h3>ActiveProblemsOftheHouse</h3>
+<h3>Active Problems Of the House: @house.Address</h3>
+
+<Grid TItem="ActiveProblemsDTO"
+      Class="table table-hover table-bordered"
+      Data="@activeProblemsOftheHouse"
+      AllowRowClick="true"
+      OnRowDoubleClick="OnRowDoubleClick"
+      AllowFiltering="false"
+      Responsive="true"
+      Style="width: 100%; height: auto;"
+      RowClass="@GetRowClass">
+    <GridColumns>
+        <GridColumn TItem="ActiveProblemsDTO" HeaderText="Title" PropertyName="Title">@context.Title</GridColumn>
+        <GridColumn TItem="ActiveProblemsDTO" HeaderText="Description" PropertyName="Description">@context.Description</GridColumn>
+        <GridColumn TItem="ActiveProblemsDTO" HeaderText="Creator" PropertyName="CreatorName">@context.CreatorName</GridColumn>
+        <GridColumn TItem="ActiveProblemsDTO" HeaderText="Address" PropertyName="HouseAddress">@context.HouseAddress</GridColumn>
+        <GridColumn TItem="ActiveProblemsDTO" HeaderText="Type" PropertyName="ProblemTypeId">@context.ProblemTypeId</GridColumn>
+    </GridColumns>
+</Grid>
 
 @code {
-	[Parameter]
-	public int? Id { get; set; }
-	public House house { get; set; } = new House();
+    [Parameter]
+    public int? Id { get; set; }
+    public House house { get; set; } = new House();
+    List<ActiveProblemsDTO> activeProblemsOftheHouse = new();
+    ActiveProblemsDTO? selectedProblem;
 
     protected override async Task OnParametersSetAsync()
     {
         if (Id != null)
         {
             house = await houseService.GetOneHouse((int)Id);
+            await getProblemsByHouseId(house.HouseId);
+        }
+    }
+    private string GetRowClass(ActiveProblemsDTO problem) =>
+        problem.Priority switch
+        {
+            1 => "table-success",  
+            2 => "table-primary",  
+            3 => "table-warning",
+            4 => "table-warning",  
+            >= 5 => "table-danger",
+            _ => string.Empty
+        };
+
+    private async Task OnRowDoubleClick(GridRowEventArgs<ActiveProblemsDTO> args)
+    {
+        if (args.Item is not null)
+        {
+            NavigationManager.NavigateTo($"/ProblemDetails/{args.Item.ProblemId}");
+        }
+    }
+    async Task getProblemsByHouseId(int houseId)
+    {
+        var problemList = await houseService.getProblemsByHouseId(houseId);
+        if (problemList != null)
+        {
+            activeProblemsOftheHouse = problemList.ToList();
+            StateHasChanged();
         }
     }
 }
