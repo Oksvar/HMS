@@ -22,25 +22,25 @@ namespace HouseManagementSystem.Models
         public WorkStatus Status { get; set; }
 
         [ForeignKey(nameof(Equipment))]
-        public int EquipmentId { get; set; }
+        public int? EquipmentId { get; set; }
         [JsonIgnore, NotMapped]
         public virtual Equipment? Equipment { get; set; }
 
 
         [ForeignKey(nameof(Problem))]
-        public int ProblemId { get; set; }
+        public int? ProblemId { get; set; }
         [JsonIgnore, NotMapped]
         public virtual Problem? Problem { get; set; }
 
 
         [ForeignKey(nameof(MaintenanceContact))]
-        public int MaintenanceContactId { get; set; }
+        public int? MaintenanceContactId { get; set; }
         [JsonIgnore, NotMapped]
         public virtual MaintenanceContact? MaintenanceContact { get; set; }
 
 
         [ForeignKey(nameof(RenovationNeed))]
-        public int RenovationNeedId { get; set; }
+        public int? RenovationNeedId { get; set; }
         [JsonIgnore, NotMapped]
         public virtual RenovationNeed? RenovationNeed { get; set; }
 
