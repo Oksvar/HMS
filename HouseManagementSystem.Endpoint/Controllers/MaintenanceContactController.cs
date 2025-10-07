@@ -79,5 +79,12 @@ namespace HouseManagementSystem.Endpoint.Controllers
             var result = await maintenanceContactLogic.GetMaintenanceCardAsync(problemTypeId);
             return Ok(result);
         }
+
+        [HttpGet("{maintenanceContactId}/ContactCardInfo")]
+        public async Task<ActionResult<IList<MaintenanceContactInfoDTO>>> GetMaintenanceContactById(int maintenanceContactId)
+        {
+            var result = await maintenanceContactLogic.GetMaintenanceInfoAsync(maintenanceContactId);
+            return Ok(result);
+        }
     }
 }
