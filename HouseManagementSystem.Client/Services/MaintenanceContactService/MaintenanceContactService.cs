@@ -35,6 +35,14 @@ namespace HouseManagementSystem.Client.Services.MaintenanceContactService
             throw new Exception("This given house does not exist");
         }
 
+        public async Task<MaintenanceContactInfoDTO> GetInformationAboutContact(int id)
+        {
+            var result = await _httpClient.GetFromJsonAsync<MaintenanceContactInfoDTO>(configuration["BaseAddress"] + "MaintenanceContact/" + id + "/ContactCardInfo");
+            if (result != null)
+                return result;
+            throw new Exception("This given house does not exist");
+        }
+
         public async Task<MaintenanceContact> GetOneContact(int id)
         {
             var result = await _httpClient.GetFromJsonAsync<MaintenanceContact>(configuration["BaseAddress"] + "MaintenanceContact/" + id);
