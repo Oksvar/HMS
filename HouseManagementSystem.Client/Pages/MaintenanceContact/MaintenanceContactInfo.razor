@@ -2,15 +2,17 @@
 @page "/MaintenanceContactInfo/{id:int}"
 @using HouseManagementSystem.Client.Services.MaintenanceContactService
 @using HouseManagementSystem.Models
+@using HouseManagementSystem.Models.DTO
 @inject IMaintenanceContactService maintenanceContactService;
+
 @if (Id == null)
 {
     <h3>Loading...</h3>
 }
 else
 {
-    <PageTitle> Contact - @maintenanceContact.Name</PageTitle>
-    <h3> Contact - @maintenanceContact.Name</h3>
+    <PageTitle> Contact - @maintenanceContact?.Name</PageTitle>
+    <h3> Contact - @maintenanceContact?.Name</h3>
 }
 <div class="container mt-4">
     @if (maintenanceContact == null)
@@ -30,10 +32,10 @@ else
 
                 <div class="col-md-6 border-start">
                     <h5>Qualifications</h5>
-                    @if (contactQualifications != null && contactQualifications.Any())
+                    @if (maintenanceContact.Qualifications.Count > 0 @* != null && maintenanceContact.Qualifications.Any() *@)
                     {
                         <ul class="list-unstyled">
-                            @foreach (var q in contactQualifications)
+                            @foreach (var q in maintenanceContact.Qualifications)
                             {
                                 <li class="mb-2">
                                     <strong>@q.Name</strong><br />
@@ -53,7 +55,29 @@ else
         
         <div class="card shadow-sm p-3">
             <h5>Work History</h5>
-            <p class="text-muted">[Placeholder] — here will be the completed work history.</p>
+            @if (maintenanceContact.WorkHistory != null && maintenanceContact.WorkHistory.Any())
+            {
+                <Grid TItem="MaintenanceWorkDTO"
+                      Data="@maintenanceContact.WorkHistory"
+                      Class="table table-hover table-bordered"
+                      AllowRowClick="true"
+                      OnRowDoubleClick="OnRowDoubleClick"
+                      AllowFiltering="false"
+                      Responsive="true"
+                      Style="width: 100%; height: auto;">
+                    <GridColumns>
+                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Problem">@context.ProblemTitle</GridColumn>
+                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Renovation">@context.RenovationName</GridColumn>
+                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Status">@context.IsCompleted</GridColumn>
+                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Start">@context.StartTime?.ToShortDateString()</GridColumn>
+                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="End">@context.EndTime?.ToShortDateString()</GridColumn>
+                    </GridColumns>
+                </Grid>
+            }
+            else
+            {
+                <p class="text-muted">No work history found.</p>
+            }
         </div>
     }
 </div>
@@ -62,28 +86,29 @@ else
 @code {
 	[Parameter]
 	public int? Id { get; set; }
-    public MaintenanceContact maintenanceContact { get; set; } = new MaintenanceContact();
-    public List<Qualification> contactQualifications { get; set; } = new();
-    protected override async Task OnParametersSetAsync()
-    {
+    public MaintenanceContactInfoDTO? maintenanceContact { get; set; }
+	protected override async Task OnParametersSetAsync()
+	{
         if (Id != null)
         {
-            maintenanceContact = await maintenanceContactService.GetOneContact((int)Id);
-			await GetContactQualifications(maintenanceContact.ContactId);
+            maintenanceContact = await maintenanceContactService.GetInformationAboutContact((int)Id);
         }
         else
         {
-            maintenanceContact = new MaintenanceContact();
+            maintenanceContact = new MaintenanceContactInfoDTO();
         }
-    }
-
-    async Task GetContactQualifications(int contactId)
-    {
-        var qualifications = await maintenanceContactService.GetContactQualification(contactId);
-        if (qualifications != null)
-        {
-            contactQualifications = qualifications.ToList();
-            StateHasChanged();
-        }
-    }
+	}
+	// async Task GetInformationAboutContact(int contactId)
+	// {
+	// 	var qualifications = await maintenanceContactService.GetInformationAboutContact(contactId);
+	// 	if (qualifications != null)
+	// 	{
+ //            maintenanceContact = qualifications;
+	// 		StateHasChanged();
+	// 	}
+	// }
+    private void OnRowDoubleClick(GridRowEventArgs<MaintenanceWorkDTO> args)
+	{
+		throw new NotImplementedException();
+	}
 }
