@@ -106,5 +106,45 @@ namespace HouseManagementSystem.Logic.MaintananceContactFolder
         {
             repository.updateMaintananceContact(id, name, phone, email, comment);
         }
+
+        public async Task<MaintenanceContactInfoDTO> GetMaintenanceInfoAsync(int id)
+        {
+        var contacts = repository.GetAll();
+        var contact = contacts.Where(mc => mc.ContactId == id)
+        .Select(mc => new MaintenanceContactInfoDTO
+        {
+            ContactId = mc.ContactId,
+            Name = mc.Name,
+            Phone = mc.Phone,
+            Comment = mc.Comment,
+            Email = mc.Email,
+
+            Qualifications = mc.MaintenanceContactQualifications
+                .Select(mcq => new Qualification
+                {
+                    QualificationId = mcq.Qualification.QualificationId,
+                    Name = mcq.Qualification.Name,
+                    Description = mcq.Qualification.Description
+                }).ToList(),
+
+            WorkHistory = mc.MaintenanceWorks.Select(w => new MaintenanceWorkDTO
+            {
+                WorkId = w.WorkId,
+                ProblemId = w.ProblemId,
+                ProblemTitle = w.Problem != null ? w.Problem.Title : string.Empty,
+                RenovationNeedId = w.RenovationNeedId,
+                RenovationName = w.RenovationNeed != null ? w.RenovationNeed.Name : string.Empty,
+                ContactId = w.MaintenanceContactId,
+                ContactName = w.MaintenanceContact != null ? w.MaintenanceContact.Name : string.Empty,
+                EquipmentName = w.Equipment != null ? w.Equipment.Name : string.Empty,
+                IsCompleted = w.Status,
+                StartTime = w.StartDate,
+                EndTime = w.EndDate
+            }).ToList()
+        })
+        .FirstOrDefault();
+
+            return await Task.FromResult(contact);
+        }
     }
 }
