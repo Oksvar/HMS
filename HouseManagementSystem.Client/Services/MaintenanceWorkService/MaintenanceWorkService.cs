@@ -35,8 +35,31 @@ namespace HouseManagementSystem.Client.Services.MaintenanceWorkService
 
         private async Task SetMaintenanceWork(HttpResponseMessage result)
         {
-            var response = await result.Content.ReadFromJsonAsync<List<MaintenanceWork>>();
-            MaintenanceWorks = response;
+            var createdWork = await result.Content.ReadFromJsonAsync<MaintenanceWork>();
+            if (createdWork != null)
+            {
+                MaintenanceWorks.Add(createdWork);
+            }
+        }
+
+        public async Task<MaintenanceWork?> CreateMCWork(MaintenanceWork maintenanceWork)
+        {
+            var response = await _httpClient.PostAsJsonAsync(configuration["BaseAddress"] + "MaintenanceWork", maintenanceWork);
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+                return null;
+
+            response.EnsureSuccessStatusCode();
+
+            var createdWork = await response.Content.ReadFromJsonAsync<MaintenanceWork>();
+            return createdWork;
+        }
+
+
+        public async Task<bool> addHouseToWork(int houseId, int maintenanceWorkId)
+        {
+            var response = await _httpClient.PostAsync($"{configuration["BaseAddress"]}MaintenanceWork/{maintenanceWorkId}/house/{houseId}", null);
+
+            return response.IsSuccessStatusCode;
         }
     }
 }
