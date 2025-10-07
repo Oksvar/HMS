@@ -1,12 +1,15 @@
 ﻿@page "/ProblemDetails"
 @page "/ProblemDetails/{id:int}"
 @using HouseManagementSystem.Client.Services.MaintenanceContactService
+@using HouseManagementSystem.Client.Services.MaintenanceWorkService
 @using HouseManagementSystem.Client.Services.ProblemService
 @using HouseManagementSystem.Models
 @inject IProblemService problemService;
 @inject IMaintenanceContactService maintenanceContactService;
+@inject IMaintenanceWorkService maintenanceWorkService;
 @using HouseManagementSystem.Client.Services;
 @using HouseManagementSystem.Models.DTO;
+@using static HouseManagementSystem.Models.Enums
 @inject NavigationManager NavigationManager;
 
 
@@ -23,7 +26,15 @@
     {
         <div class="card mb-3 shadow p-3">
             <div class="card-body">
-                <h5 class="card-title">Problem: @problemDetail.problem.Title</h5>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="card-title mb-0">Problem: @problemDetail.problem.Title</h5>
+                    <Button Color="ButtonColor.Primary"
+                            Type="ButtonType.Link"
+                            @onclick="ShowModal">
+                        Create Work
+                    </Button>
+                </div>
+
                 <p><strong>Description:</strong> @problemDetail.problem.Description</p>
                 <p><strong>Type:</strong> @problemDetail.problemType?.ProblemTypeId</p>
 
@@ -72,6 +83,7 @@
                 </div>
             </div>
         </div>
+
     }
 </div>
 
@@ -93,16 +105,25 @@
                 @foreach (var contact in maintenanceContacts)
                 {
                     <div class="col-md-4 mb-3">
-                        <Card Style="width: 18rem;">
+                        <Card style="width: 18rem; position: relative;">
                             <CardBody>
+                                
+                                <div style="position: absolute; top: 10px; right: 10px;">
+                                    <input type="checkbox"
+                                           checked="@(selectedContactId == contact.ContactId)"
+                                           @onclick="() => OnContactSelected(contact.ContactId)" />
+                                </div>
+
                                 <CardTitle>@contact.Name</CardTitle>
                                 <CardText>
-                                    <p><strong>Specialization:</strong>@contact.ContactQualification</p>
+                                    <p><strong>Specialization:</strong> @contact.ContactQualification</p>
                                     <p><strong>Phone:</strong> @contact.PhoneNumber</p>
                                     <p><strong>Email:</strong> @contact.Email</p>
                                 </CardText>
+
                                 <Button Color="ButtonColor.Primary"
-                                        Type="ButtonType.Link" @onclick="(() => NavigateToMC(contact.ContactId))">
+                                        Type="ButtonType.Link"
+                                        @onclick="(() => NavigateToMC(contact.ContactId))">
                                     Details
                                 </Button>
                             </CardBody>
@@ -113,12 +134,67 @@
         }
     </div>
 </div>
+
+<Modal @ref="lgModal" title="Create Maintenance Work" Size="ModalSize.Large">
+    <BodyTemplate>
+        @if (selectedContactId == null || Id == null)
+        {
+            <div class="alert alert-warning">
+                Please select a contact before creating a work.
+            </div>
+        }
+        else
+        {
+            <EditForm Model="newWork" OnValidSubmit="HandleCreate">
+                <DataAnnotationsValidator />
+                 <div class="mb-3">
+                    <label class="form-label">Selected Contact</label>
+                    <InputNumber @bind-Value="selectedContactId" class="form-control" disabled />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Problem ID</label>
+                    <InputNumber @bind-Value="Id" class="form-control" disabled />
+                </div> 
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Start Date</label>
+                        <InputDate @bind-Value="newWork.StartDate" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">End Date</label>
+                        <InputDate @bind-Value="newWork.EndDate" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mt-3 d-flex justify-content-end">
+                    <button type="button" class="btn btn-secondary me-2" @onclick="CloseModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </EditForm>
+        }
+    </BodyTemplate>
+</Modal>
 @code {
     [Parameter]
     public int? Id { get; set; }
     private Problem problem { get; set; } = new Problem();
     private ProblemDetailsDTO problemDetail;
     private List<ContactCardDTO> maintenanceContacts = new();
+    private int? selectedContactId = null;
+    private Modal lgModal = default!;
+    private async Task ShowModal()
+    {
+        await lgModal.ShowAsync();
+    }
+
+    private void OnContactSelected(int contactId)
+    {
+        selectedContactId = selectedContactId == contactId ? null : contactId;
+    }
+
     protected override async Task OnParametersSetAsync()
     {
         if (Id != null)
@@ -131,6 +207,12 @@
         }
 
     }
+    private MaintenanceWork newWork = new MaintenanceWork
+    {
+        StartDate = DateTime.UtcNow,
+        EndDate = DateTime.UtcNow.AddDays(1),
+		Status = WorkStatus.Pending
+    };
 
     async Task GetDetailsByProblemId(int problemid)
     {
@@ -159,5 +241,40 @@
     void NavigateToMC(int id)
     {
         NavigationManager.NavigateTo($"MaintenanceContactInfo/{id}");
+    }
+
+    private async Task HandleCreate()
+    {
+        if (selectedContactId is null || Id is null || problemDetail?.house is null)
+            return;
+
+        newWork.MaintenanceContactId = selectedContactId.Value;
+        newWork.ProblemId = Id.Value;
+        newWork.Status = 0;
+
+        var now = DateTime.UtcNow;
+        newWork.StartDate ??= now;
+        newWork.EndDate ??= now.AddDays(1);
+
+
+        var createdWork = await maintenanceWorkService.CreateMCWork(newWork);
+
+        if (createdWork != null)
+        {
+            await maintenanceWorkService.addHouseToWork(problemDetail.house.HouseId, createdWork.WorkId);
+
+            newWork = new MaintenanceWork
+            {
+                StartDate = DateTime.UtcNow,
+                EndDate = DateTime.UtcNow.AddDays(1),
+                Status = 0
+            };
+
+            await lgModal.HideAsync();
+        }
+    }
+    private async Task CloseModal()
+    {
+        await lgModal.HideAsync();
     }
 }
