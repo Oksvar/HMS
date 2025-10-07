@@ -8,5 +8,6 @@ namespace HouseManagementSystem.Client.Services.MaintenanceContactService
         Task<List<ContactCardDTO>> GetContactCardDTO(int id);
         Task<MaintenanceContact> GetOneContact(int id);
         Task<List<Qualification>> GetContactQualification(int id);
+        Task<MaintenanceContactInfoDTO> GetInformationAboutContact(int id);
     }
 }
