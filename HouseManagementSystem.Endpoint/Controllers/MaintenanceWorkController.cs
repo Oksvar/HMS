@@ -32,10 +32,11 @@ namespace HouseManagementSystem.Endpoint.Controllers
             return maintenanceWorkLogic.getMaintenanceWorkById(id);
         }
         [HttpPost]
-        public void addMaintenanceWork([FromBody] MaintenanceWork maintenanceWork)
+        public ActionResult<MaintenanceWork> addMaintenanceWork([FromBody] MaintenanceWork maintenanceWork)
         {
             maintenanceWorkLogic.addMaintenanceWork(maintenanceWork);
             hubContext.Clients.All.SendAsync("MaintenanceWorkAdded", maintenanceWork);
+            return Ok(maintenanceWork);
         }
         [HttpDelete("{id}")]
         public void deleteMaintenanceWork(int id)
@@ -55,10 +56,10 @@ namespace HouseManagementSystem.Endpoint.Controllers
             return await maintenanceWorkLogic.GetMaintenanceWorkAsync(houseId);
         }
         [HttpPost("{maintenanceWorkId}/house/{houseId}")]
-        public void AddQualificationToMaintenanceContact(int maintenanceWorkId, int houseId)
+        public void AddHouseToMaintenanceContact(int maintenanceWorkId, int houseId)
         {
             maintenanceWorkLogic.assignMaintenanceWorkToHouse(maintenanceWorkId, houseId);
-            hubContext.Clients.All.SendAsync("QualificationAddedToMaintenanceContact");
+            hubContext.Clients.All.SendAsync("HousesAddedToMaintenanceContact");
         }
     }
 }
