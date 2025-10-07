@@ -21,5 +21,6 @@ namespace HouseManagementSystem.Logic.MaintananceContactFolder
         void removeQualificationFromMaintenanceContact(int MCQid);
         IList<MaintenanceWork> GetMaintenanceWorks(int MCid);
         Task<IList<ContactCardDTO>> GetMaintenanceCardAsync(int problemTypeId);
+        Task<MaintenanceContactInfoDTO> GetMaintenanceInfoAsync(int id);
     }
 }
