@@ -66,11 +66,11 @@ else
                       Responsive="true"
                       Style="width: 100%; height: auto;">
                     <GridColumns>
-                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Problem">@context.ProblemTitle</GridColumn>
-                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Renovation">@context.RenovationName</GridColumn>
-                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Status">@context.IsCompleted</GridColumn>
-                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Start">@context.StartTime?.ToShortDateString()</GridColumn>
-                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="End">@context.EndTime?.ToShortDateString()</GridColumn>
+                        <GridColumn TItem="MaintenanceWorkDTO" PropertyName="Problem" HeaderText="Problem">@context.ProblemTitle</GridColumn>
+                        <GridColumn TItem="MaintenanceWorkDTO" PropertyName="Renovation" HeaderText="Renovation">@context.RenovationName</GridColumn>
+                        <GridColumn TItem="MaintenanceWorkDTO" PropertyName="Status" HeaderText="Status">@context.IsCompleted</GridColumn>
+                        <GridColumn TItem="MaintenanceWorkDTO" PropertyName="Start" HeaderText="Start">@context.StartTime?.ToShortDateString()</GridColumn>
+                        <GridColumn TItem="MaintenanceWorkDTO" PropertyName="End" HeaderText="End">@context.EndTime?.ToShortDateString()</GridColumn>
                     </GridColumns>
                 </Grid>
             }
