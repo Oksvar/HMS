@@ -1,4 +1,5 @@
-﻿using HouseManagementSystem.Models;
+﻿using HouseManagementSystem.Client.Pages.House;
+using HouseManagementSystem.Models;
 using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Components;
 using System.Net.Http;
@@ -19,6 +20,15 @@ namespace HouseManagementSystem.Client.Services.MaintenanceContactService
             _httpClient = httpClient;
         }
 
+        public List<MaintenanceContact> MaintenanceContacts { get; set; } = new List<MaintenanceContact>();
+
+        public async Task<bool> addQualificationToContact(int contactId, int qualificationId)
+        {
+            var response = await _httpClient.PostAsync($"{configuration["BaseAddress"]}MaintenanceContact/{contactId}/qualifications/{qualificationId}", null);
+
+            return response.IsSuccessStatusCode;
+        }
+
         public async Task<List<ContactCardDTO>> GetContactCardDTO(int id)
         {
             var result = await _httpClient.GetFromJsonAsync<List<ContactCardDTO>>(configuration["BaseAddress"] + "MaintenanceContact/" + id + "/ContactCard");
@@ -33,6 +43,16 @@ namespace HouseManagementSystem.Client.Services.MaintenanceContactService
             if (result != null)
                 return result;
             throw new Exception("This given house does not exist");
+        }
+
+        public async Task GetContacts()
+        {
+            MaintenanceContacts = new List<MaintenanceContact>();
+            var result = await _httpClient.GetFromJsonAsync<List<MaintenanceContact>>(configuration["BaseAddress"] + "MaintenanceContact");
+            if (result != null)
+            {
+                MaintenanceContacts = result;
+            }
         }
 
         public async Task<MaintenanceContactInfoDTO> GetInformationAboutContact(int id)
