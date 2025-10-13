@@ -52,7 +52,7 @@ namespace HouseManagementSystem.Logic.ProblemFolder
         {
 
             var problems = repository.GetAll()
-        .Where(p => p.HouseId == houseId)
+        .Where(p => p.HouseId == houseId).Where(p => p.MaintenanceWorks.Count()==0 || p.MaintenanceWorks.Any(y => y.Status != Enums.WorkStatus.Completed))
         .ToList();
             var houses = houseRepository.GetAll().ToList();
             var tenants = tenantRepository.GetAll().ToList();
