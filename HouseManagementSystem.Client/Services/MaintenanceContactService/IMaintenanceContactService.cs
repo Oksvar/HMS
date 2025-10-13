@@ -5,6 +5,7 @@ namespace HouseManagementSystem.Client.Services.MaintenanceContactService
 {
     public interface IMaintenanceContactService
     {
+        Task<bool> CreateContact(MaintenanceContact contact);
         List<MaintenanceContact> MaintenanceContacts { get; set; }
         Task<List<ContactCardDTO>> GetContactCardDTO(int id);
         Task<MaintenanceContact> GetOneContact(int id);
