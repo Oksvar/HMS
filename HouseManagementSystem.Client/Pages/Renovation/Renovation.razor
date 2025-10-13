@@ -1,21 +1,30 @@
 ﻿@page "/renovationneed"
 @page "/renovationneed/{id:int}"
 @using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Client.Services.MaintenanceContactService
+@using HouseManagementSystem.Client.Services.MaintenanceWorkService
 @using HouseManagementSystem.Client.Services.RenovationNeedService
 @using HouseManagementSystem.Models;
+@using static HouseManagementSystem.Models.Enums
 @inject IHouseService houseService;
 @inject IRenovationNeedService renovationNeedService;
+@inject IMaintenanceWorkService maintenanceWorkService;
+@inject IMaintenanceContactService maintenanceContactService;
 
 <PageTitle> House - @house.Address</PageTitle>
 <h3> House - @house.Address</h3>
+
 <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2 mb-3">
     <Button Color="ButtonColor.Primary" @onclick="@(() => OpenCreatModal(house.HouseId))"> Add New Renovation </Button>
+    <Button Color="ButtonColor.Primary" @onclick="@(() => OpenWorkModal(house.HouseId))"> Creat Active Work </Button>
 </div>
 <Grid TItem="RenovationNeed"
       Class="table table-hover table-bordered"
       Data="@renovationNeed"
-      AllowRowClick="false"
+      AllowRowClick="true"
       AllowFiltering="true"
+      AllowSelection="true"
+      SelectedItemsChanged="OnSelectedRenovationChanged"
       Responsive="true"
       Style="width: 100%; height: auto;">
     <GridColumns>
@@ -29,7 +38,7 @@
 
 <Modal @ref="lgNewRenovationModal" Title="New Renovation" Size="ModalSize.Large">
     <BodyTemplate>
-        <EditForm Model="renovationneed" OnSubmit="HandleRenovationSubmit" class="p-3">
+        <EditForm Model="renovationneed" OnSubmit="HandleRenovationSubmit" class="p-3" Context="RenovationNeedContext">
 
             <div class="card p-4 shadow-sm">
                 <h5 class="mb-4">Add Renovation Need</h5>
@@ -61,7 +70,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2 mt-4">
-                    <Button Color="ButtonColor.Secondary"  @onclick="OnHideKeeperModalClick">
+                    <Button Color="ButtonColor.Secondary" @onclick="() => CloseModalAsync(lgNewRenovationModal)">
                         Back
                     </Button>
                     <Button Color="ButtonColor.Primary" Type="ButtonType.Submit">
@@ -73,6 +82,64 @@
     </BodyTemplate>
 </Modal>
 
+<Modal @ref="lgNewWorkModal" Title="New Work" Size="ModalSize.Large">
+    <BodyTemplate>
+        @if (selectedRenovationNeed == null || Id == null)
+        {
+            <div class="alert alert-warning">
+                Please select a renovation before creating a work.
+            </div>
+        }
+        else
+        {
+            <EditForm Model="newWork" OnValidSubmit="HandleRenovationAddedToWork" Context="NewWorkContext">
+                <DataAnnotationsValidator />
+                <div class="mb-3">
+                    <label class="form-label">Selected Contact</label>
+                    <InputNumber @bind-Value="selectedRenovationNeed.RenovationNeedId" class="form-control" disabled />
+                </div>
+
+                <Grid TItem="MaintenanceContact"
+                      Class="table table-hover table-bordered"
+                      Data="@maintenanceContacts"
+                      AllowRowClick="true"
+                      AllowFiltering="true"
+                      AllowSelection="true"
+                      SelectedItemsChanged="OnSelectedMaintenanceChanged"
+                      Responsive="true"
+                      Style="width: 100%; height: auto;">
+                    <GridColumns>
+                        <GridColumn TItem="MaintenanceContact" HeaderText="Name" PropertyName="Name">@context.Name</GridColumn>
+                        <GridColumn TItem="MaintenanceContact" HeaderText="Phone" PropertyName="Phone">@context.Phone</GridColumn>
+                        <GridColumn TItem="MaintenanceContact" HeaderText="Comment" PropertyName="Comment">@context.Comment</GridColumn>
+                    </GridColumns>
+                </Grid>
+
+                <div class="mb-3">
+                    <label class="form-label">Renovation ID</label>
+                    <InputNumber @bind-Value="Id" class="form-control" disabled />
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Start Date</label>
+                        <InputDate @bind-Value="newWork.StartDate" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">End Date</label>
+                        <InputDate @bind-Value="newWork.EndDate" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mt-3 d-flex justify-content-end">
+                    <button type="button" class="btn btn-secondary me-2" @onclick="() => CloseModalAsync(lgNewWorkModal)">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </EditForm>
+        }
+    </BodyTemplate>
+</Modal>
 
 @code {
     [Parameter]
@@ -82,19 +149,35 @@
     [Parameter]
     public int? renovationID { get; set; }
 
-    public RenovationNeed renovationneed { get; set; } = new RenovationNeed();
+    public RenovationNeed renovationneed { get; set; } = new RenovationNeed()
+    {
+        DeadLine = DateTime.Today
+    };
+    List<MaintenanceContact> maintenanceContacts = new();
+    public MaintenanceContact selectedContact { get; set; } = new MaintenanceContact();
+    public RenovationNeed selectedRenovationNeed { get; set; } = new RenovationNeed();
     public House house { get; set; } = new House();
     List<RenovationNeed> renovationNeed = new();
 
     private Modal lgNewRenovationModal = default!;
+    private Modal lgNewWorkModal = default!;
 
     protected override async Task OnParametersSetAsync()
     {
         if (Id != null)
         {
             house = await houseService.GetOneHouse((int)Id);
-            await GetRenovationNeedByHouseId(house.HouseId);
+
         }
+        await GetRenovationNeedByHouseId(house.HouseId);
+        await maintenanceContactService.GetContacts();
+        maintenanceContacts = maintenanceContactService.MaintenanceContacts;
+
+    }
+    protected override void OnInitialized()
+    {
+        renovationneed.DeadLine = DateTime.Today;
+        StateHasChanged();
     }
 
     async Task GetRenovationNeedByHouseId(int houseId)
@@ -107,9 +190,13 @@
         }
     }
 
-    private async Task OnHideKeeperModalClick()
+    private async Task CloseModalAsync(Modal modal)
     {
-        await lgNewRenovationModal.HideAsync();
+        if (modal is not null)
+        {
+            await modal.HideAsync();
+            StateHasChanged();
+        }
     }
 
     async Task OpenCreatModal(int houseId)
@@ -120,6 +207,15 @@
             HouseId = houseId
         };
         await lgNewRenovationModal.ShowAsync();
+    }
+    async Task OpenWorkModal(int houseId)
+    {
+        this.houseId = houseId;
+        renovationneed = new RenovationNeed
+        {
+            HouseId = houseId
+        };
+        await lgNewWorkModal.ShowAsync();
     }
 
     async Task HandleRenovationSubmit()
@@ -139,4 +235,60 @@
             StateHasChanged();
         }
     }
+    async Task HandleCreatActiveWork()
+    {
+        bool success = true;
+
+        if (renovationID == null)
+        {
+            success = await renovationNeedService.CreateRenovation(renovationneed);
+        }
+
+        if (success)
+        {
+            await GetRenovationNeedByHouseId(house.HouseId);
+
+            await lgNewRenovationModal.HideAsync();
+            StateHasChanged();
+        }
+    }
+    private void OnSelectedRenovationChanged(HashSet<RenovationNeed> args)
+    {
+        selectedRenovationNeed = args.FirstOrDefault();
+    }
+    private void OnSelectedMaintenanceChanged(HashSet<MaintenanceContact> args)
+    {
+        selectedContact = args.FirstOrDefault();
+    }
+    private MaintenanceWork newWork = new MaintenanceWork
+    {
+        StartDate = DateTime.UtcNow,
+        EndDate = DateTime.UtcNow.AddDays(1),
+        Status = WorkStatus.Pending
+    };
+
+    async Task HandleRenovationAddedToWork()
+    {
+        newWork.RenovationNeedId = selectedRenovationNeed.RenovationNeedId;
+        newWork.Status = 0;
+        newWork.MaintenanceContactId = selectedContact.ContactId;
+
+        var now = DateTime.UtcNow;
+        newWork.StartDate = now;
+        newWork.EndDate = now.AddDays(1);
+
+        var createdWork = await maintenanceWorkService.CreateMCWork(newWork);
+        if (createdWork != null)
+        {
+            await maintenanceWorkService.addHouseToWork(houseId, createdWork.WorkId);
+            newWork = new MaintenanceWork
+            {
+                StartDate = DateTime.UtcNow,
+                EndDate = DateTime.UtcNow.AddDays(1),
+                Status = 0
+			};
+            await lgNewWorkModal.HideAsync();
+        }
+    }
+    
 }
