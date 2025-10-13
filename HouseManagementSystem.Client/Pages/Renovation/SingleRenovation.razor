@@ -1,0 +1,92 @@
+﻿@page "/renovation"
+@page "/renovation/{id:int}"
+@using HouseManagementSystem.Client.Services.RenovationNeedService
+@using HouseManagementSystem.Models
+@inject IRenovationNeedService renovationNeedService
+<h3>SingleRenovation</h3>
+
+<div class="card shadow-sm p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Renovation Details</h4>
+        <Button Color="ButtonColor.Primary" IconName="pencil" @onclick="EnableEditMode" id="editBtn">
+            Edit Renovation
+        </Button>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Name</label>
+            <TextInput @bind-Value="renovationneed.Name"
+                       Placeholder="Renovation name"
+                       Disabled="@isDisabled"
+                       Class="w-100" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Cost</label>
+            <NumberInput @bind-Value="renovationneed.Cost"
+                       Placeholder="Cost"
+                       Disabled="@isDisabled"
+                       Class="w-100" />
+        </div>
+
+        <div class="col-md-12">
+            <label class="form-label fw-semibold">Description</label>
+            <TextAreaInput @bind-Value="renovationneed.Description"
+                       Placeholder="Description"
+                       Disabled="@isDisabled"
+                       Class="w-100" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Priority</label>
+            <InputNumber @bind-Value="renovationneed.Priority"
+                       Placeholder="Priority"
+                       Disabled="@isDisabled"
+                       Class="w-100" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Deadline</label>
+            <InputDate @bind-Value="renovationneed.DeadLine"
+                       Disabled="@isDisabled"
+                       Class="form-control" />
+        </div>
+    </div>
+
+    @if (!isDisabled)
+    {
+        <div class="mt-4 d-flex justify-content-end">
+            <Button Color="ButtonColor.Success" IconName="save" @onclick="SaveChanges">
+                Save Changes
+            </Button>
+        </div>
+    }
+</div>
+
+@code {
+	[Parameter]
+	public int? Id { get; set; }
+	public RenovationNeed renovationneed { get; set; } = new RenovationNeed();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            renovationneed = await renovationNeedService.GetOneRenovationNeed((int)Id);
+
+        }       
+    }
+    private bool isDisabled = true;
+
+    private void EnableEditMode()
+    {
+        isDisabled = false;
+    }
+
+    private void SaveChanges()
+    {
+        isDisabled = true;
+        // Handle saving logic here later
+    }
+}
