@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static HouseManagementSystem.Models.Enums;
 
 namespace HouseManagementSystem.Logic.HouseFolder
 {
@@ -105,7 +106,8 @@ namespace HouseManagementSystem.Logic.HouseFolder
 
         public IList<RenovationNeed> GetRenovationNeedsOfTheHouse(int id)
         {
-            return renovationNeedRepository.GetAll().Where(r => r.HouseId == id).ToList();
+            var renovationsForHouse = renovationNeedRepository.GetAll().Where(r => r.HouseId == id).ToList();
+            return renovationsForHouse.Where(x => x.MaintenanceWorks.Count()==0 || x.MaintenanceWorks.Any(y => y.Status != WorkStatus.Completed)).ToList();
         }
 
         public IList<Representative> getRepresentativesOfTheHouse(int id)
