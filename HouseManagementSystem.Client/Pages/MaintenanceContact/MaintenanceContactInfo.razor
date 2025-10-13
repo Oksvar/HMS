@@ -4,6 +4,7 @@
 @using HouseManagementSystem.Models
 @using HouseManagementSystem.Models.DTO
 @inject IMaintenanceContactService maintenanceContactService;
+@inject NavigationManager Navi;
 
 @if (Id == null)
 {
@@ -61,13 +62,42 @@ else
                       Data="@maintenanceContact.WorkHistory"
                       Class="table table-hover table-bordered"
                       AllowRowClick="true"
-                      OnRowDoubleClick="OnRowDoubleClick"
                       AllowFiltering="false"
                       Responsive="true"
                       Style="width: 100%; height: auto;">
                     <GridColumns>
-                        <GridColumn TItem="MaintenanceWorkDTO" PropertyName="Problem" HeaderText="Problem">@context.ProblemTitle</GridColumn>
-                        <GridColumn TItem="MaintenanceWorkDTO" PropertyName="Renovation" HeaderText="Renovation">@context.RenovationName</GridColumn>
+                        @* <GridColumn TItem="MaintenanceWorkDTO" PropertyName="Problem" HeaderText="Problem">@context.ProblemTitle</GridColumn> *@
+                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Problem">
+                            <ChildContent Context="item">
+                                @if (item.ProblemId is not null)
+                                {
+                                    <span style="color: blue; text-decoration: underline; cursor: pointer;"
+                                          @onclick="@(() => GoToProblem(item.ProblemId.Value))">
+                                        @item.ProblemTitle
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
+                            </ChildContent>
+                        </GridColumn>
+                        @* <GridColumn TItem="MaintenanceWorkDTO" PropertyName="Renovation" HeaderText="Renovation">@context.RenovationName</GridColumn> *@
+                        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Renovation">
+                            <ChildContent Context="item">
+                                @if (item.RenovationNeedId is not null)
+                                {
+                                    <span style="color: blue; text-decoration: underline; cursor: pointer;"
+                                          @onclick="@(() => GoToRenovation(item.RenovationNeedId.Value))">
+                                        @item.RenovationName
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
+                            </ChildContent>
+                        </GridColumn>
                         <GridColumn TItem="MaintenanceWorkDTO" PropertyName="Status" HeaderText="Status">@context.IsCompleted</GridColumn>
                         <GridColumn TItem="MaintenanceWorkDTO" PropertyName="Start" HeaderText="Start">@context.StartTime?.ToShortDateString()</GridColumn>
                         <GridColumn TItem="MaintenanceWorkDTO" PropertyName="End" HeaderText="End">@context.EndTime?.ToShortDateString()</GridColumn>
@@ -82,11 +112,11 @@ else
     }
 </div>
 
-
 @code {
 	[Parameter]
 	public int? Id { get; set; }
     public MaintenanceContactInfoDTO? maintenanceContact { get; set; }
+    private Modal lgModal = default!;
 	protected override async Task OnParametersSetAsync()
 	{
         if (Id != null)
@@ -109,6 +139,15 @@ else
 	// }
     private void OnRowDoubleClick(GridRowEventArgs<MaintenanceWorkDTO> args)
 	{
-		throw new NotImplementedException();
+		
 	}
+
+    void GoToProblem(int problemId)
+    {
+        Navi.NavigateTo($"/ProblemDetails/{problemId}");
+    }
+    void GoToRenovation(int renovationId)
+    {
+        Navi.NavigateTo($"/renovation/{renovationId}");
+    }
 }
