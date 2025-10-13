@@ -2,16 +2,23 @@
 @using HouseManagementSystem.Client.Services.MaintenanceContactService
 @using HouseManagementSystem.Client.Services.Qualifications
 @using HouseManagementSystem.Models
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
 @inject IMaintenanceContactService maintenanceContactService;
 @inject IQualificationService qualificationServices;
+@inject NavigationManager Navigation;
 
 <h5>Maintenance contacts</h5>
 <PageTitle>Maintenance contacts</PageTitle>
 <Toasts class="p-3" Messages="messages" AutoHide="true" Delay="6000" Placement="ToastsPlacement.TopRight" />
-<Button Color="ButtonColor.Primary" @onclick="ShowModal">
+<div class="d-flex mb-3 gap-2">
+<Button Color="ButtonColor.Primary" @onclick="() => ShowModalAsync(lgModal)">
 	Assign qualification
 </Button>
 
+<Button Color="ButtonColor.Primary" @onclick="() => ShowModalAsync(lgModalCreat)">
+	Creat New Contact
+</Button>
+</div>
 <Grid TItem="MaintenanceContact"
 	  Data="maintenanceContact"
 	  Class="table table-hover table-bordered table-striped"
@@ -95,28 +102,73 @@
         </div>
 
         <div class="mt-3 d-flex justify-content-end gap-2">
-            <Button Color="ButtonColor.Secondary" @onclick="CloseModal">Close</Button>
+            <Button Color="ButtonColor.Secondary" @onclick="() => CloseModalAsync(lgModal)">Close</Button>
             <Button Color="ButtonColor.Primary" @onclick="HandleAssignQualificationSubmit">Assign</Button>
         </div>
     </BodyTemplate>
 </Modal>
 
+<Modal @ref="lgModalCreat" title="Create Maintenance Contact" Size="ModalSize.ExtraLarge">
+    <BodyTemplate>
+        <p>This feature under development</p>
+        <EditForm Model="@maintenanceContact" OnValidSubmit="@HandleCreateContact">
+            <DataAnnotationsValidator/>
+            <ValidationSummary />
+            <div class="row g-3 mt-2">
+                <div class="col-md-6">
+                    <label class="form-label">Name</label>
+                    <InputText @bind-Value="mContact.Name" class="form-control" placeholder="Enter contact name" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Phone</label>
+                    <InputText @bind-Value="mContact.Phone" class="form-control" placeholder="Enter phone number" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <InputText @bind-Value="mContact.Email" class="form-control" placeholder="Enter email address" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Comment</label>
+                    <InputTextArea @bind-Value="mContact.Comment" class="form-control" rows="2" placeholder="Add optional comment" />
+                </div>
+            </div>
+
+            <div class="mt-3 d-flex justify-content-end">
+                <Button Color="ButtonColor.Secondary" @onclick="() => CloseModalAsync(lgModalCreat)">Close</Button>
+                <Button Color="ButtonColor.Primary" @onclick="HandleCreateContact">Creat</Button>
+            </div>
+        </EditForm>      
+	</BodyTemplate>
+</Modal>
+
 
 @code {
+    private MaintenanceContact mContact = new();
     List<MaintenanceContact> maintenanceContact = new();
     List<Qualification> qualifications = new();
     private List<MaintenanceContact> selectedContact = new();
+	private MaintenanceContact selctedGridContact = new();
     private List<Qualification> selectedQualification = new();
     private Modal lgModal = default!;
-    private async Task ShowModal()
+    private Modal lgModalCreat = default!;
+    private async Task ShowModalAsync(Modal modal)
     {
-        await lgModal.ShowAsync();
-        StateHasChanged();
+        if (modal is not null)
+        {
+            await modal.ShowAsync();
+            StateHasChanged();
+        }
     }
-    private async Task CloseModal()
+    private async Task CloseModalAsync(Modal modal)
     {
-        await lgModal.HideAsync();
-        StateHasChanged();
+        if (modal is not null)
+        {
+            await modal.HideAsync();
+            StateHasChanged();
+        }
     }
     private void OnSelectedMContactChanged(IEnumerable<MaintenanceContact> Contacts)
     {
@@ -145,9 +197,10 @@
             throw new Exception("Error fetching data");
         }
     }
-    private Task OnRowDoubleClick(GridRowEventArgs<MaintenanceContact> args)
+    private async Task OnRowDoubleClick(GridRowEventArgs<MaintenanceContact> args)
     {
-        throw new Exception("awowwo");
+        selctedGridContact = args.Item;
+		Navigation.NavigateTo($"/MaintenanceContactInfo/{selctedGridContact.ContactId}");
     }
     async Task HandleAssignQualificationSubmit()
     {
@@ -159,34 +212,50 @@
         if (success)
         {
             Console.WriteLine($"Keeper {selectedContacts.ContactId} assigned successfully!");
-            CloseModal();
-            ShowMessage(ToastType.Success);
+            CloseModalAsync(lgModal);
+            ShowToast($"Contact {selectedContacts.Name} successfully assigned to {selectedQualifications.Name}", ToastType.Success);
 
         }
         else
         {
             Console.WriteLine("Failed to assign keeper. Please try again.");
-            ShowMessage(ToastType.Danger);
+            ShowToast($"Failed to assign {selectedContacts.Name} to {selectedQualifications.Name}", ToastType.Danger);
         }
 
     }
     #region Toast
-    List<ToastMessage> messages = new List<ToastMessage>();
-    private void ShowMessage(ToastType toastType) => messages.Add(CreateToastMessage(toastType));
+	//Reusable toasts component
+    private List<ToastMessage> messages = new();
 
-    private ToastMessage CreateToastMessage(ToastType toastType)
+    private void ShowToast(string message, ToastType type = ToastType.Info)
     {
-        var selectedContacts = selectedContact.First();
-        var selectedQualifications = selectedQualification.First();
-
-        return new ToastMessage
+        messages.Add(new ToastMessage
         {
-            Type = toastType,
-            Message = toastType == ToastType.Success
-                ? $"Contact {selectedContacts.Name} successfully assigned to {selectedQualifications.Name}"
-                : $"Failed to assign {selectedContacts.Name} to {selectedQualifications.Name}"
-        };
-    }
+            Message = message,
+            Type = type
+        });
 
+        if (messages.Count > 5)
+            messages.RemoveAt(0);
+
+        StateHasChanged();
+    }   
     #endregion
+    async Task HandleCreateContact()
+    {
+        bool success;
+        success = await maintenanceContactService.CreateContact(mContact);
+        if (success)
+        {
+            ShowToast($"Contact successfully added", ToastType.Success);
+            await maintenanceContactService.GetContacts();
+            maintenanceContact = maintenanceContactService.MaintenanceContacts;
+			CloseModalAsync(lgModalCreat);
+        }
+        else
+        {
+            ShowToast($"Failed to add contact", ToastType.Danger);
+
+		}
+    }
 }
