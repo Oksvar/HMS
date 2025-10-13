@@ -25,7 +25,7 @@
         <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Contact" PropertyName="ContactName">@context.ContactName</GridColumn>
         <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Equipment" PropertyName="EquipmentName">@context.EquipmentName</GridColumn>
         <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Renovation" PropertyName="RenovationName">@context.RenovationName</GridColumn>
-        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Status" PropertyName="IsCompleted">@context.IsCompleted</GridColumn>
+        <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Status" PropertyName="IsCompleted" FilterOperator="FilterOperator.NotEquals" FilterValue="Completed">@context.IsCompleted</GridColumn>
         <GridColumn TItem="MaintenanceWorkDTO" HeaderText="Start Date" PropertyName="StartTime">@context.StartTime</GridColumn>
         <GridColumn TItem="MaintenanceWorkDTO" HeaderText="End Date" PropertyName="EndTime">@context.EndTime</GridColumn>
     </GridColumns>
