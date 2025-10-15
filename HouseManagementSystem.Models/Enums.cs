@@ -12,5 +12,9 @@ namespace HouseManagementSystem.Models
         {
             Pending, InProgress, Completed
         }
+        public enum RoleType
+        {
+            Tenant, Keeper, Representative
+        }
     }
 }
