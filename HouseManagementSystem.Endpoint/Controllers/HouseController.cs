@@ -118,6 +118,10 @@ namespace HouseManagementSystem.Endpoint.Controllers
         {
             return houseLogic.getKeepersOfTheHouse(houseId);
         }
-
+        [HttpGet("/ResidentsAndStaffDTO")]
+        public IEnumerable<ResidentsAndStaffDTO> GetResidentsAndStaffDTOMembers()
+        {
+            return houseLogic.getResidentsAndStaffDTO();
+        }
     }
 }
