@@ -1,0 +1,34 @@
+﻿@page "/HouseMembers";
+@using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Models
+@using HouseManagementSystem.Models.DTO
+@inject IHouseService houseService;
+<h3>HouseMembers</h3>
+
+<Grid TItem="ResidentsAndStaffDTO"
+      Class="table table-hover table-bordered"
+      Data="@residentsAndStaffDTO"
+      AllowRowClick="false"
+      AllowFiltering="true"
+      Responsive="true"
+      Style="width: 100%; height: auto;">
+    <GridColumns>
+        <GridColumn TItem="ResidentsAndStaffDTO" HeaderText="Name" PropertyName="Name">@context.Name</GridColumn>
+        <GridColumn TItem="ResidentsAndStaffDTO" HeaderText="Email" PropertyName="Email">@context.Email</GridColumn>
+        <GridColumn TItem="ResidentsAndStaffDTO" HeaderText="Phone" PropertyName="Phone">@context.Phone</GridColumn>
+        <GridColumn TItem="ResidentsAndStaffDTO" HeaderText="DOB" PropertyName="DateOfBirth">@context.DateOfBirth</GridColumn>
+        <GridColumn TItem="ResidentsAndStaffDTO" HeaderText="Comment" PropertyName="Phone">@context.Comment</GridColumn>
+        <GridColumn TItem="ResidentsAndStaffDTO" HeaderText="Role Type" PropertyName="RoleType">@context.RoleType</GridColumn>
+    </GridColumns>
+</Grid>
+
+@code {
+    public IEnumerable<ResidentsAndStaffDTO> residentsAndStaffDTO = new List<ResidentsAndStaffDTO>();
+    protected override async Task OnParametersSetAsync()
+    {
+       
+        await houseService.GetResidentsAndStaff();
+        residentsAndStaffDTO = houseService.residentsAndStaff;
+
+    }
+}
