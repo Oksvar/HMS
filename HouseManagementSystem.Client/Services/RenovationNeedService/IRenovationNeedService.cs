@@ -8,5 +8,6 @@ namespace HouseManagementSystem.Client.Services.RenovationNeedService
         Task<RenovationNeed> GetOneRenovationNeed(int id);
         Task<List<RenovationNeed>> getRenovationNeedByHouseId(int houseId);
         Task<bool> CreateRenovation(RenovationNeed renovation);
+        Task UpdateRenovation (RenovationNeed renovation);
     }
 }

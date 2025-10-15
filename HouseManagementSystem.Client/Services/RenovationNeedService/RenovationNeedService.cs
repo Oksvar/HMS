@@ -49,6 +49,13 @@ namespace HouseManagementSystem.Client.Services.RenovationNeedService
                 return result;
             throw new Exception("This given house does not exist");
         }
+
+        public async Task UpdateRenovation(RenovationNeed renovation)
+        {
+            var result = await httpClient.PutAsJsonAsync(configuration["BaseAddress"] + "renovationNeed", renovation);
+            SetRenovationNeed(result); 
+        }
+
         private async Task SetRenovationNeed(HttpResponseMessage result)
         {
             var response = await result.Content.ReadFromJsonAsync<List<RenovationNeed>>();
