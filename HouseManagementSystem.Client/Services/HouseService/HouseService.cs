@@ -22,6 +22,7 @@ namespace HouseManagementSystem.Client.Services.HouseService
             this.configuration = configuration;
         }
         public List<House> Houses { get; set; } = new List<House>();
+        public IEnumerable<ResidentsAndStaffDTO> residentsAndStaff { get; set; } = new List<ResidentsAndStaffDTO>();
 
         public async Task<bool> CreateHouse(HouseCreationDTO houseAndNumOfFloors)
         {
@@ -52,7 +53,6 @@ namespace HouseManagementSystem.Client.Services.HouseService
             if(result != null)
             {
                 Houses = result;
-            Houses = result;
             }
         }
 
@@ -160,6 +160,16 @@ namespace HouseManagementSystem.Client.Services.HouseService
             if (result != null)
                 return result;
             throw new Exception("This given house does not exist");
+        }
+
+        public async Task GetResidentsAndStaff()
+        {
+            residentsAndStaff = new List<ResidentsAndStaffDTO>();
+            var result = await httpClient.GetFromJsonAsync<List<ResidentsAndStaffDTO>>(configuration["BaseAddress"] + "ResidentsAndStaffDTO");
+            if (result != null)
+            {
+                residentsAndStaff = result;
+            }
         }
     }
 }

@@ -6,7 +6,9 @@ namespace HouseManagementSystem.Client.Services.HouseService
     public interface IHouseService
     {
         List<House> Houses { get; set; }
+        IEnumerable<ResidentsAndStaffDTO> residentsAndStaff { get; set; }
         Task GetHouses();
+        Task GetResidentsAndStaff();
         Task<House> GetOneHouse(int houseId);
         Task<bool> CreateHouse(HouseCreationDTO house);
         Task UpdateHouse(House house);
