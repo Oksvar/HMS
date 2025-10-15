@@ -1,5 +1,6 @@
 ﻿using HouseManagementSystem.Client.Pages.Flat;
 using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using HouseManagementSystem.Repository.EquipmentFolder;
 using HouseManagementSystem.Repository.FlatFolder;
 using HouseManagementSystem.Repository.FloorFolder;
@@ -9,6 +10,8 @@ using HouseManagementSystem.Repository.HouseRepresentativeFolder;
 using HouseManagementSystem.Repository.KeeperFolder;
 using HouseManagementSystem.Repository.ProblemFolder;
 using HouseManagementSystem.Repository.RenovationNeedFolder;
+using HouseManagementSystem.Repository.RepresentativeFolder;
+using HouseManagementSystem.Repository.TenantFolder;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -29,19 +32,25 @@ namespace HouseManagementSystem.Logic.HouseFolder
         IRenovationNeedRepository renovationNeedRepository;
         IHouseKeeperRepository housekeeperRepository;
         IHouseRepresentativeRepository representativeRepository;
+        ITenantRepository tenantRepository;
+        IKeeperRepository keeperRepository;
+        IRepresentativeRepository representativeRepositoryMain;
         public HouseLogic(IHouseRepository repository, IFlatRepository flatRepository,
                         IFloorRepository floorRepository, IEquipmentRepository equipmentRepository,
                         IProblemRepository problemRepository, IRenovationNeedRepository renovationNeedRepository,
-                        IHouseKeeperRepository housekeeperRepository, IHouseRepresentativeRepository representativeRepository)
+                        IHouseKeeperRepository housekeeperRepository, IHouseRepresentativeRepository representativeRepository, ITenantRepository tenantRepository, IKeeperRepository keeperRepository, IRepresentativeRepository representativeRepositoryMain)
         {
-           this.repository = repository;
-           this.flatRepository = flatRepository;
-           this.floorRepository = floorRepository;
+            this.repository = repository;
+            this.flatRepository = flatRepository;
+            this.floorRepository = floorRepository;
             this.equipmentRepository = equipmentRepository;
             this.problemRepository = problemRepository;
             this.renovationNeedRepository = renovationNeedRepository;
             this.housekeeperRepository = housekeeperRepository;
             this.representativeRepository = representativeRepository;
+            this.tenantRepository = tenantRepository;
+            this.keeperRepository = keeperRepository;
+            this.representativeRepositoryMain = representativeRepositoryMain;
         }
         public void addHouse(House house, int floors)
         {
@@ -87,6 +96,47 @@ namespace HouseManagementSystem.Logic.HouseFolder
         public House getHouseById(int id)
         {
             return repository.GetOne(id);
+        }
+
+        public IList<ResidentsAndStaffDTO> getResidentsAndStaffDTO()
+        {
+            var tenants = tenantRepository.GetAll().Select(t => new ResidentsAndStaffDTO
+            {
+                Id = t.tenantId,
+                Name = t.Name,
+                Phone = t.Phone,
+                DateOfBirth = t.DateOfBirth,
+                Email = t.Email,
+                Comment = t.Comment,
+                RoleType = RoleType.Tenant
+            }).ToList();
+            var keepers = keeperRepository.GetAll().Select(k => new ResidentsAndStaffDTO
+            {
+                Id = k.KeeeperId,
+                Name = k.Name,
+                Phone = k.Phone,
+                DateOfBirth = k.DateOfBirth,
+                Email = k.Email,
+                Comment = k.Comment,
+                RoleType = RoleType.Keeper
+            }).ToList();
+            var representatives = representativeRepositoryMain.GetAll().Select(r => new ResidentsAndStaffDTO
+            {
+                Id = r.RepresentativeId,
+                Name = r.Name,
+                Phone = r.Phone,
+                DateOfBirth = r.DateOfBirth,
+                Email = r.Email,
+                Comment = r.Comment,
+                RoleType = RoleType.Representative
+            }).ToList();
+
+            var result = tenants
+                .Union(keepers)
+                .Union(representatives)
+                .ToList();
+
+            return result;
         }
 
         public IList<House> getHouses()
