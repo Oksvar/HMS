@@ -2,6 +2,7 @@
 @page "/renovation/{id:int}"
 @using HouseManagementSystem.Client.Services.RenovationNeedService
 @using HouseManagementSystem.Models
+@using System.Threading.Tasks
 @inject IRenovationNeedService renovationNeedService
 <h3>SingleRenovation</h3>
 
@@ -69,24 +70,27 @@
 	public int? Id { get; set; }
 	public RenovationNeed renovationneed { get; set; } = new RenovationNeed();
 
-    protected override async Task OnParametersSetAsync()
-    {
-        if (Id != null)
-        {
-            renovationneed = await renovationNeedService.GetOneRenovationNeed((int)Id);
+	protected override async Task OnParametersSetAsync()
+	{
+		if (Id != null)
+		{
+			renovationneed = await renovationNeedService.GetOneRenovationNeed((int)Id);
 
-        }       
-    }
-    private bool isDisabled = true;
+		}       
+	}
+	private bool isDisabled = true;
 
-    private void EnableEditMode()
-    {
-        isDisabled = false;
-    }
+	private void EnableEditMode()
+	{
+		isDisabled = false;
+	}
 
-    private void SaveChanges()
-    {
-        isDisabled = true;
-        // Handle saving logic here later
+	private async Task SaveChanges()
+	{
+		isDisabled = true;
+		if (Id != null)
+		{
+			await renovationNeedService.UpdateRenovation(renovationneed);
+	    }
     }
 }
