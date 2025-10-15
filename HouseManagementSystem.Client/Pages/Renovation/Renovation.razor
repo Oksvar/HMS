@@ -6,6 +6,7 @@
 @using HouseManagementSystem.Client.Services.RenovationNeedService
 @using HouseManagementSystem.Models;
 @using static HouseManagementSystem.Models.Enums
+@inject NavigationManager NavigationManager;
 @inject IHouseService houseService;
 @inject IRenovationNeedService renovationNeedService;
 @inject IMaintenanceWorkService maintenanceWorkService;
@@ -24,6 +25,7 @@
       AllowRowClick="true"
       AllowFiltering="true"
       AllowSelection="true"
+      OnRowDoubleClick="OnRowDoubleClick"
       SelectedItemsChanged="OnSelectedRenovationChanged"
       Responsive="true"
       Style="width: 100%; height: auto;">
@@ -95,8 +97,8 @@
             <EditForm Model="newWork" OnValidSubmit="HandleRenovationAddedToWork" Context="NewWorkContext">
                 <DataAnnotationsValidator />
                 <div class="mb-3">
-                    <label class="form-label">Selected Contact</label>
-                    <InputNumber @bind-Value="selectedRenovationNeed.RenovationNeedId" class="form-control" disabled />
+                    <label class="form-label">Selected Renovation</label>
+                    <InputText @bind-Value="selectedRenovationNeed.Name" class="form-control" disabled />
                 </div>
 
                 <Grid TItem="MaintenanceContact"
@@ -116,8 +118,15 @@
                 </Grid>
 
                 <div class="mb-3">
-                    <label class="form-label">Renovation ID</label>
-                    <InputNumber @bind-Value="Id" class="form-control" disabled />
+                    @if (selectedContact != null)
+                    {
+                        <label class="form-label">Selected Cantact</label>
+                        <InputText @bind-Value="selectedContact.Name" class="form-control" disabled />            
+                    }
+                    else
+                    {
+                        <label class="form-label">You need to select a contact</label>
+                    }                   
                 </div>
 
                 <div class="row g-3">
@@ -142,153 +151,157 @@
 </Modal>
 
 @code {
-    [Parameter]
-    public int? Id { get; set; }
-    [Parameter]
-    public int houseId { get; set; }
-    [Parameter]
-    public int? renovationID { get; set; }
+	[Parameter]
+	public int? Id { get; set; }
+	[Parameter]
+	public int houseId { get; set; }
+	[Parameter]
+	public int? renovationID { get; set; }
 
-    public RenovationNeed renovationneed { get; set; } = new RenovationNeed()
+	public RenovationNeed renovationneed { get; set; } = new RenovationNeed()
     {
         DeadLine = DateTime.Today
     };
-    List<MaintenanceContact> maintenanceContacts = new();
-    public MaintenanceContact selectedContact { get; set; } = new MaintenanceContact();
-    public RenovationNeed selectedRenovationNeed { get; set; } = new RenovationNeed();
-    public House house { get; set; } = new House();
-    List<RenovationNeed> renovationNeed = new();
+	List<MaintenanceContact> maintenanceContacts = new();
+	public MaintenanceContact selectedContact { get; set; } = new MaintenanceContact();
+	public RenovationNeed selectedRenovationNeed { get; set; } = new RenovationNeed();
+	public House house { get; set; } = new House();
+	List<RenovationNeed> renovationNeed = new();
 
-    private Modal lgNewRenovationModal = default!;
-    private Modal lgNewWorkModal = default!;
+	private Modal lgNewRenovationModal = default!;
+	private Modal lgNewWorkModal = default!;
 
-    protected override async Task OnParametersSetAsync()
-    {
-        if (Id != null)
-        {
-            house = await houseService.GetOneHouse((int)Id);
+	protected override async Task OnParametersSetAsync()
+	{
+		if (Id != null)
+		{
+			house = await houseService.GetOneHouse((int)Id);
 
-        }
-        await GetRenovationNeedByHouseId(house.HouseId);
-        await maintenanceContactService.GetContacts();
-        maintenanceContacts = maintenanceContactService.MaintenanceContacts;
+		}
+		await GetRenovationNeedByHouseId(house.HouseId);
+		await maintenanceContactService.GetContacts();
+		maintenanceContacts = maintenanceContactService.MaintenanceContacts;
 
-    }
-    protected override void OnInitialized()
-    {
-        renovationneed.DeadLine = DateTime.Today;
-        StateHasChanged();
-    }
+	}
+	protected override void OnInitialized()
+	{
+		renovationneed.DeadLine = DateTime.Today;
+		StateHasChanged();
+	}
 
-    async Task GetRenovationNeedByHouseId(int houseId)
-    {
-        var renovationList = await renovationNeedService.getRenovationNeedByHouseId(houseId);
-        if (renovationList != null)
-        {
-            renovationNeed = renovationList.ToList();
-            StateHasChanged();
-        }
-    }
+	async Task GetRenovationNeedByHouseId(int houseId)
+	{
+		var renovationList = await renovationNeedService.getRenovationNeedByHouseId(houseId);
+		if (renovationList != null)
+		{
+			renovationNeed = renovationList.ToList();
+			StateHasChanged();
+		}
+	}
 
-    private async Task CloseModalAsync(Modal modal)
-    {
-        if (modal is not null)
-        {
-            await modal.HideAsync();
-            StateHasChanged();
-        }
-    }
+	private async Task CloseModalAsync(Modal modal)
+	{
+		if (modal is not null)
+		{
+			await modal.HideAsync();
+			StateHasChanged();
+		}
+	}
 
-    async Task OpenCreatModal(int houseId)
-    {
-        this.houseId = houseId;
-        renovationneed = new RenovationNeed
-        {
-            HouseId = houseId
-        };
-        await lgNewRenovationModal.ShowAsync();
-    }
-    async Task OpenWorkModal(int houseId)
-    {
-        this.houseId = houseId;
-        renovationneed = new RenovationNeed
+	async Task OpenCreatModal(int houseId)
+	{
+		this.houseId = houseId;
+		renovationneed = new RenovationNeed
         {
             HouseId = houseId
         };
-        await lgNewWorkModal.ShowAsync();
-    }
-
-    async Task HandleRenovationSubmit()
-    {
-        bool success = true;
-
-        if (renovationID == null)
+		await lgNewRenovationModal.ShowAsync();
+	}
+	async Task OpenWorkModal(int houseId)
+	{
+		this.houseId = houseId;
+		renovationneed = new RenovationNeed
         {
-            success = await renovationNeedService.CreateRenovation(renovationneed);
-        }
+            HouseId = houseId
+        };
+		await lgNewWorkModal.ShowAsync();
+	}
 
-        if (success)
-        {
-            await GetRenovationNeedByHouseId(house.HouseId);
+	async Task HandleRenovationSubmit()
+	{
+		bool success = true;
 
-            await lgNewRenovationModal.HideAsync();
-            StateHasChanged();
-        }
-    }
-    async Task HandleCreatActiveWork()
-    {
-        bool success = true;
+		if (renovationID == null)
+		{
+			success = await renovationNeedService.CreateRenovation(renovationneed);
+		}
 
-        if (renovationID == null)
-        {
-            success = await renovationNeedService.CreateRenovation(renovationneed);
-        }
+		if (success)
+		{
+			await GetRenovationNeedByHouseId(house.HouseId);
 
-        if (success)
-        {
-            await GetRenovationNeedByHouseId(house.HouseId);
+			await lgNewRenovationModal.HideAsync();
+			StateHasChanged();
+		}
+	}
+	async Task HandleCreatActiveWork()
+	{
+		bool success = true;
 
-            await lgNewRenovationModal.HideAsync();
-            StateHasChanged();
-        }
-    }
-    private void OnSelectedRenovationChanged(HashSet<RenovationNeed> args)
-    {
-        selectedRenovationNeed = args.FirstOrDefault();
-    }
-    private void OnSelectedMaintenanceChanged(HashSet<MaintenanceContact> args)
-    {
-        selectedContact = args.FirstOrDefault();
-    }
-    private MaintenanceWork newWork = new MaintenanceWork
+		if (renovationID == null)
+		{
+			success = await renovationNeedService.CreateRenovation(renovationneed);
+		}
+
+		if (success)
+		{
+			await GetRenovationNeedByHouseId(house.HouseId);
+
+			await lgNewRenovationModal.HideAsync();
+			StateHasChanged();
+		}
+	}
+	private void OnSelectedRenovationChanged(HashSet<RenovationNeed> args)
+	{
+		selectedRenovationNeed = args.FirstOrDefault();
+	}
+	private void OnSelectedMaintenanceChanged(HashSet<MaintenanceContact> args)
+	{
+		selectedContact = args.FirstOrDefault();
+	}
+	private MaintenanceWork newWork = new MaintenanceWork
     {
         StartDate = DateTime.UtcNow,
         EndDate = DateTime.UtcNow.AddDays(1),
         Status = WorkStatus.Pending
     };
 
-    async Task HandleRenovationAddedToWork()
-    {
-        newWork.RenovationNeedId = selectedRenovationNeed.RenovationNeedId;
-        newWork.Status = 0;
-        newWork.MaintenanceContactId = selectedContact.ContactId;
+	async Task HandleRenovationAddedToWork()
+	{
+		newWork.RenovationNeedId = selectedRenovationNeed.RenovationNeedId;
+		newWork.Status = 0;
+		newWork.MaintenanceContactId = selectedContact.ContactId;
 
-        var now = DateTime.UtcNow;
-        newWork.StartDate = now;
-        newWork.EndDate = now.AddDays(1);
+		var now = DateTime.UtcNow;
+		newWork.StartDate = now;
+		newWork.EndDate = now.AddDays(1);
 
-        var createdWork = await maintenanceWorkService.CreateMCWork(newWork);
-        if (createdWork != null)
-        {
-            await maintenanceWorkService.addHouseToWork(houseId, createdWork.WorkId);
-            newWork = new MaintenanceWork
+		var createdWork = await maintenanceWorkService.CreateMCWork(newWork);
+		if (createdWork != null)
+		{
+			await maintenanceWorkService.addHouseToWork(houseId, createdWork.WorkId);
+			newWork = new MaintenanceWork
             {
                 StartDate = DateTime.UtcNow,
                 EndDate = DateTime.UtcNow.AddDays(1),
                 Status = 0
 			};
-            await lgNewWorkModal.HideAsync();
-        }
-    }
-    
+			await lgNewWorkModal.HideAsync();
+		}
+	}
+
+    private void OnRowDoubleClick(GridRowEventArgs<RenovationNeed> args)
+	{
+        NavigationManager.NavigateTo($"/renovation/{args.Item.RenovationNeedId}");
+	}
 }
