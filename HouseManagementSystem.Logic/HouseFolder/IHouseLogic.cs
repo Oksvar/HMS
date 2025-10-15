@@ -1,4 +1,5 @@
 ﻿using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,5 +26,6 @@ namespace HouseManagementSystem.Logic.HouseFolder
         void removeKeeperFromHouse( int houseId, int keeperId);
         void addRepresentativeToHouse(int houseId, int representativeId);
         void removeRepresentativeFromHouse(int houseId, int representativeId);
+        IList<ResidentsAndStaffDTO> getResidentsAndStaffDTO();
     }
 }
