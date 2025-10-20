@@ -66,21 +66,23 @@ namespace HouseManagementSystem.Logic.DocumentFolder
 
             var result = new List<HouseDocumentsFlatsDTO>();
 
-            var allFlats = flatDocumentRepository.Flat.GetAll().ToList();
+            var allFlats = flatDocumentRepository.Flat.GetAll().Where(f => f.HouseId == houseId).ToList();
 
             foreach (var hd in houseDocuments)
             {
                 var document = documentRepository.GetOne(hd.DocumentId);
 
-                var relatedFlats = allFlats
-                    .Where(f => f.HouseId == houseId && flatDocumentRepository.Document.GetOne(document.DocumentId) != null)
-                    .ToList();
+                var relFlats = document.FlatDocuments.Where(x => x.Flat.HouseId == houseId).Select(x => x.Flat).ToList();
+
+                //var relatedFlats = allFlats
+                //    .Where(f => f.HouseId == houseId && flatDocumentRepository.Document.GetOne(document.DocumentId) != null)
+                //    .ToList();
 
                 var dto = new HouseDocumentsFlatsDTO
                 {
                     document = document,
                     houses = null,
-                    flat = relatedFlats
+                    flat = relFlats
                 };
 
                 result.Add(dto);
