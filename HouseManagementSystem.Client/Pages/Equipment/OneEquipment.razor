@@ -30,19 +30,19 @@ else
     </div>
     <div>
         <label for="equipmentMaintananceInDays">Maintanance Period in Days</label>
-        <InputNumber id="equipmentMaintananceInDays" @bind-value="equipments.MaintenancePeriodInDays" class="form-control"></InputNumber>
+        <InputNumber id="equipmentMaintananceInDays" @bind-value="equipments.MaintenancePeriodInDays" TValue="int" class="form-control"></InputNumber>
     </div>
     <div>
         <label for="equipmentlastCheck">last Checked</label>
-        <InputDate id="equipmentlastCheck" @bind-value="equipments.LastChecked" class="form-control"></InputDate>
+        <InputDate id="equipmentlastCheck" @bind-value="equipments.LastChecked" TValue="DateTime?" class="form-control"></InputDate>
     </div>
     <div>
         <label for="equipmentHouse">House ID</label>
-        <InputNumber id="equipmentHouse" @bind-value="equipments.HouseId" class="form-control"></InputNumber>
+        <InputNumber id="equipmentHouse" @bind-value="equipments.HouseId" TValue="int" class="form-control"></InputNumber>
     </div>
     <div>
         <label for="equipmentFloor">Floor ID</label>
-        <InputNumber id="equipmentFloor" @bind-value="equipments.FloorId" class="form-control"></InputNumber>
+        <InputNumber id="equipmentFloor" @bind-value="equipments.FloorId" TValue="int?" class="form-control"></InputNumber>
     </div>
     <button type="submit" class="btn btn-primary">@btnText</button>
     <button type="button" class="btn btn-danger" @onclick="DeleteEquipment">Delete Equipment</button>
