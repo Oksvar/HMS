@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Identity.Client;
 using System.Net.Http.Json;
+using static HouseManagementSystem.Models.Enums;
 
 namespace HouseManagementSystem.Client.Services.HouseService
 {
@@ -170,6 +171,15 @@ namespace HouseManagementSystem.Client.Services.HouseService
             {
                 residentsAndStaff = result;
             }
+        }
+
+        public async Task<ResidentsAndStaffDTO> GetResidentsAndStaffById(int residentId, RoleType roleType)
+        {
+            var url = configuration["BaseAddress"] + "house/SingleResident/" + residentId + "/" + roleType;
+            var result = await httpClient.GetFromJsonAsync<ResidentsAndStaffDTO>(url);
+            if (result != null)
+                return result;
+            throw new Exception("Error at GetResidentsAndStaffById");
         }
     }
 }
