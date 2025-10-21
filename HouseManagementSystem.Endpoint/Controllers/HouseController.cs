@@ -7,6 +7,7 @@ using HouseManagementSystem.Models;
 using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using static HouseManagementSystem.Models.Enums;
 
 namespace HouseManagementSystem.Endpoint.Controllers
 {
@@ -122,6 +123,14 @@ namespace HouseManagementSystem.Endpoint.Controllers
         public IEnumerable<ResidentsAndStaffDTO> GetResidentsAndStaffDTOMembers()
         {
             return houseLogic.getResidentsAndStaffDTO();
+        }
+        [HttpGet("SingleResident/{id}/{roleType}")]
+        public ActionResult<ResidentsAndStaffDTO> GetResidentsAndStaffDTOById(int id, string roleType)
+        {
+            if (!Enum.TryParse<RoleType>(roleType, true, out var parsedRole))
+                parsedRole = RoleType.Tenant;
+            var resident = houseLogic.GetResidentAndStaffDTOById(id, parsedRole);
+            return resident;
         }
     }
 }
