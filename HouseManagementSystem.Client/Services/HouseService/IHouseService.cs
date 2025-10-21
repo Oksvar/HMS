@@ -1,5 +1,6 @@
 ﻿using HouseManagementSystem.Models;
 using HouseManagementSystem.Models.DTO;
+using static HouseManagementSystem.Models.Enums;
 
 namespace HouseManagementSystem.Client.Services.HouseService
 {
@@ -9,6 +10,7 @@ namespace HouseManagementSystem.Client.Services.HouseService
         IEnumerable<ResidentsAndStaffDTO> residentsAndStaff { get; set; }
         Task GetHouses();
         Task GetResidentsAndStaff();
+        Task<ResidentsAndStaffDTO> GetResidentsAndStaffById(int residentId, RoleType roletype);
         Task<House> GetOneHouse(int houseId);
         Task<bool> CreateHouse(HouseCreationDTO house);
         Task UpdateHouse(House house);
