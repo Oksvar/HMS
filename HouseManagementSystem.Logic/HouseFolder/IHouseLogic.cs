@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static HouseManagementSystem.Models.Enums;
 
 namespace HouseManagementSystem.Logic.HouseFolder
 {
@@ -27,5 +28,6 @@ namespace HouseManagementSystem.Logic.HouseFolder
         void addRepresentativeToHouse(int houseId, int representativeId);
         void removeRepresentativeFromHouse(int houseId, int representativeId);
         IList<ResidentsAndStaffDTO> getResidentsAndStaffDTO();
+        ResidentsAndStaffDTO GetResidentAndStaffDTOById(int residentId, RoleType roleType);
     }
 }
