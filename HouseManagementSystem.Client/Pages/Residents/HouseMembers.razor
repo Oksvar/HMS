@@ -2,13 +2,15 @@
 @using HouseManagementSystem.Client.Services.HouseService
 @using HouseManagementSystem.Models
 @using HouseManagementSystem.Models.DTO
+@inject NavigationManager NavigationManager;
 @inject IHouseService houseService;
 <h3>HouseMembers</h3>
 
 <Grid TItem="ResidentsAndStaffDTO"
       Class="table table-hover table-bordered"
       Data="@residentsAndStaffDTO"
-      AllowRowClick="false"
+      AllowRowClick="true"
+      OnRowDoubleClick="OnSelectUser"
       AllowFiltering="true"
       Responsive="true"
       Style="width: 100%; height: auto;">
@@ -26,9 +28,16 @@
     public IEnumerable<ResidentsAndStaffDTO> residentsAndStaffDTO = new List<ResidentsAndStaffDTO>();
     protected override async Task OnParametersSetAsync()
     {
-       
+
         await houseService.GetResidentsAndStaff();
         residentsAndStaffDTO = houseService.residentsAndStaff;
 
+    }
+    private void OnSelectUser(GridRowEventArgs<ResidentsAndStaffDTO> args)
+    {
+        if (args.Item is not null)
+        {
+            NavigationManager.NavigateTo($"/SingleResident/{args.Item.Id}/{(int)args.Item.RoleType}");
+        }
     }
 }

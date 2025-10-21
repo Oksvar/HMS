@@ -1,0 +1,98 @@
+﻿@page "/SingleResident"
+@page "/SingleResident/{id:int}/{roleType}"
+@using HouseManagementSystem.Client.Services.HouseService
+@inject IHouseService houseService
+@using HouseManagementSystem.Models.DTO
+@using static HouseManagementSystem.Models.Enums
+<h3>SingleResident</h3>
+<div class="card shadow-sm p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Resident Data</h4>
+        <Button Color="ButtonColor.Primary" IconName="pencil" @onclick="EnableEditMode" id="editBtn">
+            Edit Resident
+        </Button>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Name</label>
+            <TextInput @bind-Value="residentAndStaffDTO.Name"
+                       Placeholder="Name"
+                       Disabled="@isDisabled"
+                       Class="w-100" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Phone</label>
+            <TextInput @bind-Value="residentAndStaffDTO.Phone"
+                         Placeholder="Phone"
+                         Disabled="@isDisabled"
+                         Class="w-100" />
+        </div>
+
+        <div class="col-md-12">
+            <label class="form-label fw-semibold">Email</label>
+            <TextInput @bind-Value="residentAndStaffDTO.Email"
+                           Placeholder="Email"
+                           Disabled="@isDisabled"
+                           Class="w-100" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Comment</label>
+            <TextAreaInput @bind-Value="residentAndStaffDTO.Comment"
+                         Placeholder="Comment"
+                         Disabled="@isDisabled"
+                         Class="w-100" />
+        </div>     
+    </div>
+
+    @if (!isDisabled)
+    {
+        <div class="mt-4 d-flex justify-content-end">
+            <Button Color="ButtonColor.Success" IconName="save" @onclick="SaveChanges">
+                Save Changes
+            </Button>
+        </div>
+    }
+</div>
+@code {
+    // [Parameter]
+    // public int id { get; set; }
+    // [Parameter]
+    // public RoleType roleType { get; set; }
+    [Parameter] 
+    public int id { get; set; }
+    [Parameter] 
+    public string roleType { get; set; } = "";
+
+    public RoleType Role { get; set; }
+
+    public ResidentsAndStaffDTO? residentAndStaffDTO;
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Enum.TryParse<RoleType>(roleType, true, out var parsedRole))
+            parsedRole = RoleType.Tenant;
+
+        Role = parsedRole;
+
+           residentAndStaffDTO = await houseService.GetResidentsAndStaffById(id, Role);
+          
+    }
+    private bool isDisabled = true;
+
+    private void EnableEditMode()
+    {
+        isDisabled = false;
+    }
+
+    private async Task SaveChanges()
+    {
+        isDisabled = true;
+        // if (Id != null)
+        // {
+        //     await renovationNeedService.UpdateRenovation(renovationneed);
+        // }
+    }
+
+}
