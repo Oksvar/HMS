@@ -1,7 +1,9 @@
 ﻿@page "/SingleResident"
 @page "/SingleResident/{id:int}/{roleType}"
+@using HouseManagementSystem.Client.Services.ExtraServices
 @using HouseManagementSystem.Client.Services.HouseService
 @inject IHouseService houseService
+@inject ExtraServices extraServices
 @using HouseManagementSystem.Models.DTO
 @using static HouseManagementSystem.Models.Enums
 <h3>SingleResident</h3>
@@ -12,41 +14,54 @@
             Edit Resident
         </Button>
     </div>
+@if (residentAndStaffDTO != null)
+    {
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Name</label>
+                <TextInput @bind-Value="residentAndStaffDTO.Name"
+                Placeholder="Name"
+                Disabled="@isDisabled"
+                Class="w-100" />
+            </div>
 
-    <div class="row g-3">
-        <div class="col-md-6">
-            <label class="form-label fw-semibold">Name</label>
-            <TextInput @bind-Value="residentAndStaffDTO.Name"
-                       Placeholder="Name"
-                       Disabled="@isDisabled"
-                       Class="w-100" />
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Phone</label>
+                <TextInput @bind-Value="residentAndStaffDTO.Phone"
+                Placeholder="Phone"
+                Disabled="@isDisabled"
+                Class="w-100" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Date Of Birth</label>
+                <DateInput @bind-Value="residentAndStaffDTO.DateOfBirth"
+                Placeholder="DateOfBirth"
+                Disabled="@isDisabled"
+                Class="w-100" />
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label fw-semibold">Email</label>
+                <TextInput @bind-Value="residentAndStaffDTO.Email"
+                Placeholder="Email"
+                Disabled="@isDisabled"
+                Class="w-100" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Comment</label>
+                <TextAreaInput @bind-Value="residentAndStaffDTO.Comment"
+                Placeholder="Comment"
+                Disabled="@isDisabled"
+                Class="w-100" />
+            </div>     
         </div>
-
-        <div class="col-md-6">
-            <label class="form-label fw-semibold">Phone</label>
-            <TextInput @bind-Value="residentAndStaffDTO.Phone"
-                         Placeholder="Phone"
-                         Disabled="@isDisabled"
-                         Class="w-100" />
-        </div>
-
-        <div class="col-md-12">
-            <label class="form-label fw-semibold">Email</label>
-            <TextInput @bind-Value="residentAndStaffDTO.Email"
-                           Placeholder="Email"
-                           Disabled="@isDisabled"
-                           Class="w-100" />
-        </div>
-
-        <div class="col-md-6">
-            <label class="form-label fw-semibold">Comment</label>
-            <TextAreaInput @bind-Value="residentAndStaffDTO.Comment"
-                         Placeholder="Comment"
-                         Disabled="@isDisabled"
-                         Class="w-100" />
-        </div>     
-    </div>
-
+    }
+    else
+    {
+        <p>Loading resident data...</p>
+    }
     @if (!isDisabled)
     {
         <div class="mt-4 d-flex justify-content-end">
@@ -57,10 +72,6 @@
     }
 </div>
 @code {
-    // [Parameter]
-    // public int id { get; set; }
-    // [Parameter]
-    // public RoleType roleType { get; set; }
     [Parameter] 
     public int id { get; set; }
     [Parameter] 
@@ -89,10 +100,11 @@
     private async Task SaveChanges()
     {
         isDisabled = true;
-        // if (Id != null)
-        // {
-        //     await renovationNeedService.UpdateRenovation(renovationneed);
-        // }
+
+        if (residentAndStaffDTO != null && residentAndStaffDTO.Id > 0)
+        {
+            await extraServices.UpdateResident(residentAndStaffDTO);
+        }
     }
 
 }
