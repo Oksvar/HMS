@@ -24,6 +24,10 @@
 <Tabs EnableFadeEffect="true" NavStyle="NavStyle.Underline" ActiveTabIndex="@activeTabIndex" ActiveTabIndexChanged="SetActiveTab">
     <Tab Title="Flats" Active="true">
         <Content>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-2 mb-3">
+                <Button Color="ButtonColor.Primary" @onclick="@(() => OpenPopulatePage(house.HouseId))"> Populate House </Button>
+                <Button Color="ButtonColor.Primary" @onclick="@(() => OpenPopulateFlatsPage())"> Populate Flats </Button>
+            </div>
             <Grid TItem="Flat"
             Class="table table-hover table-bordered"
             Data="@flats"
@@ -33,7 +37,6 @@
             Responsive="true"
             Style="width: 100%; height: auto;"> 
                 <GridColumns>
-                    <GridColumn TItem="Flat" HeaderText="Flat Id" PropertyName="FlatId">@context.FlatId</GridColumn>
                     <GridColumn TItem="Flat" HeaderText="Flat Number" PropertyName="FlatNo">@context.FlatNo</GridColumn>
                     <GridColumn TItem="Flat" HeaderText="Flat Size" PropertyName="Size">@context.Size</GridColumn>
                     <GridColumn TItem="Flat" HeaderText="Comman Costs" PropertyName="CommonCost">@context.CommonCost</GridColumn>
@@ -814,6 +817,15 @@
     {
         this.houseId = houseId; 
         await lgAssignModal.ShowAsync();
+    }
+    async Task OpenPopulatePage(int houseId)
+    {
+        this.Id = houseId;
+        NavigationManager.NavigateTo($"housepopulation/{houseId}");
+    }
+    async Task OpenPopulateFlatsPage()
+    {
+        NavigationManager.NavigateTo("/flatpopulation");
     }
     async Task OpenAssignModalKeeper(int houseId)
     {
