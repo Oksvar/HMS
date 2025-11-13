@@ -62,7 +62,7 @@ namespace HouseManagementSystem.Endpoint.Controllers
         [HttpPut]
         public void putFlat([FromBody] Flat Flat)
         {
-            flatLogic.updateFlat(Flat.FlatId,Flat.FlatNo, Flat.Size, Flat.CommonCost, Flat.IsWaterMetric, Flat.IsHeatingMetric, Flat.IsGasMetric);
+            flatLogic.updateFlat(Flat.FlatId, Flat.FlatNo, Flat.Size, Flat.CommonCost, Flat.IsWaterMetric, Flat.IsHeatingMetric, Flat.IsGasMetric);
             hubContext.Clients.All.SendAsync("FlatUpdated");
         }
         //[HttpGet("{flatId}/address")]
@@ -76,5 +76,16 @@ namespace HouseManagementSystem.Endpoint.Controllers
         //    return address;
         //}
 
+        [HttpPost("bulkflat")]
+        public void addBulkFlats([FromBody] List<Flat> flats)
+        {
+            foreach (var flat in flats)
+            {
+                flatLogic.addFlat(flat);
+                hubContext.Clients.All.SendAsync("FlatAdded", flat);
+            }
+
+
+        }
     }
 }
