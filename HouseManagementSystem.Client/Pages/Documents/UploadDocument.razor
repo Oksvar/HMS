@@ -55,60 +55,6 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
     }
 </div>
 
-<Accordion>
-    <AccordionItem>
-        <TitleTemplate>
-            <Icon Name="IconName.HouseFill" Class="me-1" /> Documents and Related Houses
-        </TitleTemplate>
-        <Content>     
-            <Grid TItem="HouseDocumentsFlatsDTO"
-                  Class="table table-hover table-bordered table-striped"
-                  Data="@documentsAndHouses"
-                  AllowFiltering="true"
-                  AllowPaging="true"
-                  AllowSorting="true"
-                  AllowSelection="true"
-                  
-                  SelectionMode="GridSelectionMode.Multiple"
-                  PageSizeSelectorVisible="true"
-                  PageSizeSelectorItems="@(new int[] { 5,10,20 })"
-                  Responsive="true">
-                <GridColumns>
-                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="File Name">
-                        @context.document.FileName
-                    </GridColumn>
-                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="File Size">
-                        @FormatFileSize(context.document.FileSize)
-                    </GridColumn>
-                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Content Type">
-                        @context.document.ContentType
-                    </GridColumn>
-                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Uploaded Date">
-                        @context.document.CreatedAt
-                    </GridColumn>
-                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Houses">
-                        @{
-                            foreach (var house in context.houses)
-                            {
-                                <div>@house.Address</div>
-                            }
-                        }
-                    </GridColumn>
-                    <GridColumn TItem="HouseDocumentsFlatsDTO" HeaderText="Flats">
-                        @{
-                            foreach (var house in context.flat)
-                            {
-                                <div>@house.FlatNo</div>
-                            }
-                        }
-                    </GridColumn>
-                </GridColumns>
-            </Grid>
-        </Content>
-    </AccordionItem>
-</Accordion>
-
-
 <Modal @ref="UploadFileModal" title="Upload Document" Size="ModalSize.Large">
     <BodyTemplate>
         <div class="p-3">
@@ -130,7 +76,7 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
             </div>
 
             <!-- Collapsible Panel -->
-            @* <Collapse @ref="collapse1" class="mt-3">
+             <Collapse @ref="collapse1" class="mt-3">
                  <Card class="border shadow-sm rounded">
                     <CardBody>
                         <Grid TItem="House"
@@ -181,7 +127,7 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
                         </Grid>
                     </CardBody>
                 </Card>
-            </Collapse> *@
+            </Collapse>
             <div style="height: 60px;"></div>
             <div style="position: absolute;bottom: 16px;right: 16px;">
                 <Button Color="ButtonColor.Success" @onclick="UploadFile" disabled="@(!isFileSelected)">
@@ -240,7 +186,7 @@ SelectedItemsChanged="OnSelectedDocumentsChanged">
 
     private List<DocumentS> selectedDocuments = new();
 
-    private async Task ShowAssignHouse() => await collapse1.ShowAsync();
+    private async Task ShowAssignHouse() => await collapse1.ToggleAsync();
 
     protected override async Task OnParametersSetAsync()
     {
