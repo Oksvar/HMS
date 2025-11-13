@@ -1,4 +1,5 @@
-﻿using HouseManagementSystem.Client.Pages.House;
+﻿using HouseManagementSystem.Client.Pages.Flat;
+using HouseManagementSystem.Client.Pages.House;
 using HouseManagementSystem.Client.Pages.Representative;
 using HouseManagementSystem.Models;
 using Microsoft.AspNetCore.Components;
@@ -28,11 +29,11 @@ namespace HouseManagementSystem.Client.Services.FlatService
             var response = await httpClient.PostAsJsonAsync(configuration["BaseAddress"] + "flat", flat);
             if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
             {
-                // Handle the case where the representative already exists
+                
                 return false;
             }
 
-            response.EnsureSuccessStatusCode(); // Throws an exception if the status code does not indicate success
+            response.EnsureSuccessStatusCode();
 
             SetFlats(response);
             navigationManager.NavigateTo("flats");
@@ -91,6 +92,20 @@ namespace HouseManagementSystem.Client.Services.FlatService
             if (result != null)
                 return result;
             throw new Exception("Error");
+        }
+
+        public async Task<bool> BulkFlats(List<Flat> flats)
+        {
+            var response = await httpClient.PostAsJsonAsync(configuration["BaseAddress"] + "flat/bulkflat", flats);
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                return false;
+            }
+
+            response.EnsureSuccessStatusCode();
+
+            SetFlats(response);
+            return true;
         }
     }
 }
