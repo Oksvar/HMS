@@ -1,0 +1,195 @@
+﻿@page "/housepopulation"
+@page "/housepopulation/{id:int}"
+@using HouseManagementSystem.Client.Services.FlatService
+@using HouseManagementSystem.Client.Services.HouseService
+@using HouseManagementSystem.Models
+@using HouseManagementSystem.Models.DTO
+@inject IHouseService houseService
+@inject NavigationManager NavigationManager
+@inject IFlatService flatService
+@using System.Data
+@using ClosedXML.Excel
+@inject IJSRuntime JS
+@inject HttpClient Http
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="6000" Placement="ToastsPlacement.TopRight" />
+<h3>House Population of @house.Address</h3>
+
+<div class="mb-4">
+    <label class="form-label">Select Excel File to Populate house</label>
+    <InputFile OnChange="PreviewFlats" class="form-control" />
+</div>
+@if (errorMessages.Any())
+{
+    <div class="alert alert-danger">
+        <strong>Errors found while parsing Excel:</strong>
+        <ul>
+            @foreach (var err in errorMessages)
+            {
+                <li>@err</li>
+            }
+        </ul>
+    </div>
+}
+else if (flats.Any())
+{
+    <Table Class="mt-3">
+        <Thead>
+            <Tr>
+                <Th>Flat No</Th>
+                <Th>Size</Th>
+                <Th>Common Cost</Th>
+                <Th>Water</Th>
+                <Th>Heating</Th>
+                <Th>Gas</Th>
+                <Th>House ID</Th>
+                <Th>Floor ID</Th>
+                <Th>Owner ID</Th>
+            </Tr>
+        </Thead>
+        <Tbody>
+            @foreach (var f in flats)
+            {
+                <Tr>
+                    <Td>@f.FlatNo</Td>
+                    <Td>@f.Size</Td>
+                    <Td>@f.CommonCost</Td>
+                    <Td>@f.IsWaterMetric</Td>
+                    <Td>@f.IsHeatingMetric</Td>
+                    <Td>@f.IsGasMetric</Td>
+                    <Td>@f.HouseId</Td>
+                    <Td>@f.FloorId</Td>
+                    <Td>@f.OwnerId</Td>
+                </Tr>
+            }
+        </Tbody>
+    </Table>
+
+     <Button Color="ButtonColor.Success" @onclick="HandleSubmit">Upload</Button>
+}
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+    public House house { get; set; } = new House();
+    public List<Flat> flats = new List<Flat>();
+    private IBrowserFile selectedFile;
+    private bool isFileSelected = false;
+    private List<string> errorMessages = new();
+    List<ToastMessage> messages = new List<ToastMessage>();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != null)
+        {
+            house = await houseService.GetOneHouse((int)Id);
+        }
+        else
+        {
+            house = new House();
+        }
+    }
+
+    private ToastMessage CreateToastMessage(ToastType toastType)
+    => new ToastMessage
+    {
+        Type = toastType,
+        Message = toastType == ToastType.Success ? $"House populated Successfuly" : $"Failed to Populate house"
+    };
+    private void ShowMessage(ToastType toastType) => messages.Add(CreateToastMessage(toastType));
+
+    // private void HandleFileSelected(InputFileChangeEventArgs e)
+    // {
+    //     selectedFile = e.File;
+    //     isFileSelected = selectedFile != null;
+    // }
+    private async Task LoadFile(InputFileChangeEventArgs e)
+    {
+        selectedFile = e.File;
+        await JS.InvokeVoidAsync("console.log", $"File selected: {selectedFile.Name}");
+    }
+
+
+    private async Task PreviewFlats(InputFileChangeEventArgs e)
+    {
+        errorMessages.Clear();
+        flats.Clear();
+
+        try
+        {
+            var file = e.File;
+            using var stream = file.OpenReadStream();
+
+            using var memoryStream = new MemoryStream();
+            await stream.CopyToAsync(memoryStream);
+            memoryStream.Position = 0;
+
+            using var workbook = new ClosedXML.Excel.XLWorkbook(memoryStream);
+            var worksheet = workbook.Worksheets.First();
+            var rows = worksheet.RangeUsed().RowsUsed();
+
+            foreach (var row in rows.Skip(1))
+            {
+                try
+                {
+                    var flat = new Flat
+                    {
+                        FlatNo = (int)row.Cell(1).GetDouble(),
+                        Size = (int)row.Cell(2).GetDouble(),
+                        CommonCost = (int)row.Cell(3).GetDouble(),
+                        IsWaterMetric = row.Cell(4).GetBoolean(),
+                        IsHeatingMetric = row.Cell(5).GetBoolean(),
+                        IsGasMetric = row.Cell(6).GetBoolean(),
+                        FloorId = (int)row.Cell(7).GetDouble(),
+                        OwnerId = row.Cell(8).IsEmpty() ? 0 : (int)row.Cell(8).GetDouble(),
+                        HouseId = Id ?? 0
+                    };
+                    flats.Add(flat);
+                }
+                catch (Exception ex)
+                {
+                    errorMessages.Add($"Row {row.RowNumber()}: {ex.Message}");
+                }
+            }
+
+
+            if (errorMessages.Any())
+            {
+                flats.Clear();
+                return;
+            }
+
+            Console.WriteLine($"Successfully loaded {flats.Count} flats from Excel.");
+        }
+        catch (Exception ex)
+        {
+            errorMessages.Add($"Error reading Excel: {ex.Message}");
+            flats.Clear();
+        }
+    }
+    async Task HandleSubmit()
+    {
+        try
+        {
+            bool success = await flatService.BulkFlats(flats);
+
+            if (success)
+            {
+                ShowMessage(ToastType.Success);
+                NavigationManager.NavigateTo($"/management/{Id}");
+            }
+            else
+            {
+                ShowMessage(ToastType.Danger);
+            }
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error submitting: {ex.Message}");
+            ShowMessage(ToastType.Danger);
+            StateHasChanged();
+        }
+    }
+
+}
