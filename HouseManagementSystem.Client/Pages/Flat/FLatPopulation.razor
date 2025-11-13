@@ -1,0 +1,146 @@
+﻿@page "/flatpopulation"
+@using HouseManagementSystem.Client.Services.FlatService
+@using HouseManagementSystem.Models
+@inject IFlatService flatService
+<h3>FLatPopulation</h3>
+
+<div class="mb-4">
+    <label class="form-label">Select Excel File to Populate house</label>
+    <InputFile OnChange="PreviewFlats" class="form-control" />
+</div>
+@if (errorMessages.Any())
+{
+    <div class="alert alert-danger">
+        <strong>Errors found while parsing Excel:</strong>
+        <ul>
+            @foreach (var err in errorMessages)
+            {
+                <li>@err</li>
+            }
+        </ul>
+    </div>
+}
+else if (tenants.Any())
+{
+    <Table Class="mt-3">
+        <Thead>
+            <Tr>
+                <Th>Name</Th>
+                <Th>Date Of Birth</Th>
+                <Th>Email</Th>
+                <Th>Phone</Th>
+                <Th>Comment</Th>
+                <Th>Flat ID</Th>
+            </Tr>
+        </Thead>
+        <Tbody>
+            @foreach (var f in tenants)
+            {
+                <Tr>
+                    <Td>@f.Name</Td>
+                    <Td>@f.DateOfBirth</Td>
+                    <Td>@f.Email</Td>
+                    <Td>@f.Phone</Td>
+                    <Td>@f.Comment</Td>
+                </Tr>
+            }
+        </Tbody>
+    </Table>
+
+     <Button Color="ButtonColor.Success" @onclick="HandleSubmit">Upload</Button>
+}
+@code {
+    public List<Tenant> tenants = new List<Tenant>();
+    private IBrowserFile selectedFile;
+    private bool isFileSelected = false;
+    private List<string> errorMessages = new();
+    List<ToastMessage> messages = new List<ToastMessage>();
+
+    private ToastMessage CreateToastMessage(ToastType toastType)
+  => new ToastMessage
+  {
+      Type = toastType,
+      Message = toastType == ToastType.Success ? $"House populated Successfuly" : $"Failed to Populate house"
+  };
+    private void ShowMessage(ToastType toastType) => messages.Add(CreateToastMessage(toastType));
+
+    private async Task PreviewFlats(InputFileChangeEventArgs e)
+    {
+        errorMessages.Clear();
+        tenants.Clear();
+
+        try
+        {
+            var file = e.File;
+            using var stream = file.OpenReadStream();
+
+            using var memoryStream = new MemoryStream();
+            await stream.CopyToAsync(memoryStream);
+            memoryStream.Position = 0;
+
+            using var workbook = new ClosedXML.Excel.XLWorkbook(memoryStream);
+            var worksheet = workbook.Worksheets.First();
+            var rows = worksheet.RangeUsed().RowsUsed();
+
+            foreach (var row in rows.Skip(1))
+            {
+                try
+                {
+                    var tenant = new Tenant
+                    {
+                        Name = row.Cell(1).GetString(),
+                        DateOfBirth = row.Cell(2).GetDateTime(),
+                        Email = row.Cell(3).GetString(),
+                        Phone = row.Cell(4).GetString(),
+                        Comment = row.Cell(5).GetString()
+                        // FlatId = (int)row.Cell(7).GetDouble(),
+                    };
+                    tenants.Add(tenant);
+                }
+                catch (Exception ex)
+                {
+                    errorMessages.Add($"Row {row.RowNumber()}: {ex.Message}");
+                }
+            }
+
+
+            if (errorMessages.Any())
+            {
+                tenants.Clear();
+                return;
+            }
+
+            Console.WriteLine($"Successfully loaded {tenants.Count} tenants from Excel.");
+        }
+        catch (Exception ex)
+        {
+            errorMessages.Add($"Error reading Excel: {ex.Message}");
+            tenants.Clear();
+        }
+    }
+    async Task HandleSubmit()
+    {
+        // try
+        // {
+        //     bool success /* = await flatService.BulkFlats(tenants) */;
+
+        //     if (success)
+        //     {
+        //         ShowMessage(ToastType.Success);
+        //         tenants.Clear();
+        //     }
+        //     else
+        //     {
+        //         ShowMessage(ToastType.Danger);
+        //     }
+        //     StateHasChanged();
+        // }
+        // catch (Exception ex)
+        // {
+        //     Console.WriteLine($"Error submitting: {ex.Message}");
+        //     ShowMessage(ToastType.Danger);
+        //     StateHasChanged();
+        // }
+    }
+
+}
