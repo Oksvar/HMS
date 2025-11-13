@@ -10,9 +10,8 @@ namespace HouseManagementSystem.Client.Services.FlatService
         Task<bool> CreateFlat(Flat flat);
         Task UpdateeFlat(Flat flat);
         Task DeleteFlat(int id);
-
         Task<IList<House>> GetAdressOftheFlat(int id);
-
         Task<IList<Tenant>> GetTenantsOfFlat(int id);
+        Task<bool> BulkFlats(List<Flat> flats);
     }
 }
