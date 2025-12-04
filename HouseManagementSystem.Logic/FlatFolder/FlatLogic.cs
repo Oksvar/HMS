@@ -68,15 +68,7 @@ namespace HouseManagementSystem.Logic.FlatFolder
             repository.updateFlat(id, flatNumber, size, commonCost, isWaterMetric, isHeatingMetric, isGasMetric);
         }
 
-        //IList<House> IFlatLogic.GetAddressOfTheFlat(int flatId)
-        //{
-        //    return houseRepository.GetAll().Where(p => p.HouseId == flatId).ToList();
 
-        //    //var house = houseRepository
-        //    //    .GetAll()
-        //    //    .FirstOrDefault(h => h.Flats.Any(f => f.FlatId == flatId));
 
-        //    //return house?.Address ?? "Address not found";
-        //}
     }
 }
