@@ -1,4 +1,5 @@
 ﻿using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 
 namespace HouseManagementSystem.Client.Services.TenantService
 {
@@ -10,5 +11,6 @@ namespace HouseManagementSystem.Client.Services.TenantService
         Task<bool> CreateTenant(Tenant tenant);
         Task UpdateTenant(Tenant tenant);
         Task DeleteTenant(int id);
+        Task<bool> BulkTenantsIntoFlats(List<TenantsFlatsDTO> tenants);
     }
 }
