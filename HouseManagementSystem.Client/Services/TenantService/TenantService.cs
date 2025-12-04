@@ -1,5 +1,7 @@
-﻿using HouseManagementSystem.Client.Pages.Representative;
+﻿using HouseManagementSystem.Client.Pages.Flat;
+using HouseManagementSystem.Client.Pages.Representative;
 using HouseManagementSystem.Models;
+using HouseManagementSystem.Models.DTO;
 using Microsoft.AspNetCore.Components;
 using System.Net.Http.Json;
 
@@ -19,6 +21,20 @@ namespace HouseManagementSystem.Client.Services.TenantService
         }
 
         public List<Tenant> Tenants { get; set; } = new List<Tenant>();
+
+        public async Task<bool> BulkTenantsIntoFlats(List<TenantsFlatsDTO> tenants)
+        {
+            var response = await httpClient.PostAsJsonAsync(configuration["BaseAddress"] + "tenant/bulk-tenants", tenants);
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                return false;
+            }
+
+            response.EnsureSuccessStatusCode();
+
+            SetTenant(response);
+            return true;
+        }
 
         public async Task<bool> CreateTenant(Tenant tenant)
         {
