@@ -84,8 +84,7 @@ namespace HouseManagementSystem.Endpoint.Controllers
                 flatLogic.addFlat(flat);
                 hubContext.Clients.All.SendAsync("FlatAdded", flat);
             }
-
-
         }
+
     }
 }
