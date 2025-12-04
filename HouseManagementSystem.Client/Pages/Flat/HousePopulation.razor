@@ -36,30 +36,30 @@ else if (flats.Any())
     <Table Class="mt-3">
         <Thead>
             <Tr>
-                <Th>Flat No</Th>
-                <Th>Size</Th>
-                <Th>Common Cost</Th>
-                <Th>Water</Th>
-                <Th>Heating</Th>
-                <Th>Gas</Th>
-                <Th>House ID</Th>
-                <Th>Floor ID</Th>
-                <Th>Owner ID</Th>
+                <Th class="px-4">Flat No</Th>
+                <Th class="px-4">Size</Th>
+                <Th class="px-4">Common Cost</Th>
+                <Th class="px-4">Water</Th>
+                <Th class="px-4">Heating</Th>
+                <Th class="px-4">Gas</Th>
+                <Th class="px-4">House ID</Th>
+                <Th class="px-4">Floor ID</Th>
+                <Th class="px-4">Owner ID</Th>
             </Tr>
         </Thead>
         <Tbody>
             @foreach (var f in flats)
             {
                 <Tr>
-                    <Td>@f.FlatNo</Td>
-                    <Td>@f.Size</Td>
-                    <Td>@f.CommonCost</Td>
-                    <Td>@f.IsWaterMetric</Td>
-                    <Td>@f.IsHeatingMetric</Td>
-                    <Td>@f.IsGasMetric</Td>
-                    <Td>@f.HouseId</Td>
-                    <Td>@f.FloorId</Td>
-                    <Td>@f.OwnerId</Td>
+                    <Td class="px-4">@f.FlatNo</Td>
+                    <Td class="px-4">@f.Size</Td>
+                    <Td class="px-4">@f.CommonCost</Td>
+                    <Td class="px-4">@f.IsWaterMetric</Td>
+                    <Td class="px-4">@f.IsHeatingMetric</Td>
+                    <Td class="px-4">@f.IsGasMetric</Td>
+                    <Td class="px-4">@f.HouseId</Td>
+                    <Td class="px-4">@f.FloorId</Td>
+                    <Td class="px-4">@f.OwnerId</Td>
                 </Tr>
             }
         </Tbody>
